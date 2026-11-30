@@ -130,9 +130,6 @@ void XDrawable::setSize(U32 width, U32 height) {
 }
 
 int XDrawable::putImage(KThread* thread, const std::shared_ptr<XGC>& gc, XImage* image, S32 src_x, S32 src_y, S32 dest_x, S32 dest_y, U32 width, U32 height) {
-	if (gc->values.function != GXcopy) {
-		kwarn_fmt("XPixmap::putImage function not supported %d", gc->values.function);
-	}
 	return copyImageData(thread, gc, image->data, image->bytes_per_line, image->bits_per_pixel, src_x, src_y, dest_x, dest_y, width, height);
 }
 
@@ -191,26 +188,43 @@ int XDrawable::copyImageData(KThread* thread, const std::shared_ptr<XGC>& gc, U3
 	if (bits_per_pixel != this->visual->bits_per_rgb) {
 		return BadMatch;
 	}
-	if (gc && (gc->clip_rects.size() || gc->values.clip_mask || gc->values.clip_x_origin || gc->values.clip_y_origin)) {
-		//klog("XDrawable::copyImageData clipping not implemented");
-	}
 	BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(mutex);
 	S64 srcX = src_x, srcY = src_y, dstX = dst_x, dstY = dst_y, copyW = width, copyH = height;
 	if (!this->data || !clipCopy(dstX, dstY, srcX, srcY, copyW, copyH, w, h)) {
 		return Success;
 	}
-	width = (U32)copyW;
-	height = (U32)copyH;
-	U32 src = data + bytes_per_line * (U32)srcY + (U32)((bits_per_pixel * srcX + 7) / 8);
-	U8* dst = this->data + this->bytes_per_line * dstY + (bits_per_pixel * dstX + 7) / 8;
 	KMemory* memory = thread->memory;
-	U32 copyPerLine = (bits_per_pixel * width + 7) / 8;
 
-	if (!gc || gc->values.function == GXcopy) {
-		// Games that redraw every frame put the same picture again and again: rows equal to what the
-		// drawable holds are not copied, and an image that changed nothing does not mark it dirty (no
-		// composite, no present compare).
-		bool changed = false;
+	if (gc && (gc->values.function != GXcopy || gc->values.plane_mask != AllPlanes || gc->values.clip_mask)) {
+		// Wine uses AND/XOR image uploads for paletted text and sprites: same raster operation, plane mask and
+		// clipping as other GC drawing.
+		if (srcX < 0 || srcY < 0) return BadValue;
+		XPixmapPtr clipMask;
+		if (gc->values.clip_mask) clipMask = XServer::getServer()->getPixmap(gc->values.clip_mask);
+		U32 firstByte = (U32)(srcX * bits_per_pixel / 8);
+		U32 byteCount = (U32)(((srcX + copyW) * bits_per_pixel + 7) / 8) - firstByte;
+		U32 firstPixel = bits_per_pixel == 1 ? (U32)(srcX & 7) : 0;
+		U32 rowAddr = data + bytes_per_line * (U32)srcY + firstByte;
+		std::vector<U8> row(byteCount);
+		for (S64 y = 0; y < copyH; y++, rowAddr += bytes_per_line) {
+			if (!memory->canRead(rowAddr, byteCount)) {
+				if (y) setDirty();
+				return BadValue;
+			}
+			memory->memcpy(row.data(), rowAddr, byteCount);
+			for (S64 x = 0; x < copyW; x++) {
+				drawPixel(*gc, (S32)(dstX + x), (S32)(dstY + y), readPixel(row.data(), firstPixel + (U32)x, bits_per_pixel), clipMask.get());
+			}
+		}
+		setDirty();
+		return Success;
+	}
+
+	// Games that redraw every frame put the same picture again and again: rows equal to what the
+	// drawable holds are not copied, and an image that changed nothing does not mark it dirty (no
+	// composite, no present compare).
+	bool changed = false;
+	auto copyRows = [&](S64 srcX, S64 srcY, S64 dstX, S64 dstY, U32 width, U32 height) -> int {
 		if (bits_per_pixel == 1 && ((srcX | dstX | width) & 7)) {
 			// A bitmap put that does not start or end on a byte: byte copies would shift the bits and overwrite
 			// the bits beside the rectangle (and, at the right edge, the byte after the last row). Bit by bit.
@@ -218,10 +232,7 @@ int XDrawable::copyImageData(KThread* thread, const std::shared_ptr<XGC>& gc, U3
 			U32 rowAddr = data + bytes_per_line * (U32)srcY;
 			U32 firstByte = (U32)(srcX / 8), byteCount = (U32)((srcX + width - 1) / 8) - firstByte + 1;
 			for (U32 y = 0; y < height; y++, rowAddr += bytes_per_line) {
-				if (!memory->canRead(rowAddr + firstByte, byteCount)) {
-					if (changed) setDirty();
-					return BadValue;
-				}
+				if (!memory->canRead(rowAddr + firstByte, byteCount)) return BadValue;
 				U8* row = this->data + this->bytes_per_line * (dstY + y);
 				for (U32 x = 0; x < width; x++) {
 					U32 bit = (memory->readb(rowAddr + (U32)((srcX + x) / 8)) >> ((srcX + x) & 7)) & 1;
@@ -231,14 +242,13 @@ int XDrawable::copyImageData(KThread* thread, const std::shared_ptr<XGC>& gc, U3
 					}
 				}
 			}
-			if (changed) setDirty();
 			return Success;
 		}
+		U32 src = data + bytes_per_line * (U32)srcY + (U32)((bits_per_pixel * srcX + 7) / 8);
+		U8* dst = this->data + this->bytes_per_line * dstY + (bits_per_pixel * dstX + 7) / 8;
+		U32 copyPerLine = (bits_per_pixel * width + 7) / 8;
 		for (U32 y = 0; y < height; y++) {
-			if (!memory->canRead(src, copyPerLine)) {
-				if (changed) setDirty();
-				return BadValue;
-			}
+			if (!memory->canRead(src, copyPerLine)) return BadValue;
 			if (!sameAsGuest(memory, src, dst, copyPerLine)) {
 				memory->memcpy(dst, src, copyPerLine);
 				changed = true;
@@ -246,23 +256,22 @@ int XDrawable::copyImageData(KThread* thread, const std::shared_ptr<XGC>& gc, U3
 			src += bytes_per_line;
 			dst += this->bytes_per_line;
 		}
-		if (changed) setDirty();
 		return Success;
-	} else if (gc->values.function == GXxor && bits_per_pixel == 32) {
-		for (U32 y = 0; y < height; y++) {
-			if (!memory->canRead(src, copyPerLine)) {
-				return BadValue;
-			}
-			U32* dstPixel = (U32*)dst;
-			for (U32 x = 0; x < width; x++) {
-				dstPixel[x] ^= memory->readd(src + x * 4);
-			}			
-			src += bytes_per_line;
-			dst += this->bytes_per_line;
+	};
+	int result = Success;
+	if (gc && gc->hasClipRects) {
+		for (const auto& rect : gc->clip_rects) {
+			S64 left = (S64)gc->values.clip_x_origin + rect.x, top = (S64)gc->values.clip_y_origin + rect.y;
+			S64 sx = srcX, sy = srcY, dx = dstX - left, dy = dstY - top, rectW = copyW, rectH = copyH;
+			if (!clipCopy(dx, dy, sx, sy, rectW, rectH, rect.width, rect.height)) continue;
+			result = copyRows(sx, sy, dx + left, dy + top, (U32)rectW, (U32)rectH);
+			if (result != Success) break;
 		}
+	} else {
+		result = copyRows(srcX, srcY, dstX, dstY, (U32)copyW, (U32)copyH);
 	}
-	setDirty();
-	return Success;
+	if (changed) setDirty();
+	return result;
 }
 
 int XDrawable::copy(KThread* thread,const std::shared_ptr<XGC>& gc, const std::shared_ptr<XDrawable>& srcDrawable, S32 srcX, S32 srcY, U32 width, U32 height, S32 dstX, S32 dstY) {

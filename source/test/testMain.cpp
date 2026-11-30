@@ -106,6 +106,7 @@ void testX11MotionCoalesced();
 void testX11XrrCurrentAfterResize();
 void testX11PalettedDrawing();
 void testX11PatternFills();
+void testX11ImageRasterOperations();
 void testX11PaletteInvalidation();
 void testX11ClearedUndrawnWindowGetsNoCache();
 void testX11HiddenWindowInvalidation();
@@ -1268,6 +1269,7 @@ const TestEntry TEST_ENTRIES[] = {
     {testX11XrrCurrentAfterResize, "Test X11 XRR current mode after the screen is resized"},
     {testX11PalettedDrawing, "Test X11 paletted drawing and clipping"},
     {testX11PatternFills, "Test X11 tiled and stippled rectangle fills"},
+    {testX11ImageRasterOperations, "Test X11 image raster operations and clipping"},
     {testX11PaletteInvalidation, "Test X11 shared palette invalidation"},
 #if defined(BOXEDWINE_MULTI_THREADED) && !defined(__EMSCRIPTEN__)
     {testX11ClearedUndrawnWindowGetsNoCache, "Test X11 a window cleared during a composite gets no cache entry", TEST_ENTRY_SERIAL},
