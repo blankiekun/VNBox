@@ -296,12 +296,17 @@ static void hostVorbisFreeBlock(decltype(hostVorbisBlocks)::iterator it) {
     hostVorbisBlocks.erase(it);
 }
 
-static void hostVorbisFreeDsp(decltype(hostVorbisDsps)::iterator it) {
-    HostVorbisDsp* dsp = it->second.get();
+// The host blocks made on dsp: they can't outlive its host state.
+static void hostVorbisFreeBlocksOf(HostVorbisDsp* dsp) {
     for (auto b = hostVorbisBlocks.begin(); b != hostVorbisBlocks.end();) {
         if (b->second->dsp == dsp) hostVorbisFreeBlock(b++);
         else ++b;
     }
+}
+
+static void hostVorbisFreeDsp(decltype(hostVorbisDsps)::iterator it) {
+    HostVorbisDsp* dsp = it->second.get();
+    hostVorbisFreeBlocksOf(dsp);
     if (dsp->host) vorbis_dsp_clear(&dsp->vd);
     hostVorbisDsps.erase(it);
 }
@@ -512,10 +517,7 @@ bool hostVorbisRun(CPU* cpu, U32 fn) {
             if (!ok) {
                 vorbis_dsp_clear(&dsp->vd);
                 dsp->host = false;
-                for (auto b = hostVorbisBlocks.begin(); b != hostVorbisBlocks.end();) {
-                    if (b->second->dsp == dsp) hostVorbisFreeBlock(b++);
-                    else ++b;
-                }
+                hostVorbisFreeBlocksOf(dsp);
                 return false;
             }
             dsp->checked = true;
