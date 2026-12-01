@@ -136,7 +136,8 @@ static void hostFtFree(U64 key, bool unmap) {
     hostFtFaces.erase(it);
 }
 
-// Faces of processes that are gone (the pid may be in use again by another process): host side only.
+// Faces of processes that are gone (the pid may be in use again by another process): host side only. Then the twin
+// libraries of pids with no process: their faces went first (FT_Done_FreeType frees what is left in a library).
 static void hostFtPurge() {
     std::vector<U64> stale;
     for (auto& e : hostFtFaces) {
@@ -144,6 +145,14 @@ static void hostFtPurge() {
         if (!p || p.get() != e.second->process) stale.push_back(e.first);
     }
     for (U64 key : stale) hostFtFree(key, false);
+    for (auto it = hostFtLibraries.begin(); it != hostFtLibraries.end();) {
+        if (KSystem::getProcess((U32)(it->first >> 32))) {
+            ++it;
+            continue;
+        }
+        if (it->second.lib) FT_Done_FreeType(it->second.lib);
+        it = hostFtLibraries.erase(it);
+    }
 }
 
 // The face's font bytes, read from the guest's mapping when FreeType needs them, as guest FreeType reads them: a new
