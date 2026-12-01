@@ -192,7 +192,7 @@ static void hostVorbisParse(KMemory* memory, U32 base, HostVorbisProcess& p, U32
 #ifdef __EMSCRIPTEN__
             if (vnboxUrlIs("nativeVorbisfile", "0")) {
                 klog_fmt("[vnbox] native vorbisfile off (nativeVorbisfile=0)");
-                return;
+                continue;
             }
 #endif
             if (hostVorbisFileParse(memory, base + rva, e)) {
@@ -202,7 +202,7 @@ static void hostVorbisParse(KMemory* memory, U32 base, HostVorbisProcess& p, U32
             } else {
                 klog_fmt("[vnbox] native vorbis: libvorbisfile image at 0x%x isn't a known build, ov_read stays guest code", base);
             }
-            return;
+            continue; // an image with libvorbis linked in too exports its vorbis_* after ov_read (names are sorted)
         }
         if (memcmp(name, "vorbis_", 7)) continue;
         vbPeek(memory, nameAddress, name, sizeof(name) - 1); // may stop short at a page end: then it just doesn't match
@@ -229,6 +229,12 @@ static void hostVorbisParse(KMemory* memory, U32 base, HostVorbisProcess& p, U32
         if (memory->getDecodedOp(e.address)) klog_fmt("[vnbox] native vorbis: %s already decoded, stays guest code until invalidated", hostVorbisNames[e.fn]);
     }
     klog_fmt("[vnbox] native vorbis: libvorbis image at 0x%x in pid %d, %d functions", base, pid, (int)found.size());
+}
+
+U32 hostVorbisImageHooks(KMemory* memory, U32 base) { // for tests: how many exports of the image at base get hooked
+    HostVorbisProcess p;
+    hostVorbisParse(memory, base, p, 0);
+    return (U32)p.exports.size();
 }
 
 // VB_* + 1 when the block at eip (linear) starts a hooked libvorbis export in this process, else 0.
@@ -290,12 +296,17 @@ static void hostVorbisFreeBlock(decltype(hostVorbisBlocks)::iterator it) {
     hostVorbisBlocks.erase(it);
 }
 
-static void hostVorbisFreeDsp(decltype(hostVorbisDsps)::iterator it) {
-    HostVorbisDsp* dsp = it->second.get();
+// The host blocks made on dsp: they can't outlive its host state.
+static void hostVorbisFreeBlocksOf(HostVorbisDsp* dsp) {
     for (auto b = hostVorbisBlocks.begin(); b != hostVorbisBlocks.end();) {
         if (b->second->dsp == dsp) hostVorbisFreeBlock(b++);
         else ++b;
     }
+}
+
+static void hostVorbisFreeDsp(decltype(hostVorbisDsps)::iterator it) {
+    HostVorbisDsp* dsp = it->second.get();
+    hostVorbisFreeBlocksOf(dsp);
     if (dsp->host) vorbis_dsp_clear(&dsp->vd);
     hostVorbisDsps.erase(it);
 }
@@ -506,10 +517,7 @@ bool hostVorbisRun(CPU* cpu, U32 fn) {
             if (!ok) {
                 vorbis_dsp_clear(&dsp->vd);
                 dsp->host = false;
-                for (auto b = hostVorbisBlocks.begin(); b != hostVorbisBlocks.end();) {
-                    if (b->second->dsp == dsp) hostVorbisFreeBlock(b++);
-                    else ++b;
-                }
+                hostVorbisFreeBlocksOf(dsp);
                 return false;
             }
             dsp->checked = true;

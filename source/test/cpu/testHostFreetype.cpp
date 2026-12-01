@@ -392,6 +392,26 @@ void testHostFreetypeTables() {
     U32 after = memory->mmap(cpu->thread, 0, K_PAGE_SIZE, K_PROT_READ | K_PROT_WRITE, K_MAP_PRIVATE | K_MAP_ANONYMOUS, -1, 0);
     memory->unmap(after, K_PAGE_SIZE);
     if (after != before) testFail("FT_Load_Glyph took guest memory: next free page %x, was %x", after, before);
+
+    // FT_Outline_Get_Bitmap into a bitmap whose rows are wider than its pitch is the guest's: FreeType draws each row out
+    // to width, which would run past the host copy of the rows * pitch bytes.
+    struct BitmapCase { U8 mode; U32 width, rows; S32 pitch; bool host; };
+    const U32 bitmapAt = heap + 0x2400, pixelsAt = heap + 0x3000, outlineAt = gaddr(guest<FT_FaceRec>(face).glyph) + (U32)offsetof(FT_GlyphSlotRec, outline);
+    for (BitmapCase c : { BitmapCase{ FT_PIXEL_MODE_GRAY, 64, 1, 4, false }, BitmapCase{ FT_PIXEL_MODE_GRAY, 10, 10, 0, false },
+        BitmapCase{ FT_PIXEL_MODE_GRAY, 16, 2, -8, false }, BitmapCase{ FT_PIXEL_MODE_MONO, 64, 1, 4, false },
+        BitmapCase{ FT_PIXEL_MODE_MONO, 0xFFFFFFFF, 1, 4, false },
+        BitmapCase{ FT_PIXEL_MODE_GRAY, 16, 16, 16, true }, BitmapCase{ FT_PIXEL_MODE_GRAY, 16, 16, -16, true }, BitmapCase{ FT_PIXEL_MODE_MONO, 32, 16, 4, true } }) {
+        FT_Bitmap b = {};
+        b.width = c.width;
+        b.rows = c.rows;
+        b.pitch = c.pitch;
+        b.pixel_mode = c.mode;
+        b.num_grays = 256;
+        b.buffer = (unsigned char*)(uintptr_t)pixelsAt;
+        memory->memcpy(bitmapAt, &b, sizeof(b));
+        if (call("FT_Outline_Get_Bitmap", { GUEST_LIB, outlineAt, bitmapAt }) != c.host)
+            testFail("FT_Outline_Get_Bitmap of width %u, pitch %d %s on the host", c.width, c.pitch, c.host ? "not done" : "done");
+    }
     if (!call("FT_Done_Face", { face }) || EAX) testFail("FT_Done_Face");
     FT_Done_Face(want);
 
@@ -416,6 +436,29 @@ void testHostFreetypeTables() {
     if (!call("FT_Done_Face", { face }) || EAX) testFail("FT_Done_Face");
     FT_Done_Face(want);
     memory->memcpy(font, data.data(), (U32)data.size());
+
+    // Font bytes unmapped under a live face (win32u unmaps and maps fonts again) are a read error, not host code reading
+    // unmapped guest memory: glyph data in pages that are gone, and a read that runs from a mapped page into them.
+    U32 fontPages = ((U32)data.size() + K_PAGE_SIZE - 1) & ~(K_PAGE_SIZE - 1);
+    U32 own = memory->mmap(cpu->thread, 0, fontPages, K_PROT_READ | K_PROT_WRITE, K_MAP_PRIVATE | K_MAP_ANONYMOUS, -1, 0);
+    memory->memcpy(own, data.data(), (U32)data.size());
+    if (!call("FT_New_Memory_Face", { GUEST_LIB, own, (U32)data.size(), 0, aface }) || EAX) testFail("FT_New_Memory_Face not done on the host");
+    face = memory->readd(aface);
+    if (!call("FT_Set_Pixel_Sizes", { face, 0, 16 }) || EAX) testFail("FT_Set_Pixel_Sizes");
+    U32 gone = 0;
+    for (U32 i = 0, n = data[4] << 8 | data[5]; i < n; i++) {
+        const U8* t = &data[12 + i * 16];
+        if (!memcmp(t, "glyf", 4)) gone = (t[8] << 24 | t[9] << 16 | t[10] << 8 | t[11]) & ~(K_PAGE_SIZE - 1);
+    }
+    if (!gone) testFail("the glyf table is in the font's first page");
+    memory->unmap(own + gone, fontPages - gone);
+    if (!call("FT_Load_Glyph", { face, gi, FT_LOAD_NO_HINTING }) || !EAX) testFail("FT_Load_Glyph from unmapped font bytes: %x", EAX);
+    memory->memset(out, 0xCC, 16);
+    memory->writed(lenAddr, 8);
+    if (!call("FT_Load_Sfnt_Table", { face, 0, gone - 4, out, lenAddr }) || !EAX) testFail("read into unmapped font bytes");
+    if (memory->readd(out) != 0xCCCCCCCC) testFail("read into unmapped font bytes wrote to the buffer");
+    if (!call("FT_Done_Face", { face }) || EAX) testFail("FT_Done_Face of a face whose font is unmapped");
+    memory->unmap(own, gone);
 
     // A bitmap font: the slot's bitmap in guest memory, through glyphs small, big and small again (its buffer grows once).
     std::vector<U8> fnt = fntFont();

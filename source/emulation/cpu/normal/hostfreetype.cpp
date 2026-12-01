@@ -136,7 +136,8 @@ static void hostFtFree(U64 key, bool unmap) {
     hostFtFaces.erase(it);
 }
 
-// Faces of processes that are gone (the pid may be in use again by another process): host side only.
+// Faces of processes that are gone (the pid may be in use again by another process): host side only. Then the twin
+// libraries of pids with no process: their faces went first (FT_Done_FreeType frees what is left in a library).
 static void hostFtPurge() {
     std::vector<U64> stale;
     for (auto& e : hostFtFaces) {
@@ -144,6 +145,14 @@ static void hostFtPurge() {
         if (!p || p.get() != e.second->process) stale.push_back(e.first);
     }
     for (U64 key : stale) hostFtFree(key, false);
+    for (auto it = hostFtLibraries.begin(); it != hostFtLibraries.end();) {
+        if (KSystem::getProcess((U32)(it->first >> 32))) {
+            ++it;
+            continue;
+        }
+        if (it->second.lib) FT_Done_FreeType(it->second.lib);
+        it = hostFtLibraries.erase(it);
+    }
 }
 
 // The face's font bytes, read from the guest's mapping when FreeType needs them, as guest FreeType reads them: a new
@@ -388,6 +397,10 @@ static bool hostFtOutlineGetBitmap(CPU* cpu, U32 lib, U32 outline, U32 bitmap, S
     if (o.n_points < 0 || o.n_contours < 0 || !gb || (o.n_points && (!gp || !gt)) || (o.n_contours && !gc)) return false; // the guest's errors
     U32 points = (U32)o.n_points, contours = (U32)o.n_contours;
     U64 len = (U64)b.rows * (U32)std::abs(b.pitch);
+    // FreeType's rasterizers clip each row to width and step rows by pitch: a row wider than the pitch would draw past
+    // the host buffer (only past the guest's in guest FreeType).
+    U64 rowBytes = b.pixel_mode == FT_PIXEL_MODE_MONO ? ((U64)b.width + 7) / 8 : b.width; // 64 bits: a mono width near 4G must not wrap to 0
+    if (b.width && b.rows && rowBytes > (U64)(U32)std::abs(b.pitch)) return false;
     if (len > 0x4000000 || (points && (!memory->canRead(gp, points * sizeof(FT_Vector)) || !memory->canRead(gt, points))) ||
         (contours && !memory->canRead(gc, contours * sizeof(short))) || (len && !memory->canWrite(gb, (U32)len))) return false;
     static thread_local std::vector<U8> arrays, pixels;
