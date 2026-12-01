@@ -24,6 +24,7 @@
 U32 hostVorbisFnId(const char* name);
 bool hostVorbisRun(CPU* cpu, U32 fn);
 U32 hostVorbisFileLoop(KMemory* memory, U32 ovRead);
+U32 hostVorbisImageHooks(KMemory* memory, U32 base);
 
 #define cpu (testContext().cpu)
 #define memory (testContext().memory)
@@ -419,6 +420,30 @@ void testHostVorbisPack16() {
     memory->writeb(LOOP + 0x7f, 0xff);
     memory->writeb(OVREAD + 0x2c, 0xc2);
     if (hostVorbisFileLoop(memory, OVREAD)) testFail("changed ov_read recognized");
+
+    // One image exporting libvorbisfile and libvorbis: ov_read sorts before vorbis_*, whose functions are hooked all the same.
+    static const char* const names[] = { "ov_read", "vorbis_block_clear", "vorbis_block_init", "vorbis_dsp_clear", "vorbis_info_clear",
+        "vorbis_synthesis", "vorbis_synthesis_blockin", "vorbis_synthesis_headerin", "vorbis_synthesis_init", "vorbis_synthesis_pcmout",
+        "vorbis_synthesis_read", "vorbis_synthesis_restart" };
+    constexpr U32 IMG = HEAP + 0x18000, N = sizeof(names) / sizeof(names[0]);
+    memory->memset(IMG, 0, 0x2000);
+    memory->writed(IMG + 0x3c, 0x80);
+    memory->writed(IMG + 0x80, 0x4550); // "PE\0\0"
+    memory->writew(IMG + 0x98, 0x10b); // PE32
+    memory->writed(IMG + 0x98 + 96, 0x200); // export directory
+    memory->writed(IMG + 0x98 + 100, 0x28);
+    memory->writed(IMG + 0x200 + 20, N);
+    memory->writed(IMG + 0x200 + 24, N);
+    memory->writed(IMG + 0x200 + 28, 0x300); // functions
+    memory->writed(IMG + 0x200 + 32, 0x380); // names
+    memory->writed(IMG + 0x200 + 36, 0x400); // ordinals
+    for (U32 i = 0; i < N; i++) {
+        memory->writed(IMG + 0x300 + i * 4, 0x1000 + i * 0x10);
+        memory->writed(IMG + 0x380 + i * 4, 0x500 + i * 0x20);
+        memory->writew(IMG + 0x400 + i * 2, (U16)i);
+        memory->memcpy(IMG + 0x500 + i * 0x20, names[i], (U32)strlen(names[i]) + 1);
+    }
+    if (hostVorbisImageHooks(memory, IMG) != N - 1) testFail("vorbis_* of an image that exports ov_read too not hooked");
 }
 
 #endif
