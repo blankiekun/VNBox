@@ -1941,6 +1941,90 @@ void testArmScalarTruncateBoundaries() {
 #endif
 }
 
+void testSseInterpreterLanesAndRounding() {
+    // These call the interpreter directly: JIT builds reach it on cold code
+    // and fault recovery, so it must match hardware and the JITs.
+    typedef void (*ScalarOp)(CPU*, U32, U32);
+    const ScalarOp scalarOps[] = {common_sqrtssXmm, common_rcpssXmm, common_rsqrtssXmm};
+    const char* scalarNames[] = {"sqrtss", "rcpss", "rsqrtss"};
+    for (int i = 0; i < 3; ++i) {
+        initSse();
+        setXmm(0, packFloatBits(bitsFromFloat(9.0f), bitsFromFloat(1.0f)), packFloatBits(bitsFromFloat(2.0f), bitsFromFloat(3.0f)));
+        setXmm(1, packFloatBits(bitsFromFloat(4.0f), bitsFromFloat(5.0f)), packFloatBits(bitsFromFloat(6.0f), bitsFromFloat(7.0f)));
+        scalarOps[i](cpu, 0, 1);
+        if (cpu->xmm[0].ps.u32[1] != bitsFromFloat(1.0f) || cpu->xmm[0].pi.u64[1] != packFloatBits(bitsFromFloat(2.0f), bitsFromFloat(3.0f))) {
+            failed("sse %s reg-reg did not keep the destination's upper lanes", scalarNames[i]);
+        }
+    }
+    initSse();
+    setXmm(0, packFloatBits(bitsFromFloat(9.0f), bitsFromFloat(1.0f)), 0);
+    setXmm(1, packFloatBits(bitsFromFloat(4.0f), bitsFromFloat(5.0f)), 0);
+    common_sqrtssXmm(cpu, 0, 1);
+    if (cpu->xmm[0].ps.u32[0] != bitsFromFloat(2.0f)) {
+        failed("sse sqrtss reg-reg lane 0");
+    }
+
+    struct PdCase { U32 mxcsr; double low; double high; U32 expectedLow; U32 expectedHigh; bool truncate; const char* name; };
+    const PdCase pdCases[] = {
+        {0x1f80, 2.5, -3.5, 2, (U32)-4, false, "cvtpd2dq nearest even"},
+        {0x3f80, 1.7, -1.2, 1, (U32)-2, false, "cvtpd2dq round down"},
+        {0x7f80, 1.7, -1.7, 1, (U32)-1, false, "cvtpd2dq chop"},
+        {0x1f80, 2147483647.0, -2147483648.0, 0x7fffffff, 0x80000000, false, "cvtpd2dq int limits"},
+        {0x1f80, 2147483647.9, -2147483648.9, 0x7fffffff, 0x80000000, true, "cvttpd2dq int limits"},
+        {0x1f80, 2147483648.0, 1.9, 0x80000000, 1, true, "cvttpd2dq out of range"},
+    };
+    for (const PdCase& c : pdCases) {
+        const U64 low = bitsFromDouble(c.low), high = bitsFromDouble(c.high);
+        const U64 expected = ((U64)c.expectedHigh << 32) | c.expectedLow;
+        initSseMmx();
+        cpu->setMxcsr(c.mxcsr);
+        setXmm(1, low, high);
+        setXmm(0, XMM_SRC_LOW, XMM_SRC_HIGH);
+        setXmm(2, XMM_SRC_LOW, XMM_SRC_HIGH);
+        writeXmmMem(MEM_SRC, low, high);
+        if (c.truncate) {
+            common_cvttpd2dqXmmXmm(cpu, 0, 1);
+            common_cvttpd2dqXmmE128(cpu, 2, TEST_HEAP_ADDRESS + MEM_SRC);
+            common_cvttpd2piMmxXmm(cpu, 0, 1);
+            common_cvttpd2piMmE128(cpu, 1, TEST_HEAP_ADDRESS + MEM_SRC);
+        } else {
+            common_cvtpd2dqXmmXmm(cpu, 0, 1);
+            common_cvtpd2dqXmmE128(cpu, 2, TEST_HEAP_ADDRESS + MEM_SRC);
+            common_cvtpd2piMmxXmm(cpu, 0, 1);
+            common_cvtpd2piMmxE128(cpu, 1, TEST_HEAP_ADDRESS + MEM_SRC);
+        }
+        if (cpu->xmm[0].pi.u64[0] != expected || cpu->xmm[0].pi.u64[1] != 0 || cpu->xmm[2].pi.u64[0] != expected || cpu->xmm[2].pi.u64[1] != 0) {
+            failed("sse2 %s xmm", c.name);
+        }
+        if (cpu->fpu.getMMX(0)->q != expected || cpu->fpu.getMMX(1)->q != expected) {
+            failed("sse2 %s mmx", c.name);
+        }
+    }
+
+    struct PsCase { U32 mxcsr; U32 expected[4]; const char* name; };
+    const PsCase psCases[] = {
+        {0x1f80, {2, (U32)-2, 2, 0x80000000}, "cvtps2dq nearest"},
+        {0x3f80, {1, (U32)-2, 2, 0x80000000}, "cvtps2dq down"},
+        {0x5f80, {2, (U32)-1, 3, 0x80000000}, "cvtps2dq up"},
+        {0x7f80, {1, (U32)-1, 2, 0x80000000}, "cvtps2dq chop"},
+    };
+    const U64 psLow = packFloatBits(bitsFromFloat(1.7f), bitsFromFloat(-1.7f));
+    const U64 psHigh = packFloatBits(bitsFromFloat(2.5f), bitsFromFloat(1e10f));
+    for (const PsCase& c : psCases) {
+        initSse();
+        cpu->setMxcsr(c.mxcsr);
+        setXmm(1, psLow, psHigh);
+        writeXmmMem(MEM_SRC, psLow, psHigh);
+        common_cvtps2dqXmmXmm(cpu, 0, 1);
+        common_cvtps2dqXmmE128(cpu, 2, TEST_HEAP_ADDRESS + MEM_SRC);
+        for (int i = 0; i < 4; ++i) {
+            if (cpu->xmm[0].pi.u32[i] != c.expected[i] || cpu->xmm[2].pi.u32[i] != c.expected[i]) {
+                failed("sse2 %s lane %d", c.name, i);
+            }
+        }
+    }
+}
+
 void testSseShuffleAllMasks() {
     // Distinct bit patterns test lane selection without floating-point rounding,
     // including preservation of NaN payloads and signed zero.
