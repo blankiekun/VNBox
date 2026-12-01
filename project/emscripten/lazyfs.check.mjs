@@ -338,5 +338,11 @@ const readAt = (path, pos) => {
 };
 assert.deepEqual(readAt('/lazyapp/s/g/a', 2 ** 31), [0, 2 ** 31]);
 assert.deepEqual(readAt('/lazyapp/s/g/b', 2 ** 32 + 2 ** 31 + B), [0, 2 ** 32 + 2 ** 31 + B]);
+// A disc mounted beside the game has its own worker, which numbers its files from 0 too. The bug: they shared
+// block-cache keys, so the disc's file a read the game's cached block.
+await L.mountLazyAppSab('/lazydisc/d', 'x', null);
+assert.deepEqual(readAt('/lazydisc/d/x/a', 2 ** 31), [1, 2 ** 31]);
+assert.deepEqual(readAt('/lazydisc/d/x/b', 0), [1, 0]);
+assert.deepEqual(readAt('/lazyapp/s/g/a', 2 ** 31), [0, 2 ** 31]);
 await Promise.all(threads.map(t => t.terminate())); // they wait in Atomics.wait for good
 console.log('lazyfs self-check ok');
