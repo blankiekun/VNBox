@@ -853,13 +853,13 @@ void Platform::setCpuAffinityForThread(KThread* thread, U32 count) {
         }
         U64 mask = 0;
         if (count == 0) {
-            mask = (1l << cores) - 1;
+            mask = (1ull << cores) - 1;
         } else if (count == 1) {
             mask = 1 << 1; // rumor has it that core 0 isn't the best one to use
         } else {
-            mask = (1l << count) - 1;
+            mask = (count >= 64) ? ~0ull : (1ull << count) - 1;
         }
-        klog_fmt("Process %s (PID=%d) set thread %d cpu affinity to %X", thread->process->name.c_str(), thread->process->id, thread->id, mask);
+        klog_fmt("Process %s (PID=%d) set thread %d cpu affinity to %llX", thread->process->name.c_str(), thread->process->id, thread->id, mask);
         SetThreadAffinityMask((HANDLE)thread->cpu->nativeHandle, (DWORD_PTR)mask);
     }
 }
