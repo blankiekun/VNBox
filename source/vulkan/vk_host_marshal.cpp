@@ -1639,7 +1639,7 @@ void MarshalVkSpecializationInfo::write(BoxedVulkanInfo* pBoxedInfo, KMemory* me
     memory->writed(address, (U32)s->dataSize);address+=4;
     paramAddress = memory->readd(address);address+=4;
     if (paramAddress != 0) {
-        kpanic("Can't marshal void*");
+        memory->memcpy(paramAddress, s->pData, (U32)s->dataSize);
     }
 }
 MarshalVkSpecializationInfo::~MarshalVkSpecializationInfo() {
@@ -2474,7 +2474,7 @@ void MarshalVkPipelineCacheCreateInfo::write(BoxedVulkanInfo* pBoxedInfo, KMemor
     memory->writed(address, (U32)s->initialDataSize);address+=4;
     paramAddress = memory->readd(address);address+=4;
     if (paramAddress != 0) {
-        kpanic("Can't marshal void*");
+        memory->memcpy(paramAddress, s->pInitialData, (U32)s->initialDataSize);
     }
 }
 MarshalVkPipelineCacheCreateInfo::~MarshalVkPipelineCacheCreateInfo() {
@@ -2591,7 +2591,7 @@ void MarshalVkPipelineBinaryDataKHR::write(BoxedVulkanInfo* pBoxedInfo, KMemory*
     memory->writed(address, (U32)s->dataSize);address+=4;
     U32 paramAddress = memory->readd(address);address+=4;
     if (paramAddress != 0) {
-        kpanic("Can't marshal void*");
+        memory->memcpy(paramAddress, s->pData, (U32)s->dataSize);
     }
 }
 MarshalVkPipelineBinaryDataKHR::~MarshalVkPipelineBinaryDataKHR() {
@@ -4356,7 +4356,7 @@ void MarshalVkDebugMarkerObjectTagInfoEXT::write(BoxedVulkanInfo* pBoxedInfo, KM
     memory->writed(address, (U32)s->tagSize);address+=4;
     paramAddress = memory->readd(address);address+=4;
     if (paramAddress != 0) {
-        kpanic("Can't marshal void*");
+        memory->memcpy(paramAddress, s->pTag, (U32)s->tagSize);
     }
 }
 MarshalVkDebugMarkerObjectTagInfoEXT::~MarshalVkDebugMarkerObjectTagInfoEXT() {
@@ -7155,7 +7155,7 @@ void MarshalVkHdrVividDynamicMetadataHUAWEI::write(BoxedVulkanInfo* pBoxedInfo, 
     memory->writed(address, (U32)s->dynamicMetadataSize);address+=4;
     paramAddress = memory->readd(address);address+=4;
     if (paramAddress != 0) {
-        kpanic("Can't marshal void*");
+        memory->memcpy(paramAddress, s->pDynamicMetadata, (U32)s->dynamicMetadataSize);
     }
 }
 MarshalVkHdrVividDynamicMetadataHUAWEI::~MarshalVkHdrVividDynamicMetadataHUAWEI() {
@@ -8720,7 +8720,7 @@ void MarshalVkWriteDescriptorSetInlineUniformBlock::write(BoxedVulkanInfo* pBoxe
     memory->writed(address, s->dataSize);address+=4;
     paramAddress = memory->readd(address);address+=4;
     if (paramAddress != 0) {
-        kpanic("Can't marshal void*");
+        memory->memcpy(paramAddress, s->pData, (U32)s->dataSize);
     }
 }
 MarshalVkWriteDescriptorSetInlineUniformBlock::~MarshalVkWriteDescriptorSetInlineUniformBlock() {
@@ -8845,7 +8845,7 @@ void MarshalVkValidationCacheCreateInfoEXT::write(BoxedVulkanInfo* pBoxedInfo, K
     memory->writed(address, (U32)s->initialDataSize);address+=4;
     paramAddress = memory->readd(address);address+=4;
     if (paramAddress != 0) {
-        kpanic("Can't marshal void*");
+        memory->memcpy(paramAddress, s->pInitialData, (U32)s->initialDataSize);
     }
 }
 MarshalVkValidationCacheCreateInfoEXT::~MarshalVkValidationCacheCreateInfoEXT() {
@@ -9480,7 +9480,7 @@ void MarshalVkDebugUtilsObjectTagInfoEXT::write(BoxedVulkanInfo* pBoxedInfo, KMe
     memory->writed(address, (U32)s->tagSize);address+=4;
     paramAddress = memory->readd(address);address+=4;
     if (paramAddress != 0) {
-        kpanic("Can't marshal void*");
+        memory->memcpy(paramAddress, s->pTag, (U32)s->tagSize);
     }
 }
 MarshalVkDebugUtilsObjectTagInfoEXT::~MarshalVkDebugUtilsObjectTagInfoEXT() {
@@ -14518,7 +14518,7 @@ void MarshalVkPipelineExecutableInternalRepresentationKHR::write(BoxedVulkanInfo
     memory->writed(address, (U32)s->dataSize);address+=4;
     paramAddress = memory->readd(address);address+=4;
     if (paramAddress != 0) {
-        kpanic("Can't marshal void*");
+        memory->memcpy(paramAddress, s->pData, (U32)s->dataSize);
     }
 }
 MarshalVkPipelineExecutableInternalRepresentationKHR::~MarshalVkPipelineExecutableInternalRepresentationKHR() {
@@ -24662,7 +24662,7 @@ void MarshalVkCuModuleCreateInfoNVX::write(BoxedVulkanInfo* pBoxedInfo, KMemory*
     memory->writed(address, (U32)s->dataSize);address+=4;
     paramAddress = memory->readd(address);address+=4;
     if (paramAddress != 0) {
-        kpanic("Can't marshal void*");
+        memory->memcpy(paramAddress, s->pData, (U32)s->dataSize);
     }
 }
 MarshalVkCuModuleCreateInfoNVX::~MarshalVkCuModuleCreateInfoNVX() {
@@ -27896,7 +27896,7 @@ void MarshalVkFrameBoundaryEXT::write(BoxedVulkanInfo* pBoxedInfo, KMemory* memo
     memory->writed(address, (U32)s->tagSize);address+=4;
     paramAddress = memory->readd(address);address+=4;
     if (paramAddress != 0) {
-        kpanic("Can't marshal void*");
+        memory->memcpy(paramAddress, s->pTag, (U32)s->tagSize);
     }
 }
 MarshalVkFrameBoundaryEXT::~MarshalVkFrameBoundaryEXT() {
@@ -28727,7 +28727,7 @@ void MarshalVkShaderCreateInfoEXT::write(BoxedVulkanInfo* pBoxedInfo, KMemory* m
     memory->writed(address, (U32)s->codeSize);address+=4;
     paramAddress = memory->readd(address);address+=4;
     if (paramAddress != 0) {
-        kpanic("Can't marshal void*");
+        memory->memcpy(paramAddress, s->pCode, (U32)s->codeSize);
     }
     paramAddress = memory->readd(address);address+=4;
     if (paramAddress != 0) {
@@ -29178,7 +29178,7 @@ void MarshalVkPushConstantsInfo::write(BoxedVulkanInfo* pBoxedInfo, KMemory* mem
     memory->writed(address, s->size);address+=4;
     paramAddress = memory->readd(address);address+=4;
     if (paramAddress != 0) {
-        kpanic("Can't marshal void*");
+        memory->memcpy(paramAddress, s->pValues, (U32)s->size);
     }
 }
 MarshalVkPushConstantsInfo::~MarshalVkPushConstantsInfo() {

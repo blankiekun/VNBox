@@ -891,6 +891,14 @@ public class VkHostMarshalType {
             out.append(", ");
             out.append(size);
             out.append(");\n");
+        } else if (param.paramType.name.equals("void") && !param.isDoublePointer && param.len != null
+                && param.len.matches("[A-Za-z]*[sS]ize")) {
+            // the bytes the call filled (dataSize: the size it wrote, at most the guest's buffer)
+            out.append("        memory->memcpy(paramAddress, s->");
+            out.append(param.name);
+            out.append(", (U32)s->");
+            out.append(param.len);
+            out.append(");\n");
         } else {
             out.append("        kpanic(\"Can't marshal void*\");\n");
         }
