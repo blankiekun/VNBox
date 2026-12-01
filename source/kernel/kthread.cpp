@@ -317,12 +317,14 @@ public:
     // these 5 fields are only updated when cond is held
     KThread* thread = nullptr;
     U64 address = 0;  
-    U32 expireTimeInMillies = 0;    
+    U64 expireTimeInMicros = 0; // on KSystem::getMicroCounter(), FUTEX_NO_TIMEOUT for none
     bool wake = false;
     bool waiting = false;
 
     BOXEDWINE_CONDITION cond;
 };
+
+#define FUTEX_NO_TIMEOUT 0xFFFFFFFFFFFFFFFFULL
 
 static BOXEDWINE_MUTEX_NR systemFutexesMutex;
 static std::vector<std::unique_ptr<futex> > systemFutexes;
@@ -338,10 +340,10 @@ public:
     }
 };
 
-static void initFutex(struct futex* f, KThread* thread, U64 address, U32 millies) {
+static void initFutex(struct futex* f, KThread* thread, U64 address, U64 expireTimeInMicros) {
     f->thread = thread;
     f->address = address;
-    f->expireTimeInMillies = millies;
+    f->expireTimeInMicros = expireTimeInMicros;
     f->wake = false;
     f->mask = 0xFFFFFFFF; // FUTEX_WAIT matches every FUTEX_WAKE_BITSET
     f->waiting = false;
@@ -360,7 +362,7 @@ struct futex* getFutex(KThread* thread, U64 address) {
     return nullptr;
 }
 
-struct futex* allocFutex(KThread* thread, U64 address, U32 millies) {
+struct futex* allocFutex(KThread* thread, U64 address, U64 expireTimeInMicros) {
     SystemFutexesLock futexesLock;
 
     for (auto& entry : systemFutexes) {
@@ -369,7 +371,7 @@ struct futex* allocFutex(KThread* thread, U64 address, U32 millies) {
         if (f->thread != nullptr) {
             continue;
         }
-        initFutex(f, thread, address, millies);
+        initFutex(f, thread, address, expireTimeInMicros);
         return f;
     }
 
@@ -378,7 +380,7 @@ struct futex* allocFutex(KThread* thread, U64 address, U32 millies) {
     systemFutexes.push_back(std::move(entry));
     {
         BOXEDWINE_CRITICAL_SECTION_WITH_CONDITION(f->cond);
-        initFutex(f, thread, address, millies);
+        initFutex(f, thread, address, expireTimeInMicros);
     }
     return f;
 }
@@ -439,7 +441,7 @@ U32 KThread::futex(U32 addr, U32 op, U32 value, U32 pTime, U32 val2, U32 val3, b
     if (cmd ==FUTEX_WAIT || cmd == FUTEX_WAIT_BITSET) {
         //klog_fmt("%x/%x futux WAIT addr=%x op=%x val=%x ram=%x", id, process->id, addr, op, value, (U32)ramAddress);
         struct futex* f;
-        U32 expireTime = 0xFFFFFFFF;
+        U64 expireTime = FUTEX_NO_TIMEOUT;
 
         if (cmd == FUTEX_WAIT_BITSET && !val3) {
             return -K_EINVAL;
@@ -451,21 +453,18 @@ U32 KThread::futex(U32 addr, U32 op, U32 value, U32 pTime, U32 val2, U32 val3, b
             if (seconds < 0 || nano >= 1000000000) {
                 return -K_EINVAL;
             }
-            // A deadline this far off is never (it also keeps the milliseconds in range).
+            // A deadline this far off is never (it also keeps the microseconds in range).
             if (seconds < (1LL << 40)) {
-                S64 millies = seconds * 1000 + nano / 1000000; // FUTEX_WAIT timeout is relative
+                S64 micros = seconds * 1000000 + nano / 1000; // FUTEX_WAIT timeout is relative
+                U64 start = KSystem::getMicroCounter();
                 if (cmd == FUTEX_WAIT_BITSET) {
                     // absolute, on the clock the flag names: the same ones clock_gettime reports
-                    U64 now = (op & FUTEX_CLOCK_REALTIME) ? KSystem::getSystemTimeAsMicroSeconds() : KSystem::getMicroCounter();
-                    millies -= (S64)(now / 1000);
+                    micros -= (S64)((op & FUTEX_CLOCK_REALTIME) ? KSystem::getSystemTimeAsMicroSeconds() : start);
                 }
-                if (millies < 0) {
-                    millies = 0; // already past: expires in the loop below, after the value compare
+                if (micros < 0) {
+                    micros = 0; // already past: expires in the loop below, after the value compare
                 }
-                U32 start = KSystem::getMilliesSinceStart();
-                if (millies < (S64)(0x7FFFFFFF - start)) { // at or above 0x7FFFFFFF means no timeout
-                    expireTime = start + (U32)millies;
-                }
+                expireTime = start + (U64)micros;
             }
         }
 
@@ -504,12 +503,22 @@ U32 KThread::futex(U32 addr, U32 op, U32 value, U32 pTime, U32 val2, U32 val3, b
                 freeFutex(f);
                 return 0;
             }            
-            if (f->expireTimeInMillies<0x7FFFFFFF) {
-                S32 diff = f->expireTimeInMillies - KSystem::getMilliesSinceStart();
-                if (diff<=0) {
+            if (f->expireTimeInMicros != FUTEX_NO_TIMEOUT) {
+                U64 now = KSystem::getMicroCounter();
+                if (now >= f->expireTimeInMicros) {
                     freeFutex(f);
                     return -K_ETIMEDOUT;
                 }
+                // Round up so the wake is not early. A long wait sleeps in steps that keep the scheduler's U32
+                // millisecond timer from wrapping; the loop checks the deadline again after each one.
+                U64 diffMillies = (f->expireTimeInMicros - now + 999) / 1000;
+                U32 maxStep = 0xFFFFFFFF - KSystem::getMilliesSinceStart();
+                if (maxStep > 0x7FFFFFFF) {
+                    maxStep = 0x7FFFFFFF;
+                } else if (!maxStep) {
+                    maxStep = 1;
+                }
+                U32 diff = diffMillies < maxStep ? (U32)diffMillies : maxStep;
                 //klog_fmt("   %x/%x futux SLEEPING %x addr=%x op=%x val=%x ram=%x", id, process->id, (U32)diff, addr, op, value, (U32)ramAddress);
                 BOXEDWINE_CONDITION_WAIT_TIMEOUT(f->cond, (U32)diff);
                 //klog_fmt("   %x/%x futux DONE SLEEPING %x addr=%x op=%x val=%x ram=%x wake=%d", id, process->id, (U32)diff, addr, op, value, (U32)ramAddress, f->wake);
@@ -1805,12 +1814,30 @@ U32 KThread::sigtimedwait(U32 set, U32 info, U32 timeout, U32 sizeofSet, bool ti
         kpanic_fmt("KThread::sigtimedwait unhandled sigSetSize %d", sizeofSet);
     }
 
+    // Like Linux, return the signal taken and fill info for it.
+    auto took = [this, info](U32 signal) {
+        if (info) {
+            const U32* sigInfo = signal < MAX_SIG_ACTIONS ? process->sigActions[signal].sigInfo : nullptr;
+            bool hasInfo = sigInfo && sigInfo[0] == signal;
+            for (U32 i = 0; i < K_SIG_INFO_SIZE; i++) {
+                memory->writed(info + i * 4, hasInfo ? sigInfo[i] : (i == 0 ? signal : 0));
+            }
+        }
+        return signal;
+    };
+    if (this->foundWaitSignal) {
+        // single-threaded: the wait below returned -K_WAIT and this is its rerun after the signal came
+        U32 signal = (U32)this->foundWaitSignal;
+        this->foundWaitSignal = 0;
+        this->sigWaitMask = 0;
+        return took(signal);
+    }
     {
         BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(this->pendingSignalsMutex);
         for (int i = 0; i < 64; i++) {
             if ((mask & (1ll << i)) && (this->pendingSignals & (1ll << i))) {
                 this->pendingSignals &= ~(1ll << i);
-                return 0;
+                return took(i + 1);
             }
         }
     }
@@ -1818,8 +1845,8 @@ U32 KThread::sigtimedwait(U32 set, U32 info, U32 timeout, U32 sizeofSet, bool ti
         BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(process->pendingSignalsMutex);
         for (int i = 0; i < 64; i++) {
             if ((mask & (1ll << i)) && (process->pendingSignals & (1ll << i))) {
-                this->pendingSignals &= ~(1ll << i);
-                return 0;
+                process->pendingSignals &= ~(1ll << i);
+                return took(i + 1);
             }
         }
     }
@@ -1864,7 +1891,9 @@ U32 KThread::sigtimedwait(U32 set, U32 info, U32 timeout, U32 sizeofSet, bool ti
     }
     this->sigWaitMask = 0;
     if (foundWaitSignal) {
-        return 0;
+        U32 signal = (U32)foundWaitSignal;
+        foundWaitSignal = 0;
+        return took(signal);
     }
     return -K_EINTR;
 }

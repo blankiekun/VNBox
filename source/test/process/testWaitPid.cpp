@@ -173,12 +173,103 @@ void testSelfSignalResumeAddress() {
     if (cpu->eip.u32 != SYSCALL_EIP + 2 || cpu->reg[0].u32 != 0) {
         testFail("kill self ignored: eip 0x%X, EAX %d", cpu->eip.u32, cpu->reg[0].u32);
     }
+    // Catches: a signal number past sigActions[MAX_SIG_ACTIONS] written into host memory after the array.
+    call(NR_TGKILL, context.process->id, thread->id, MAX_SIG_ACTIONS);
+    if (cpu->reg[0].u32 != (U32)-K_EINVAL) {
+        testFail("tgkill with signal %d: EAX %d, expected EINVAL", MAX_SIG_ACTIONS, (S32)cpu->reg[0].u32);
+    }
+    call(NR_KILL, context.process->id, MAX_SIG_ACTIONS, 0);
+    if (cpu->reg[0].u32 != (U32)-K_EINVAL) {
+        testFail("kill with signal %d: EAX %d, expected EINVAL", MAX_SIG_ACTIONS, (S32)cpu->reg[0].u32);
+    }
 
     context.process->sigActions[K_SIGUSR1] = savedUsr1;
     context.process->sigActions[K_SIGCHLD] = savedChld;
     context.thread->sigMask = savedMask;
     context.process->deleteThread(thread);
     context.memory->unmap(STACK_PAGE, K_PAGE_SIZE);
+}
+
+// Catches: signalfd reporting signal i for pending bit i (SIGUSR1 read back as 9, SIGKILL), and never reading the
+// real-time signals above 32.
+void testSignalfdReadsSignalNumbers() {
+    TestContext& context = testContext();
+    constexpr U32 RT_SIGNAL = 40;
+    KThread* thread = context.process->createThread();
+    std::shared_ptr<KSignal> signalfd = std::make_shared<KSignal>();
+    signalfd->mask = (1ULL << (K_SIGUSR1 - 1)) | (1ULL << (RT_SIGNAL - 1));
+    signalfd->blocking = false;
+    thread->pendingSignals |= 1ULL << (K_SIGUSR1 - 1);
+    {
+        BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(context.process->pendingSignalsMutex);
+        context.process->pendingSignals |= 1ULL << (RT_SIGNAL - 1);
+    }
+    U8 buffer[256] = {};
+    U32 result;
+    {
+        ChangeThread c(thread);
+        result = signalfd->readNative(buffer, sizeof(buffer));
+    }
+    U32 first = ((U32*)buffer)[0];
+    U32 second = ((U32*)(buffer + 128))[0];
+    if (result != 256 || first != K_SIGUSR1 || second != RT_SIGNAL) {
+        testFail("signalfd read %d bytes, ssi_signo %u and %u, expected 256, %u and %u", (S32)result, first, second, K_SIGUSR1, RT_SIGNAL);
+    }
+    U64 processPending;
+    {
+        BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(context.process->pendingSignalsMutex);
+        processPending = context.process->pendingSignals & (1ULL << (RT_SIGNAL - 1));
+        context.process->pendingSignals &= ~(1ULL << (RT_SIGNAL - 1));
+    }
+    if ((thread->pendingSignals & (1ULL << (K_SIGUSR1 - 1))) || processPending) {
+        testFail("signalfd must take the signals it reads off the pending sets");
+    }
+    context.process->deleteThread(thread);
+}
+
+// Catches: rt_sigtimedwait returning 0 instead of the signal, leaving info unwritten, or clearing the thread's pending
+// bit for a signal sent to the process, so that signal stays pending and every later call returns at once.
+void testSigtimedwaitTakesPendingSignal() {
+    TestContext& context = testContext();
+    constexpr U32 PAGE = 0x61A00000;
+    constexpr U32 SET = PAGE;
+    constexpr U32 TIMEOUT = PAGE + 0x10; // zero: poll
+    constexpr U32 INFO = PAGE + 0x40;
+    if (context.memory->mmap(context.thread, PAGE, K_PAGE_SIZE, K_PROT_READ | K_PROT_WRITE, K_MAP_FIXED | K_MAP_PRIVATE, -1, 0) != PAGE) {
+        testFail("map sigtimedwait page");
+        return;
+    }
+    KThread* thread = context.process->createThread();
+    const U64 usr1 = 1ULL << (K_SIGUSR1 - 1);
+    const U64 usr2 = 1ULL << (K_SIGUSR2 - 1);
+    context.memory->writeq(SET, usr1 | usr2);
+    context.memory->writeq(TIMEOUT, 0);
+    context.memory->writeq(TIMEOUT + 8, 0);
+    thread->pendingSignals |= usr1;
+    {
+        BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(context.process->pendingSignalsMutex);
+        context.process->pendingSignals |= usr2;
+    }
+    U32 results[3];
+    for (U32& result : results) {
+        ChangeThread c(thread);
+        context.memory->writed(INFO, 0xFFFFFFFF);
+        result = thread->sigtimedwait(SET, INFO, TIMEOUT, 8, true);
+        if (result == (U32)K_SIGUSR1 || result == (U32)K_SIGUSR2) {
+            if (context.memory->readd(INFO) != result) {
+                testFail("sigtimedwait info si_signo %u for signal %u", context.memory->readd(INFO), result);
+            }
+        }
+    }
+    if (results[0] != K_SIGUSR1 || results[1] != K_SIGUSR2 || results[2] != (U32)-K_EAGAIN) {
+        testFail("sigtimedwait returned %d, %d, %d; expected SIGUSR1, SIGUSR2, then EAGAIN", (S32)results[0], (S32)results[1], (S32)results[2]);
+    }
+    {
+        BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(context.process->pendingSignalsMutex);
+        context.process->pendingSignals &= ~usr2;
+    }
+    context.process->deleteThread(thread);
+    context.memory->unmap(PAGE, K_PAGE_SIZE);
 }
 
 void testWaitPid() {

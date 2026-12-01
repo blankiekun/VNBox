@@ -148,10 +148,10 @@ U32 KSignal::readNative(U8* buffer, U32 len) {
             BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(thread->pendingSignalsMutex);        
             if (thread->pendingSignals & this->mask) {
                 U64 todo = thread->pendingSignals & this->mask;
-                for (U32 i=0;i<32;i++) {
+                for (U32 i=0;i<64;i++) {
                     if ((todo & ((U64)1 << i))!=0) {
-                        thread->pendingSignals &= ~(1 << i);                
-                        writeSignal(buffer, i, this->signalingPid, this->signalingUid, (this->sigAction.sigInfo[0]==i)?&this->sigAction: nullptr);
+                        thread->pendingSignals &= ~((U64)1 << i); // bit i is signal i+1
+                        writeSignal(buffer, i + 1, this->signalingPid, this->signalingUid, (this->sigAction.sigInfo[0]==i + 1)?&this->sigAction: nullptr);
                         result+=128;
                         len-=128;
                         buffer+=128;
@@ -166,10 +166,10 @@ U32 KSignal::readNative(U8* buffer, U32 len) {
             BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(thread->process->pendingSignalsMutex);        
             if (thread->process->pendingSignals & this->mask) {
                 U64 todo = thread->process->pendingSignals & this->mask;
-                for (U32 i=0;i<32;i++) {
+                for (U32 i=0;i<64;i++) {
                     if ((todo & ((U64)1 << i))!=0) {
-                        thread->process->pendingSignals &= ~(1 << i);                
-                        writeSignal(buffer, i, this->signalingPid, this->signalingUid, (this->sigAction.sigInfo[0]==i)?&this->sigAction: nullptr);
+                        thread->process->pendingSignals &= ~((U64)1 << i); // bit i is signal i+1
+                        writeSignal(buffer, i + 1, this->signalingPid, this->signalingUid, (this->sigAction.sigInfo[0]==i + 1)?&this->sigAction: nullptr);
                         result+=128;
                         len-=128;
                         buffer+=128;
