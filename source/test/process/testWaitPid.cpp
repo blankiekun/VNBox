@@ -173,6 +173,15 @@ void testSelfSignalResumeAddress() {
     if (cpu->eip.u32 != SYSCALL_EIP + 2 || cpu->reg[0].u32 != 0) {
         testFail("kill self ignored: eip 0x%X, EAX %d", cpu->eip.u32, cpu->reg[0].u32);
     }
+    // Catches: a signal number past sigActions[MAX_SIG_ACTIONS] written into host memory after the array.
+    call(NR_TGKILL, context.process->id, thread->id, MAX_SIG_ACTIONS);
+    if (cpu->reg[0].u32 != (U32)-K_EINVAL) {
+        testFail("tgkill with signal %d: EAX %d, expected EINVAL", MAX_SIG_ACTIONS, (S32)cpu->reg[0].u32);
+    }
+    call(NR_KILL, context.process->id, MAX_SIG_ACTIONS, 0);
+    if (cpu->reg[0].u32 != (U32)-K_EINVAL) {
+        testFail("kill with signal %d: EAX %d, expected EINVAL", MAX_SIG_ACTIONS, (S32)cpu->reg[0].u32);
+    }
 
     context.process->sigActions[K_SIGUSR1] = savedUsr1;
     context.process->sigActions[K_SIGCHLD] = savedChld;

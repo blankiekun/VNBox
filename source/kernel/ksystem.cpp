@@ -283,6 +283,9 @@ KThread* KSystem::getThreadById(U32 threadId) {
 }
 
 U32 KSystem::tgkill(U32 threadGroupId, U32 threadId, U32 signal) {
+    if (signal >= MAX_SIG_ACTIONS) {
+        return -K_EINVAL; // sigActions[signal] would be past the array
+    }
     KThread* result = KSystem::getThreadById(threadId);
 
     if (!result) {
@@ -347,6 +350,9 @@ void KSystem::printStacks() {
 }
 
 U32 KSystem::kill(S32 pid, U32 signal) {
+    if (signal >= MAX_SIG_ACTIONS) {
+        return -K_EINVAL; // sigActions[signal] would be past the array
+    }
     KProcessPtr process;
     {
         BOXEDWINE_CRITICAL_SECTION_WITH_CONDITION(processesCond);
