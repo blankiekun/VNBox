@@ -23,20 +23,9 @@ here=$(cd "$(dirname "$0")" && pwd)
 # pinned apart: change them together, and only with a root fs rebuilt from that Wine and those patches.
 root_fs_sha=4d505092956dd78e36712dac8111c252e5d1b859ce2373fbe7c80242bb65ad47 # as ROOT_FS_SHA256 in vn-release.yml
 wine_sha=c07a6857933c1fc60dff5448d79f39c92481c1e9db5aa628db9d0358446e0701 # sha= in the build-*.sh here
-root_fs_patches_sha=0c38425e39f1b20522787759400e2ca6d9e8b86f8b9ce84e8e296687b72720be # wine_builds.json's 11.0 patches
 echo "$root_fs_sha  $root_zip" | sha256sum -c --quiet || { echo "$root_zip is not the root fs jp.zip is built for" >&2; exit 1; }
 [ "$(grep -h '^sha=' "$here"/build-*.sh | sort -u)" = "sha=$wine_sha" ] || { echo "a vn/build-*.sh builds another Wine tar than the root fs's" >&2; exit 1; }
-python3 -I - "$here/../tools/buildWine" "$root_fs_patches_sha" <<'PY' || { echo "wine_builds.json's 11.0 patches are not the root fs's" >&2; exit 1; }
-import hashlib, json, sys
-src, want = sys.argv[1:]
-ver = lambda s: tuple(int(x) for x in s.split("."))
-h = hashlib.sha256()
-for op in json.load(open(f"{src}/wine_builds.json"))["operations"]:
-    w = op.get("when", {})
-    if ver(w.get("min", "0")) <= (11, 0) <= ver(w.get("max", "999")):
-        h.update(op["apply_patch"].encode() + b"\0" + open(f"{src}/patches/{op['apply_patch']}", "rb").read())
-sys.exit(h.hexdigest() != want)
-PY
+python3 -I "$here/check-rootfs-patches.py" # wine_builds.json's 11.0 patches (pinned there; vn-checks.yml runs it too)
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

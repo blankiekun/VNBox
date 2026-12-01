@@ -52,6 +52,14 @@ jobs:
       - name: testGLStateShadow.mjs
         run: node --test project/emscripten/testGLStateShadow.mjs
 
+      # A Wine 11.0 patch added to wine_builds.json without a root fs rebuilt from it breaks jp.zip: fail here,
+      # not in the next release (#177 broke v0.2.14).
+      - name: check-rootfs-patches.py
+        run: python3 -I vn/check-rootfs-patches.py
+
+      - name: tools/buildWine unit tests
+        run: python3 -m unittest discover -s tools/buildWine
+
       - name: test_read_ahead.cpp
         run: |
           g++ -std=c++17 -I source/io tools/test_read_ahead.cpp -o "$RUNNER_TEMP/test_read_ahead"
