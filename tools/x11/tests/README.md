@@ -90,23 +90,15 @@ the corrected Boxedwine engine and Xvfb.
 
 ## Popup activation
 
-`map-focus.c` checks the window-manager activation handshake separately from
-core X11 focus reversion. Build the same 32-bit client for both environments:
+The `map-focus.c` probe used for the runs described below is not in this
+repository. The override-redirect guard it checks is
+covered by the unit test `testX11PopupNoTakeFocus` in
+`source/test/x11/testX11.cpp`, which runs in the single-threaded test build
+(`make -C project/emscripten testJit`).
 
-```sh
-gcc -m32 -O2 -Wall -Wextra -Werror map-focus.c -lX11 -o map-focus
-xvfb-run -a ./map-focus
-```
-
-Inside Boxedwine, mount the binary's directory and run
-`/mnt/probes/map-focus boxedwine` with a disposable root and `-novideo`.
-Keep the engine's stdin open until it exits. The argument enables checks for
-Boxedwine's built-in window-manager handshake; bare Xvfb has no window manager
-and should not send those messages. Expect `RESULT checks=12 failures=0`.
-
-Both environments check that mapping/reopening an override-redirect popup
-advertising `WM_TAKE_FOCUS` sends no activation message and leaves its owner's
-focus alone. Tests also cover changing override-redirect after creation,
+The probe ran on Xvfb and inside Boxedwine. It checked that mapping/reopening
+an override-redirect popup advertising `WM_TAKE_FOCUS` sends no activation message and leaves its owner's
+focus alone. It also covered changing override-redirect after creation,
 children, windows without the protocol, repeated maps, explicit client focus,
 and activation of normal windows and transient dialogs after `MapNotify`.
 
@@ -130,18 +122,10 @@ filesystem rebuild.
 
 ## Closing a display while it owns mouse capture
 
-`capture-close.c` exercises the shutdown path used by the 3DMark2001 SE
-installer. Build a 32-bit client as above:
-
-```sh
-gcc -m32 -O2 -Wall -Wextra capture-close.c -lX11 -o capture-close
-```
-
-Mount its directory and run `/mnt/probes/capture-close` inside a **display-enabled**
-Boxedwine engine. Keep the engine's stdin open and impose a 15-second timeout;
-`-novideo` skips the native cursor update that exposes the deadlock. Use a
-disposable root, since the test repeatedly grabs the pointer. Success is
-`RESULT checks=20 failures=0` followed by natural engine shutdown.
+The `capture-close.c` probe for the 3DMark2001 SE installer's shutdown path is
+not in this repository. It ran inside a display-enabled
+Boxedwine engine (`-novideo` skips the native cursor update that exposes the
+deadlock) and repeatedly grabbed the pointer, then closed the display.
 
 The Windows Jenkins build 101 hung at `CLOSE iteration=0`. `closeDisplay` held
 `grabbedMutex` while `ungrabPointer` waited for a cursor update on the SDL

@@ -1161,6 +1161,46 @@ void testX11DisplayWindowCleanup() {
     server->destroyWindow(child->id); server->destroyWindow(owner->id); server->destroyWindow(survivor->id);
 }
 
+// An override-redirect popup (a menu) bypasses window-manager activation: mapping one
+// that offers WM_TAKE_FOCUS must not send it, or Wine activates the popup and closes
+// the menu (Cinebench R11.5 File menu). A managed window still gets the handshake.
+void testX11PopupNoTakeFocus() {
+    BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(paletteTestMutex);
+    x11_init();
+    testNewInstruction(0);
+    initPaletteTestServer();
+    auto server = XServer::getServer();
+    auto& context = testContext();
+    auto display = server->getDisplayDataByAddressOfDisplay(context.memory, server->openDisplay(context.thread));
+    auto visual = std::make_shared<Visual>();
+    visual->bits_per_rgb = 8;
+    auto root = server->getRoot();
+    U32 protocols = server->internAtom(B("WM_PROTOCOLS"), false);
+    U32 takeFocus = server->internAtom(B("WM_TAKE_FOCUS"), false);
+    auto owner = server->createNewWindow(display->displayId, root, 8, 8, 8, 0, 0, InputOutput, 0, visual);
+    auto popup = server->createNewWindow(display->displayId, root, 4, 4, 8, 1, 1, InputOutput, 0, visual);
+    auto managed = server->createNewWindow(display->displayId, root, 4, 4, 8, 2, 2, InputOutput, 0, visual);
+    XSetWindowAttributes attributes = {};
+    attributes.override_redirect = True;
+    popup->setAttributes(display, &attributes, CWOverrideRedirect);
+    popup->setProperty(protocols, XA_ATOM, 32, sizeof(takeFocus), (U8*)&takeFocus, false);
+    managed->setProperty(protocols, XA_ATOM, 32, sizeof(takeFocus), (U8*)&takeFocus, false);
+    owner->mapWindow();
+    server->setInputFocus(nullptr, owner->id, RevertToParent, 0);
+    auto takeFocusSent = [&](const XWindowPtr& wnd) {
+        XEvent event;
+        return display->findAndRemoveEvent(wnd->id, ClientMessage, event) && event.xclient.message_type == protocols && event.xclient.data.l[0] == (S32)takeFocus;
+    };
+    popup->mapWindow();
+    if (takeFocusSent(popup)) testFail("Mapping an override-redirect popup sent WM_TAKE_FOCUS");
+    if (server->getInputFocusWindow() != owner) testFail("Mapping an override-redirect popup moved focus from its owner");
+    managed->mapWindow();
+    if (!takeFocusSent(managed)) testFail("Mapping a managed window did not send WM_TAKE_FOCUS");
+
+    server->setInputFocus(nullptr, PointerRoot, RevertToPointerRoot, 0);
+    server->closeDisplay(context.thread, display);
+}
+
 void testX11PaletteInvalidation() {
     BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(paletteTestMutex);
     x11_init();
