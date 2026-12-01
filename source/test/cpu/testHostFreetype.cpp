@@ -392,6 +392,25 @@ void testHostFreetypeTables() {
     U32 after = memory->mmap(cpu->thread, 0, K_PAGE_SIZE, K_PROT_READ | K_PROT_WRITE, K_MAP_PRIVATE | K_MAP_ANONYMOUS, -1, 0);
     memory->unmap(after, K_PAGE_SIZE);
     if (after != before) testFail("FT_Load_Glyph took guest memory: next free page %x, was %x", after, before);
+
+    // FT_Outline_Get_Bitmap into a bitmap whose rows are wider than its pitch is the guest's: FreeType draws each row out
+    // to width, which would run past the host copy of the rows * pitch bytes.
+    struct BitmapCase { U8 mode; U32 width, rows; S32 pitch; bool host; };
+    const U32 bitmapAt = heap + 0x2400, pixelsAt = heap + 0x3000, outlineAt = gaddr(guest<FT_FaceRec>(face).glyph) + (U32)offsetof(FT_GlyphSlotRec, outline);
+    for (BitmapCase c : { BitmapCase{ FT_PIXEL_MODE_GRAY, 64, 1, 4, false }, BitmapCase{ FT_PIXEL_MODE_GRAY, 10, 10, 0, false },
+        BitmapCase{ FT_PIXEL_MODE_GRAY, 16, 2, -8, false }, BitmapCase{ FT_PIXEL_MODE_MONO, 64, 1, 4, false },
+        BitmapCase{ FT_PIXEL_MODE_GRAY, 16, 16, 16, true }, BitmapCase{ FT_PIXEL_MODE_GRAY, 16, 16, -16, true }, BitmapCase{ FT_PIXEL_MODE_MONO, 32, 16, 4, true } }) {
+        FT_Bitmap b = {};
+        b.width = c.width;
+        b.rows = c.rows;
+        b.pitch = c.pitch;
+        b.pixel_mode = c.mode;
+        b.num_grays = 256;
+        b.buffer = (unsigned char*)(uintptr_t)pixelsAt;
+        memory->memcpy(bitmapAt, &b, sizeof(b));
+        if (call("FT_Outline_Get_Bitmap", { GUEST_LIB, outlineAt, bitmapAt }) != c.host)
+            testFail("FT_Outline_Get_Bitmap of width %u, pitch %d %s on the host", c.width, c.pitch, c.host ? "not done" : "done");
+    }
     if (!call("FT_Done_Face", { face }) || EAX) testFail("FT_Done_Face");
     FT_Done_Face(want);
 
