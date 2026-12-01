@@ -436,6 +436,29 @@ void testHostFreetypeTables() {
     FT_Done_Face(want);
     memory->memcpy(font, data.data(), (U32)data.size());
 
+    // Font bytes unmapped under a live face (win32u unmaps and maps fonts again) are a read error, not host code reading
+    // unmapped guest memory: glyph data in pages that are gone, and a read that runs from a mapped page into them.
+    U32 fontPages = ((U32)data.size() + K_PAGE_SIZE - 1) & ~(K_PAGE_SIZE - 1);
+    U32 own = memory->mmap(cpu->thread, 0, fontPages, K_PROT_READ | K_PROT_WRITE, K_MAP_PRIVATE | K_MAP_ANONYMOUS, -1, 0);
+    memory->memcpy(own, data.data(), (U32)data.size());
+    if (!call("FT_New_Memory_Face", { GUEST_LIB, own, (U32)data.size(), 0, aface }) || EAX) testFail("FT_New_Memory_Face not done on the host");
+    face = memory->readd(aface);
+    if (!call("FT_Set_Pixel_Sizes", { face, 0, 16 }) || EAX) testFail("FT_Set_Pixel_Sizes");
+    U32 gone = 0;
+    for (U32 i = 0, n = data[4] << 8 | data[5]; i < n; i++) {
+        const U8* t = &data[12 + i * 16];
+        if (!memcmp(t, "glyf", 4)) gone = (t[8] << 24 | t[9] << 16 | t[10] << 8 | t[11]) & ~(K_PAGE_SIZE - 1);
+    }
+    if (!gone) testFail("the glyf table is in the font's first page");
+    memory->unmap(own + gone, fontPages - gone);
+    if (!call("FT_Load_Glyph", { face, gi, FT_LOAD_NO_HINTING }) || !EAX) testFail("FT_Load_Glyph from unmapped font bytes: %x", EAX);
+    memory->memset(out, 0xCC, 16);
+    memory->writed(lenAddr, 8);
+    if (!call("FT_Load_Sfnt_Table", { face, 0, gone - 4, out, lenAddr }) || !EAX) testFail("read into unmapped font bytes");
+    if (memory->readd(out) != 0xCCCCCCCC) testFail("read into unmapped font bytes wrote to the buffer");
+    if (!call("FT_Done_Face", { face }) || EAX) testFail("FT_Done_Face of a face whose font is unmapped");
+    memory->unmap(own, gone);
+
     // A bitmap font: the slot's bitmap in guest memory, through glyphs small, big and small again (its buffer grows once).
     std::vector<U8> fnt = fntFont();
     if (FT_New_Memory_Face(lib, fnt.data(), (FT_Long)fnt.size(), 0, &want)) testFail("host FreeType can't open the FNT font");
