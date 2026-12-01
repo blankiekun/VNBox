@@ -399,6 +399,7 @@ void testHostFreetypeTables() {
     const U32 bitmapAt = heap + 0x2400, pixelsAt = heap + 0x3000, outlineAt = gaddr(guest<FT_FaceRec>(face).glyph) + (U32)offsetof(FT_GlyphSlotRec, outline);
     for (BitmapCase c : { BitmapCase{ FT_PIXEL_MODE_GRAY, 64, 1, 4, false }, BitmapCase{ FT_PIXEL_MODE_GRAY, 10, 10, 0, false },
         BitmapCase{ FT_PIXEL_MODE_GRAY, 16, 2, -8, false }, BitmapCase{ FT_PIXEL_MODE_MONO, 64, 1, 4, false },
+        BitmapCase{ FT_PIXEL_MODE_MONO, 0xFFFFFFFF, 1, 4, false },
         BitmapCase{ FT_PIXEL_MODE_GRAY, 16, 16, 16, true }, BitmapCase{ FT_PIXEL_MODE_GRAY, 16, 16, -16, true }, BitmapCase{ FT_PIXEL_MODE_MONO, 32, 16, 4, true } }) {
         FT_Bitmap b = {};
         b.width = c.width;
