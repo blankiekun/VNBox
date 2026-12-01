@@ -12,7 +12,7 @@ _DllMain@12:
     cmpl $1, 8(%esp)          /* DLL_PROCESS_ATTACH: check the host speaks this protocol */
     jne 1f
     pushl $_wd3d_pending
-    pushl $0xb17d0d55
+    pushl $0x5e6e47a7
     call wd3d_hello
     addl $8, %esp
     testl %eax, %eax

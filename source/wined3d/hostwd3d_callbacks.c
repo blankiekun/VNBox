@@ -11,6 +11,7 @@
 #include "objbase.h"
 #include "wine/wined3d.h"
 #include "hostwd3d_callbacks.h"
+#include "hostwd3d_bridge.h"
 
 struct host_parent
 {
@@ -97,34 +98,39 @@ void hostwd3d_owned_parent_release(uint32_t owner)
     }
 }
 
-static struct hostwd3d_callback *queue;
-static uint32_t queue_head, queue_count, queue_size;
+/* One queue for every process that loads the stub: each record keeps the guest address space of the call that queued
+ * it, and a process only counts and drains its own, so it never calls another process's guest pointers. */
+struct queued
+{
+    struct hostwd3d_callback cb;
+    const void *memory; /* wd3d_call_memory() */
+};
+
+const void *wd3d_call_memory(void); /* thunkHost.cpp */
+
+static struct queued *queue; /* oldest first */
+static uint32_t queue_count, queue_size;
 static uint32_t parents_alive;
 
 static void push(uint32_t kind, uint32_t target, uint32_t arg, uint32_t value)
 {
-    struct hostwd3d_callback *cb;
+    struct queued *q;
 
     if (queue_count == queue_size)
     {
-        /* grow, keeping FIFO order: unwrap the ring into the new array */
-        uint32_t new_size = queue_size ? queue_size * 2 : 64, i;
-        struct hostwd3d_callback *n = malloc(new_size * sizeof(*n));
+        uint32_t new_size = queue_size ? queue_size * 2 : 64;
+        struct queued *n = realloc(queue, new_size * sizeof(*n));
         if (!n)
             return;
-        for (i = 0; i < queue_count; ++i)
-            n[i] = queue[(queue_head + i) % queue_size];
-        free(queue);
         queue = n;
-        queue_head = 0;
         queue_size = new_size;
     }
-    cb = &queue[(queue_head + queue_count) % queue_size];
-    cb->kind = kind;
-    cb->target = target;
-    cb->arg = arg;
-    cb->value = value;
-    ++queue_count;
+    q = &queue[queue_count++];
+    q->cb.kind = kind;
+    q->cb.target = target;
+    q->cb.arg = arg;
+    q->cb.value = value;
+    q->memory = wd3d_call_memory();
 }
 
 void hostwd3d_dc_destroyed(uint32_t host_dc)
@@ -134,20 +140,74 @@ void hostwd3d_dc_destroyed(uint32_t host_dc)
 
 uint32_t hostwd3d_callbacks_drain(struct hostwd3d_callback *out, uint32_t max)
 {
-    uint32_t n = 0;
+    const void *memory = wd3d_call_memory();
+    uint32_t n = 0, kept = 0, i;
 
-    while (n < max && queue_count)
+    for (i = 0; i < queue_count; ++i)
     {
-        out[n++] = queue[queue_head];
-        queue_head = (queue_head + 1) % queue_size;
-        --queue_count;
+        if (n < max && queue[i].memory == memory)
+            out[n++] = queue[i].cb;
+        else
+            queue[kept++] = queue[i];
     }
+    queue_count = kept;
     return n;
 }
 
 uint32_t hostwd3d_callbacks_pending(void)
 {
-    return queue_count;
+    const void *memory = wd3d_call_memory();
+    uint32_t n = 0, i;
+
+    for (i = 0; i < queue_count; ++i)
+        n += queue[i].memory == memory;
+    return n;
+}
+
+/* Live swapchains and the window each presents to: the last one on a window gone, the window's GL child goes too
+ * (else it stays mapped over the client area, hiding the GDI drawing that follows) and the stub forgets the window. */
+struct swapchain_window
+{
+    struct swapchain_window *next;
+    uint32_t swapchain, window;
+};
+
+static struct swapchain_window *swapchain_windows;
+
+void hostwd3d_swapchain_window_add(void *swapchain)
+{
+    struct wined3d_swapchain_desc desc;
+    struct swapchain_window *s;
+
+    if (!swapchain || !(s = malloc(sizeof(*s))))
+        return;
+    wined3d_swapchain_get_desc(swapchain, &desc);
+    s->swapchain = (uint32_t)(uintptr_t)swapchain;
+    s->window = (uint32_t)(uintptr_t)desc.device_window;
+    s->next = swapchain_windows;
+    swapchain_windows = s;
+}
+
+void hostwd3d_swapchain_window_release(uint32_t swapchain)
+{
+    struct swapchain_window **p, *s;
+    uint32_t window = 0;
+
+    for (p = &swapchain_windows; (s = *p); p = &s->next)
+        if (s->swapchain == swapchain)
+        {
+            window = s->window;
+            *p = s->next;
+            free(s);
+            break;
+        }
+    if (!window)
+        return;
+    for (s = swapchain_windows; s; s = s->next)
+        if (s->window == window)
+            return;
+    hostWined3dUnregisterWindow(window);
+    push(HOSTWD3D_CB_WINDOW_RELEASED, 0, 0, window);
 }
 
 uint32_t hostwd3d_parents_alive(void)

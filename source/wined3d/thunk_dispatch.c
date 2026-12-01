@@ -1472,14 +1472,14 @@ uint32_t wd3d_dispatch(uint32_t id)
         uint32_t r = (uint32_t)wined3d_swapchain_create((struct wined3d_device*)(uintptr_t)a1, pa2, wa3, wa4, (const struct wined3d_parent_ops*)hostwd3d_parent_ops(), a6 ? &ha6 : NULL);
         if (FAILED((HRESULT)r)) { hostwd3d_swapchain_state_parent_free(wa3); hostwd3d_parent_free(wa4); }
         if (a6) wd3d_write32(a6, (uint32_t)(uintptr_t)ha6);
-        if (r == 0 && wa3) hostwd3d_owned_parent_set(wa3, (uint32_t)(uintptr_t)ha6);
+        if (r == 0 && wa3) hostwd3d_owned_parent_set(wa3, (uint32_t)(uintptr_t)ha6); if (r == 0) hostwd3d_swapchain_window_add(ha6);
         return r;
     }
     case WD3D_ID_wined3d_swapchain_decref:
     {
         uint32_t a1 = wd3d_arg(1);
         uint32_t r = (uint32_t)wined3d_swapchain_decref((struct wined3d_swapchain*)(uintptr_t)a1);
-        if (!r) hostwd3d_owned_parent_release(a1);
+        if (!r) { hostwd3d_owned_parent_release(a1); hostwd3d_swapchain_window_release(a1); }
         return r;
     }
     case WD3D_ID_wined3d_swapchain_get_back_buffer:

@@ -88,12 +88,14 @@ GUEST_C = ['vkd3d_shader_free_dxbc', 'vkd3d_shader_free_shader_code', 'vkd3d_sha
 
 # Extra host statements after the call, keyed by function: `r` is the result (absent for void functions), aN the
 # guest args, waN a wrapped parent, haN a handle written back. Frees the device / swapchain-state parent wrappers
-# with the object that holds them (hostwd3d_callbacks.h), and the parent wrapper set_parent replaced.
+# with the object that holds them (hostwd3d_callbacks.h), and the parent wrapper set_parent replaced. Swapchains
+# record their window: the last one on a window released, the window is unregistered (its GL child destroyed).
 POST = {
     'wined3d_device_decref': 'if (!r) hostwd3d_owned_parent_release(a1);',
-    'wined3d_swapchain_create': 'if (r == 0 && wa3) hostwd3d_owned_parent_set(wa3, (uint32_t)(uintptr_t)ha6);',
+    'wined3d_swapchain_create': 'if (r == 0 && wa3) hostwd3d_owned_parent_set(wa3, (uint32_t)(uintptr_t)ha6); '
+                                'if (r == 0) hostwd3d_swapchain_window_add(ha6);',
     'wined3d_swapchain_state_create': 'if (r == 0 && wa4) hostwd3d_owned_parent_set(wa4, (uint32_t)(uintptr_t)ha5);',
-    'wined3d_swapchain_decref': 'if (!r) hostwd3d_owned_parent_release(a1);',
+    'wined3d_swapchain_decref': 'if (!r) { hostwd3d_owned_parent_release(a1); hostwd3d_swapchain_window_release(a1); }',
     'wined3d_swapchain_state_destroy': 'hostwd3d_owned_parent_release(a1);',
     'wined3d_resource_set_parent': 'hostwd3d_parent_free(old_parent);',
 }
@@ -130,5 +132,5 @@ GUEST_POST = {
     'wined3d_texture_get_dc': ('_wd3d_get_dc_post', 0),
 }
 # Bumped when the guest/host contract changes beyond the signatures (hello's arguments, the call-id set, callbacks).
-PROTOCOL_REVISION = ('v4: hello(hash, &pending); drain one at a time; window registration with the window rect; '
-                     'id 3 dc_info, DC_DESTROYED callback, get_dc/release_dc forwarded')
+PROTOCOL_REVISION = ('v5: hello(hash, &pending); drain one at a time; window registration with the window rect; '
+                     'id 3 dc_info, DC_DESTROYED callback, get_dc/release_dc forwarded; WINDOW_RELEASED callback')
