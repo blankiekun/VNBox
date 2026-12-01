@@ -300,16 +300,18 @@ try {
     const dir = path.join(logDir, name);
     fs.mkdirSync(dir, { recursive: true });
     const log = fs.createWriteStream(path.join(dir, 'console.log'));
-    const ctx = await launch(browserName, profile, sink.name, process.env.E2E_PLAYWRIGHT);
-    const tab = new Tab(ctx.pages()[0] || await ctx.newPage(), server.origin, GAME, t => log.write(t + '\n'));
+    // A browser that won't start fails this check only, like the setup's: the next check starts its own.
+    let ctx, tab;
     try {
+      ctx = await within('starting the browser', 300000, launch(browserName, profile, sink.name, process.env.E2E_PLAYWRIGHT));
+      tab = new Tab(ctx.pages()[0] || await within('opening a tab', 120000, ctx.newPage()), server.origin, GAME, t => log.write(t + '\n'));
       const out = await within('the check', CHECK_MS, check({ tab, ctx, server, sink, dir, breakName }));
       if (out && out.status) report(out.status, name, out.detail); else report('PASS', name, out);
     } catch (e) {
       report('FAIL', name, e instanceof Failure ? `${e.message} (${path.relative(process.cwd(), dir)})` : `the check itself stopped: ${String(e).split('\n')[0].slice(0, 200)} (${path.relative(process.cwd(), dir)})`);
-      await tab.page.screenshot({ path: path.join(dir, 'failed.png') }).catch(() => {});
+      if (tab) await tab.page.screenshot({ path: path.join(dir, 'failed.png') }).catch(() => {});
     }
-    await within('closing the browser', 120000, ctx.close()).catch(() => {});
+    if (ctx) await within('closing the browser', 120000, ctx.close()).catch(() => {});
     log.end();
   }
 } finally {
