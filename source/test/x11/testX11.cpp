@@ -1216,4 +1216,36 @@ void testX11PaletteInvalidation() {
     server->destroyWindow(second->id);
 }
 
+#if defined(BOXEDWINE_MULTI_THREADED) && !defined(__EMSCRIPTEN__)
+#include <SDL.h>
+#include "../../../platform/sdl/knativescreenSDL.h"
+
+// Catches: a window destroyed while a composite on the main thread is past its mapped check getting a texture
+// cache entry after clearTextureCache found none, which nothing would ever remove.
+void testX11ClearedUndrawnWindowGetsNoCache() {
+    initPaletteTestServer();
+    KNativeScreenSDL* screen = dynamic_cast<KNativeScreenSDL*>(KNativeSystem::getScreen().get());
+    if (!screen) {
+        testFail("the test screen is not a KNativeScreenSDL");
+        return;
+    }
+    const U32 id = 0x7FFFFF01; // no XWindow has it
+    U32 pixel = 0;
+    screen->clearTextureCache(id); // never drawn: returns without the main thread
+    screen->putBitsOnWnd(id, (U8*)&pixel, 32, 4, 0, 0, 1, 1, nullptr, true); // the composite that was past the check
+    if (screen->hasTextureCache(id)) {
+        testFail("a window cleared before its first draw got a cache entry");
+        return; // removing it would need the main thread's SDL loop, which the runner doesn't have
+    }
+    // Only for the composite in flight: the next one starts with clear().
+    const U32 later = 0x7FFFFF02;
+    screen->clearTextureCache(later);
+    screen->clear();
+    screen->putBitsOnWnd(later, (U8*)&pixel, 32, 4, 0, 0, 1, 1, nullptr, true);
+    if (!screen->hasTextureCache(later)) {
+        testFail("a new composite still skipped a window cleared before it");
+    }
+}
+#endif
+
 #endif
