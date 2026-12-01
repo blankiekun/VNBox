@@ -119,7 +119,7 @@ static const KeyInfo usKeyBoard[] =
 	{ 0x6c, 0x38, SDL_SCANCODE_RALT, XK_Alt_R, XK_Alt_R, 0, 0, 0, 0 },
 	{ 0x86, 0x5C, SDL_SCANCODE_RGUI, XK_Meta_R, 0, 0, 0, 0, 0 },
 	{ 0x69, 0x1d, SDL_SCANCODE_RCTRL, XK_Control_R, XK_Control_R, 0, 0, 0, 0 },
-	{ 0x4c, 0x45, SDL_SCANCODE_PRINTSCREEN, XK_Print, XK_Print, 0, 0, 0, 0 }, // 0x4c is a guess
+	{ 0x6b, 0x45, SDL_SCANCODE_PRINTSCREEN, XK_Print, XK_Print, 0, 0, 0, 0 }, // evdev 107; 0x4c is F10's
     { 0x4e, 0x46, SDL_SCANCODE_SCROLLLOCK, XK_Scroll_Lock, XK_Scroll_Lock, 0, 0, 0, 0 },
 	{ 0x7f, 0x45, SDL_SCANCODE_PAUSE, XK_Pause, XK_Pause, 0, 0, 0, 0 },
 	{ 0x76, 0x52, SDL_SCANCODE_INSERT, XK_Insert, XK_Insert, 0, 0, 0, 0 },

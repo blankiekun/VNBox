@@ -358,6 +358,17 @@ void testX11JisKeys() {
     for (const auto& key : usKeys) {
         if (XKeyboard::keysymToKeycode(key[0]) != key[1]) testFail("A JIS key took over keysym %x", key[0]);
     }
+    // Bug: PrintScreen shared F10's keycode 0x4c, the later row won and F10 reached Wine as XK_Print.
+    // Every key needs a keycode of its own.
+    U32 keycodeOwner[256] = {};
+    for (U32 sdl = 1; sdl < 512; ++sdl) {
+        U32 keycode = XKeyboard::sdl2x11(sdl);
+        if (!keycode || keycode > 255) continue;
+        if (keycodeOwner[keycode]) testFail("SDL keys %u and %u share keycode 0x%x", keycodeOwner[keycode], sdl, keycode);
+        else keycodeOwner[keycode] = sdl;
+    }
+    if (XKeyboard::keycodeToKeysym(XKeyboard::sdl2x11(67), 0) != XK_F10) testFail("F10 does not reach the guest as XK_F10"); // SDL_SCANCODE_F10
+    if (XKeyboard::keycodeToKeysym(XKeyboard::sdl2x11(70), 0) != XK_Print) testFail("PrintScreen does not reach the guest as XK_Print"); // SDL_SCANCODE_PRINTSCREEN
 }
 
 void testX11GetImageBounds() {
