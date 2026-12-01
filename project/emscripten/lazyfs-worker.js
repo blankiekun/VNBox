@@ -31,7 +31,7 @@ onmessage = async e => {
     for (;;) {
         Atomics.wait(ctl, 0, 0);
         if (Atomics.load(ctl, 0) !== 1) continue;
-        var i = ctl[1], off = ctl[2] + ctl[3] * 4294967296, len = ctl[4], n;
+        var i = ctl[1], off = (ctl[2] >>> 0) + ctl[3] * 4294967296, len = ctl[4], n;
         try {
             var bytes = new Uint8Array(reader.readAsArrayBuffer(files[i].slice(off, off + len)));
             data.set(bytes);

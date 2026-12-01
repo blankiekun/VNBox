@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 globalThis.window = globalThis;
 const L = new Function(fs.readFileSync(new URL('./lazyfs.js', import.meta.url), 'utf8') +
-    '\nreturn { lazyCopy, lazyCache, lazyUncache, LAZY_BLOCK, LAZY_READAHEAD, LAZY_RUN_MAX, LAZY_EAGER_MAX, LAZY_EAGER_BUDGET, lazyEagerTake, lazyEscapeName, lazyGameName, lazyOverlayPath, lazyPatchIdbfs, vnboxStoreSaves, mountLazyAppJspi, lazyMountOverlay, lazyFiles, lazyHandles };')();
+    '\nreturn { mountLazyAppSab, lazyCopy, lazyCache, lazyUncache, LAZY_BLOCK, LAZY_READAHEAD, LAZY_RUN_MAX, LAZY_EAGER_MAX, LAZY_EAGER_BUDGET, lazyEagerTake, lazyEscapeName, lazyGameName, lazyOverlayPath, lazyPatchIdbfs, vnboxStoreSaves, mountLazyAppJspi, lazyMountOverlay, lazyFiles, lazyHandles };')();
 const B = L.LAZY_BLOCK, size = 10 * (1 << 20) + 123;
 const file = Uint8Array.from({ length: size }, (_, i) => (i * 7) & 255);
 const reads = [];
@@ -294,4 +294,49 @@ assert.deepEqual(localSet, { type: 'local', entries: {
 } });
 assert.equal(pathLookups, 0);
 console.error = realError; console.warn = realWarn; globalThis.setTimeout = realTimeout;
+
+// sab mode, with lazyfs-worker.js on a real thread: each listed file is 8 GiB, and a read answers [worker id, offset]
+// in its first 16 bytes. The bug: an offset in [2 GiB, 4 GiB) reached File.slice negative, which counts from the end.
+const { Worker: ThreadWorker } = await import('node:worker_threads');
+const workerCode = fs.readFileSync(new URL('./lazyfs-worker.js', import.meta.url), 'utf8');
+let workers = 0;
+const threads = [];
+globalThis.Worker = class {
+    constructor() {
+        this.thread = new ThreadWorker(`
+            const { parentPort, workerData } = require('node:worker_threads');
+            globalThis.postMessage = m => parentPort.postMessage(m);
+            globalThis.FileReaderSync = class { readAsArrayBuffer(part) { return part.read(); } };
+            const size = 8 * 2 ** 30, file = new class { // a class: the listing posts it to the page as the movie blob
+                size = size;
+                slice(start, end) {
+                    if (start < 0) start += size; // as Blob.slice does
+                    if (end < 0) end += size;
+                    return { read: () => { const out = new Float64Array((end - start) / 8); out[0] = workerData.id; out[1] = start; return out.buffer; } };
+                }
+            };
+            const handle = { kind: 'file', getFile: async () => file };
+            const dir = { kind: 'directory', async *entries() { yield ['a', handle]; yield ['b', handle]; } };
+            ${workerCode}
+            parentPort.once('message', m => onmessage({ data: { ...m, handle: dir } }));`, { eval: true, workerData: { id: workers++ } });
+        threads.push(this.thread);
+        this.thread.on('message', m => this.onmessage({ data: m }));
+        this.thread.on('error', e => this.onerror(e));
+    }
+    postMessage({ ctl, data }) { this.thread.postMessage({ ctl, data }); }
+};
+const sabMounted = {};
+globalThis.FS = {
+    mkdirTree() { }, analyzePath: () => ({ exists: false }),
+    createFile: (parent, name) => (sabMounted[parent + '/' + name] = { node_ops: {}, stream_ops: {} }),
+};
+await L.mountLazyAppSab('/lazyapp/s', 'g', null); // the thread lists its own folder
+const readAt = (path, pos) => {
+    const out = new Uint8Array(16), n = sabMounted[path];
+    assert.equal(n.lazyReadSync(n, out, 0, 16, pos), 16);
+    return Array.from(new Float64Array(out.buffer));
+};
+assert.deepEqual(readAt('/lazyapp/s/g/a', 2 ** 31), [0, 2 ** 31]);
+assert.deepEqual(readAt('/lazyapp/s/g/b', 2 ** 32 + 2 ** 31 + B), [0, 2 ** 32 + 2 ** 31 + B]);
+await Promise.all(threads.map(t => t.terminate())); // they wait in Atomics.wait for good
 console.log('lazyfs self-check ok');
