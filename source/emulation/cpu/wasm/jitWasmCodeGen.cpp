@@ -2526,6 +2526,24 @@ static void wasmPrepareBlockEnter(CPU* cpu, KMemoryData* memoryData) {
     cpu->wasmWritePageBaseArray = (U32)(uintptr_t)memoryData->wasmWritePageBase;
 }
 
+// The 'helpers' import object every JIT module is instantiated with. Each entry
+// in importFns is a C++ function pointer that already lives in wasmTable (all
+// Emscripten functions are in the table). The table of helpers never changes, so
+// it is built once and cached. Only called from the EM_JS functions below: EM_JS
+// functions are emitted as plain JS functions, so they can call it by name.
+EM_JS(int, boxedwine_wasm_jit_helpers, (const void** importFns, int importCount), {
+    var helpers = Module.wasmJitHelpers;
+    if (!helpers) {
+        helpers = {};
+        var view = new Int32Array(HEAP32.buffer, importFns >>> 0, importCount);
+        for (var i = 0; i < importCount; i++) {
+            helpers['fn_' + i] = wasmTable.get(view[i]);
+        }
+        Module.wasmJitHelpers = helpers;
+    }
+    return helpers;
+});
+
 // ---------------------------------------------------------------------------
 // JS interop: compile and instantiate a WASM module synchronously.
 //
@@ -2563,18 +2581,7 @@ EM_JS(int, boxedwine_wasm_instantiate,
         var mod = new WebAssembly.Module(wasmBytes);
         if (Module.vnboxJit) { Module.vnboxJit.ms += performance.now() - statsT; Module.vnboxJit.n++; }
 
-        // Build the helper imports object.  Each entry in importFns is a C++
-        // function pointer that already lives in wasmTable (since all Emscripten
-        // functions are in the table). The table of helpers never changes: build it once.
-        var helpers = Module.wasmJitHelpers;
-        if (!helpers) {
-            helpers = {};
-            var view = new Int32Array(HEAP32.buffer, importFns >>> 0, importCount);
-            for (var i = 0; i < importCount; i++) {
-                helpers['fn_' + i] = wasmTable.get(view[i]);
-            }
-            Module.wasmJitHelpers = helpers;
-        }
+        var helpers = boxedwine_wasm_jit_helpers(importFns, importCount);
 
         var inst = new WebAssembly.Instance(mod, {
             'env':     { 'memory': wasmMemory, 'table': wasmTable },
@@ -2684,15 +2691,7 @@ EM_JS(int, boxedwine_wasm_instantiate_runtime_batch, (const void* bytes, int siz
         var statsT = performance.now();
         var module = new WebAssembly.Module(new Uint8Array(HEAPU8.buffer, bytes >>> 0, size));
         if (Module.vnboxJit) { Module.vnboxJit.ms += performance.now() - statsT; Module.vnboxJit.n++; }
-        var helpers = Module.wasmJitHelpers;
-        if (!helpers) {
-            helpers = {};
-            var imports = new Int32Array(HEAP32.buffer, importFns >>> 0, importCount);
-            for (var i = 0; i < importCount; ++i) {
-                helpers['fn_' + i] = wasmTable.get(imports[i]);
-            }
-            Module.wasmJitHelpers = helpers;
-        }
+        var helpers = boxedwine_wasm_jit_helpers(importFns, importCount);
         var instance = new WebAssembly.Instance(module, {
             env: {memory: wasmMemory, table: wasmTable}, helpers: helpers
         });
@@ -3081,15 +3080,7 @@ EM_JS(int, boxedwine_wasm_lookup_cached,
             if (Module.vnboxJit) { Module.vnboxJit.ms += performance.now() - statsT; Module.vnboxJit.n++; }
         }
 
-        var helpers = Module.wasmJitHelpers;
-        if (!helpers) {
-            helpers = {};
-            var view = new Int32Array(HEAP32.buffer, importFns >>> 0, importCount);
-            for (var i = 0; i < importCount; i++) {
-                helpers['fn_' + i] = wasmTable.get(view[i]);
-            }
-            Module.wasmJitHelpers = helpers;
-        }
+        var helpers = boxedwine_wasm_jit_helpers(importFns, importCount);
         inst = new WebAssembly.Instance(mod, {
             'env':     { 'memory': wasmMemory, 'table': wasmTable },
             'helpers': helpers
@@ -3201,15 +3192,7 @@ EM_JS(int, boxedwine_wasm_lookup_cached,
             if (!Module.wasmJitCompiledCache) Module.wasmJitCompiledCache = new Map();
             Module.wasmJitCompiledCache.set(key, mod);
         }
-        var helpers = Module.wasmJitHelpers;
-        if (!helpers) {
-            helpers = {};
-            var view = new Int32Array(HEAP32.buffer, importFns >>> 0, importCount);
-            for (var i = 0; i < importCount; i++) {
-                helpers['fn_' + i] = wasmTable.get(view[i]);
-            }
-            Module.wasmJitHelpers = helpers;
-        }
+        var helpers = boxedwine_wasm_jit_helpers(importFns, importCount);
         var inst = new WebAssembly.Instance(mod, {
             'env':     { 'memory': wasmMemory, 'table': wasmTable },
             'helpers': helpers

@@ -768,6 +768,14 @@ void Jit::div8(DecodedOp* op, RegPtr src, bool isSigned, InstDiv callback) {
     RegPtr absAh = getTmpReg8(4);
 
     if (isSigned) {        
+        // the abs check below only rules out overflow when AX is AL sign extended, like cbw leaves it
+        RegPtr signOfAl = getTmpReg8(0);
+        sarValue(JitWidth::b8, signOfAl, 7);
+        IfNotEqual(JitWidth::b8, signOfAl, absAh); {
+            emulateSingleOp();
+        } EndIf();
+        signOfAl = nullptr;
+
         RegPtr absSrc = getTmpReg8();
         mov(JitWidth::b8, absSrc, src);
         absReg(JitWidth::b8, absAh);
@@ -811,6 +819,14 @@ void Jit::div16(DecodedOp* op, RegPtr src, bool isSigned, InstDiv callback) {
     RegPtr dx = getReg(2, 2);
 
     if (isSigned) {
+        // the abs check below only rules out overflow when DX is AX sign extended, like cwd leaves it
+        RegPtr signOfAx = getTmpReg(0);
+        sarValue(JitWidth::b16, signOfAx, 15);
+        IfNotEqual(JitWidth::b16, signOfAx, dx); {
+            emulateSingleOp();
+        } EndIf();
+        signOfAx = nullptr;
+
         RegPtr absDx = getTmpReg();
         RegPtr absSrc = getTmpReg();
         mov(JitWidth::b16, absDx, dx);
@@ -857,6 +873,14 @@ void Jit::div32(DecodedOp* op, RegPtr src, bool isSigned, InstDiv callback) {
     RegPtr edx = getReg(2, 2);
 
     if (isSigned) {
+        // the abs check below only rules out overflow when EDX is EAX sign extended, like cdq leaves it
+        RegPtr signOfEax = getTmpReg(0);
+        sarValue(JitWidth::b32, signOfEax, 31);
+        IfNotEqual(JitWidth::b32, signOfEax, edx); {
+            emulateSingleOp();
+        } EndIf();
+        signOfEax = nullptr;
+
         RegPtr absEdx = getTmpReg();
         RegPtr absSrc = getTmpReg();
         mov(JitWidth::b32, absEdx, edx);
