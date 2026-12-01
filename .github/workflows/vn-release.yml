@@ -46,6 +46,18 @@ jobs:
           source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
           make -C project/emscripten jitJspi make_jobs="$(nproc)"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # Catches what lazyfs.check.mjs's stubs can't: saves and zip caching on real OPFS, IndexedDB and IDBFS in this
+      # build (an Emscripten bump changing IDBFS loses players' saves).
+      - name: testLazyOverlay.mjs
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" playwright@1.64.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          PLAYWRIGHT="$RUNNER_TEMP/pw" node project/emscripten/testLazyOverlay.mjs chromium project/emscripten/Build/JitJspi
+
       - name: Fetch root fs
         run: |
           mkdir -p dist
