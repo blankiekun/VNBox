@@ -456,12 +456,17 @@ static void setWineRegValue(const char* file, const std::string& section, const 
     }
     std::string reg;
     U8 buffer[4096];
-    U32 len;
-    while ((S32)(len = openNode->readNative(buffer, sizeof(buffer))) > 0) {
+    S32 len;
+    while ((len = (S32)openNode->readNative(buffer, sizeof(buffer))) > 0) {
         reg.append((const char*)buffer, len);
     }
     openNode->close();
     delete openNode;
+    // A read error looks like end of file to the loop: writing back what was read would cut the registry off there for good.
+    if (len < 0) {
+        klog_fmt("could not set %s to %s: %s read failed (%d)", valueName, value, file, len);
+        return;
+    }
 
     auto lower = [](std::string s) {
         std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return (char)tolower(c); });
@@ -642,7 +647,7 @@ bool StartUpArgs::apply() {
         FsOpenNode* openNode = wineVersionNode->open(K_O_RDONLY);
         if (openNode) {
             U8 tmp[64];
-            U32 len = openNode->readNative(tmp, 64);
+            S32 len = (S32)openNode->readNative(tmp, sizeof(tmp)); // -errno on a read error
             if (len > 2) {
                 BString wineVersion;
                 wineVersion.append((char*)tmp, len);
@@ -659,6 +664,7 @@ bool StartUpArgs::apply() {
                 }
             }
             openNode->close();
+            delete openNode;
         }
     }
 
@@ -668,13 +674,14 @@ bool StartUpArgs::apply() {
         FsOpenNode* openNode = fileSystemVersionNode->open(K_O_RDONLY);
         if (openNode) {
             U8 tmp[64];
-            U32 len = openNode->readNative(tmp, 64);
-            if (len) {
+            S32 len = (S32)openNode->readNative(tmp, sizeof(tmp)); // -errno on a read error
+            if (len > 0) {
                 BString version;
                 version.append((char*)tmp, len);
                 fileSystemVersion = version.trim().toInt();
             }
             openNode->close();
+            delete openNode;
         }
     }
     if (fileSystemVersion < 10) {

@@ -1274,10 +1274,17 @@ void KMemory::memcpy(U32 dest, U32 src, U32 len) {
     if (!len) {
         return;
     }
-    // Stage through a host buffer: whole pages are copied instead of a byte at a time, and overlap is safe either way.
-    std::vector<U8> buffer(len);
-    memcpy(buffer.data(), src, len);
-    memcpy(dest, buffer.data(), len);
+    // Stage a page at a time through a fixed host buffer: whole pages are copied instead of a byte at a time,
+    // and a big copy (mremap of a large mapping) needs no host buffer its size. Overlap is copied back to front.
+    U8 buffer[K_PAGE_SIZE];
+    bool backward = dest > src && dest < src + len;
+    for (U32 done = 0; done < len;) {
+        U32 todo = std::min(len - done, (U32)sizeof(buffer));
+        U32 offset = backward ? len - done - todo : done;
+        memcpy(buffer, src + offset, todo);
+        memcpy(dest + offset, buffer, todo);
+        done += todo;
+    }
 }
 
 void KMemory::memcpy(void* p, U32 address, U32 len) {

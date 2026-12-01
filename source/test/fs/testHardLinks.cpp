@@ -10,6 +10,7 @@
 #include "boxedwine.h"
 #include "kinotify.h"
 #include "kpoll.h"
+#include "ksocket.h"
 #include "ksignal.h"
 #include "kstat.h"
 #include "../../io/fsfilenode.h"
@@ -6338,6 +6339,101 @@ void testFailedRenameReturnsWithoutSleeping() {
     if (ms >= 100) {
         testFail("a failed rename slept");
     }
+    cleanupRoot(root);
+}
+
+void testOpenWithFullFdTableDoesNotTruncate() {
+    // Linux takes the fd number first: with a full table, open must fail before it creates or truncates the file.
+    TestContext& context = testContext();
+    BString root = B("tmp/test-open-full-fd-table-root");
+    cleanupRoot(root);
+    initTestFileSystem(root);
+    Fs::makeLocalDirs(B("/tmp"));
+
+    KThread* thread = nullptr;
+    KProcessPtr process = createProcessWithMemory(&thread);
+    BString path = B("/tmp/save");
+    std::vector<U32> dups;
+    U32 fd = process->open(path, K_O_CREAT | K_O_TRUNC | K_O_RDWR, 0666);
+    if ((S32)fd < 0) {
+        testFail("full fd table save open failed fd=%d", (S32)fd);
+    } else {
+        U8 data[100];
+        memset(data, 0x5a, sizeof(data));
+        std::shared_ptr<KFile> file = std::dynamic_pointer_cast<KFile>(process->getFileDescriptor(fd)->kobject);
+        expectU32("full fd table save write", file->pwriteNative(data, 0, sizeof(data)), sizeof(data));
+        while (dups.size() <= MAX_NUMBER_OF_FILES) {
+            U32 dup = process->dup(fd);
+            if ((S32)dup < 0) {
+                expectU32("dup with a full fd table", dup, (U32)-K_EMFILE);
+                break;
+            }
+            dups.push_back(dup);
+        }
+        expectU32("open O_TRUNC with a full fd table", process->open(path, K_O_WRONLY | K_O_TRUNC, 0), (U32)-K_EMFILE);
+        expectU64("save length after open with a full fd table", (U64)file->length(), sizeof(data));
+        expectU32("open O_CREAT with a full fd table", process->open(B("/tmp/new"), K_O_WRONLY | K_O_CREAT, 0666), (U32)-K_EMFILE);
+        if (Fs::getNodeFromLocalPath(B(""), B("/tmp/new"), false)) {
+            testFail("open O_CREAT with a full fd table created the file");
+        }
+        KThread::setCurrentThread(thread);
+        expectU32("socket with a full fd table", ksocket(K_AF_UNIX, K_SOCK_STREAM, 0), (U32)-K_EMFILE);
+        KThread::setCurrentThread(context.thread);
+    }
+    for (U32 dup : dups) {
+        process->close(dup);
+    }
+    if ((S32)fd >= 0) {
+        process->close(fd);
+    }
+    KSystem::eraseProcess(process->id);
+    process = nullptr;
+    cleanupRoot(root);
+}
+
+void testFsyncResultsByDescriptorType() {
+    // fsync is real since #108: a written file and a non-file fd sync without error, a bad fd is EBADF.
+    TestContext& context = testContext();
+    BString root = B("tmp/test-fsync-descriptor-types-root");
+    cleanupRoot(root);
+    initTestFileSystem(root);
+    Fs::makeLocalDirs(B("/tmp"));
+
+    KThread* thread = nullptr;
+    KProcessPtr process = createProcessWithMemory(&thread);
+    U32 fd = process->open(B("/tmp/synced"), K_O_CREAT | K_O_TRUNC | K_O_RDWR, 0666);
+    if ((S32)fd < 0) {
+        testFail("fsync test file open failed fd=%d", (S32)fd);
+    } else {
+        U8 data[4] = {1, 2, 3, 4};
+        std::shared_ptr<KFile> file = std::dynamic_pointer_cast<KFile>(process->getFileDescriptor(fd)->kobject);
+        expectU32("fsync test file write", file->pwriteNative(data, 0, sizeof(data)), sizeof(data));
+        expectZero("fsync on a written file", process->fsync(fd));
+        process->close(fd);
+    }
+    expectU32("fsync on a bad fd", process->fsync(9999), (U32)-K_EBADF);
+
+    std::shared_ptr<FsNode> parent = Fs::getNodeFromLocalPath(B(""), B("/tmp"), false);
+    Fs::addVirtualFile(B("/tmp/virtual"), K__S_IFREG | 0644, 0, parent, B("value"));
+    U32 virtualFd = process->open(B("/tmp/virtual"), K_O_RDONLY, 0);
+    if ((S32)virtualFd < 0) {
+        testFail("fsync virtual file open failed fd=%d", (S32)virtualFd);
+    } else {
+        expectZero("fsync on a virtual file", process->fsync(virtualFd));
+        process->close(virtualFd);
+    }
+
+    KThread::setCurrentThread(thread);
+    U32 socket = ksocket(K_AF_UNIX, K_SOCK_STREAM, 0);
+    KThread::setCurrentThread(context.thread);
+    if ((S32)socket < 0) {
+        testFail("fsync socket creation failed fd=%d", (S32)socket);
+    } else {
+        expectZero("fsync on a socket", process->fsync(socket));
+        process->close(socket);
+    }
+    KSystem::eraseProcess(process->id);
+    process = nullptr;
     cleanupRoot(root);
 }
 

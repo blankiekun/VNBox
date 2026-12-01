@@ -94,9 +94,16 @@ BString ElfLoader::getInterpreter(FsOpenNode* openNode, bool* isElf) {
             openNode->seek(hdr->e_phoff+i*hdr->e_phentsize);	
             openNode->readNative((U8*)&phdr, sizeof(struct k_Elf32_Phdr));
             if (phdr.p_type==PT_INTERP) {
+                // p_filesz comes from the file: a size past the path buffer is a bad ELF, not a host stack overflow
+                if (phdr.p_filesz == 0 || phdr.p_filesz >= sizeof(interp)) {
+                    return B("");
+                }
                 openNode->seek(phdr.p_offset);	
-                openNode->readNative((U8*)interp, phdr.p_filesz);
-                interp[phdr.p_filesz] = 0;
+                S32 read = (S32)openNode->readNative((U8*)interp, phdr.p_filesz);
+                if (read <= 0) {
+                    return B("");
+                }
+                interp[read] = 0;
                 return BString::copy(interp);
             }
         }

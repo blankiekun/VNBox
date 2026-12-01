@@ -163,6 +163,7 @@ void testMlockValidatesMappedAccessibleRange();
 void testInitialStackLinearAlignment();
 void testMmapStackEndAlignment();
 void testElfInterpreterHonorsProgramHeaderCount();
+void testElfInterpreterLongerThanPathBufferIsRejected();
 void testMsyncRejectsUnmappedFileRange();
 void testMsyncFlushesRangeAcrossFixedFileOverlay();
 void testMsyncValidatesArgumentsAndAcceptsAnonymousRanges();
@@ -207,6 +208,8 @@ void testFutimensTime64SignExtendedSecondsPreservesAccessTimeInFstat();
 void testDirectoryReparseSidecarReplacedAfterRemoveAndRecreate();
 void testFailedRenameReturnsWithoutSleeping();
 void testDotDotAfterDotResolvesToParentDirectory();
+void testOpenWithFullFdTableDoesNotTruncate();
+void testFsyncResultsByDescriptorType();
 void testLinuxPathResolutionSemantics();
 void testUtf8NamesSurviveNativeFilesystemReload();
 void testLongNativeFilePaths();
@@ -254,6 +257,8 @@ void testUnixSocketSendmsgStreamPayloadCanBeRead();
 void testUnixSocketWritevInvalidSecondIovAfterZeroLengthFirstReturnsEfault();
 void testUnixSocketWritevInvalidSecondIovDoesNotPartiallyWriteFirst();
 void testUnixSocketPendingConnectionsOnlyReadableForListeners();
+void testUnixSocketAcceptWithFullFdTableKeepsConnectionQueued();
+void testSocketSendmsgWrappingIovLengthsReturnsEinval();
 void testSoftRingBufferConcurrentWritersPreserveData();
 void testPollRegistrationCanSignalParentCondition();
 void testNativeSocketSetOobInlineCanBeReadBack();
@@ -1304,6 +1309,7 @@ const TestEntry TEST_ENTRIES[] = {
     {testCloneVmCompiledEntryHelpers, "Test CLONE_VM child enters compiled parent code", TEST_ENTRY_SERIAL},
     {testMmapStackEndAlignment, "Test mmap thread stack end alignment", TEST_ENTRY_SERIAL},
     {testElfInterpreterHonorsProgramHeaderCount, "Test ELF interpreter program header count", TEST_ENTRY_SERIAL},
+    {testElfInterpreterLongerThanPathBufferIsRejected, "Test ELF interpreter longer than the path buffer", TEST_ENTRY_SERIAL},
     {testArmScalarZeroLanePropagation, "Test ARM scalar zero lane propagation", TEST_ENTRY_SERIAL},
     {testArmScalarZeroDirectOps, "Test ARM direct scalar zero-lane operations", TEST_ENTRY_SERIAL},
     {testJitScalarSseRegions, "Test JIT scalar SSE regions", TEST_ENTRY_SERIAL},
@@ -1358,6 +1364,8 @@ const TestEntry TEST_ENTRIES[] = {
     {testDirectoryReparseSidecarReplacedAfterRemoveAndRecreate, "Test directory reparse sidecar replacement after recreate", TEST_ENTRY_SERIAL},
     {testFailedRenameReturnsWithoutSleeping, "Test failed rename returns without sleeping", TEST_ENTRY_SERIAL},
     {testDotDotAfterDotResolvesToParentDirectory, "Test ./.. resolves to parent directory", TEST_ENTRY_SERIAL},
+    {testOpenWithFullFdTableDoesNotTruncate, "Test open with a full fd table does not truncate", TEST_ENTRY_SERIAL},
+    {testFsyncResultsByDescriptorType, "Test fsync results by descriptor type", TEST_ENTRY_SERIAL},
     {testLinuxPathResolutionSemantics, "Test Linux pathname resolution semantics", TEST_ENTRY_SERIAL},
     {testUtf8NamesSurviveNativeFilesystemReload, "Test UTF-8 file names survive native filesystem reload", TEST_ENTRY_SERIAL},
     {testLongNativeFilePaths, "Test native file paths beyond MAX_PATH", TEST_ENTRY_SERIAL},
@@ -1405,6 +1413,8 @@ const TestEntry TEST_ENTRIES[] = {
     {testUnixSocketWritevInvalidSecondIovAfterZeroLengthFirstReturnsEfault, "Test Unix socket writev invalid second iov after zero-length first returns EFAULT"},
     {testUnixSocketWritevInvalidSecondIovDoesNotPartiallyWriteFirst, "Test Unix socket writev invalid second iov does not partially write first"},
     {testUnixSocketPendingConnectionsOnlyReadableForListeners, "Test Unix socket pending connections only make listeners readable"},
+    {testUnixSocketAcceptWithFullFdTableKeepsConnectionQueued, "Test Unix socket accept with a full fd table keeps the connection queued", TEST_ENTRY_SERIAL},
+    {testSocketSendmsgWrappingIovLengthsReturnsEinval, "Test socket sendmsg with wrapping iov lengths returns EINVAL"},
     {testSoftRingBufferConcurrentWritersPreserveData, "Test soft ring buffer concurrent writers preserve data"},
     {testPollRegistrationCanSignalParentCondition,
         "Test poll registration can signal parent condition", TEST_ENTRY_SERIAL},

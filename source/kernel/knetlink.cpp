@@ -370,16 +370,24 @@ U32 KNetLinkObject::sendmsg(KThread* thread, const KFileDescriptorPtr& fd, U32 a
         kwarn("KNetLinkObject::sendmsg ignoring control data");
     }
 
-    U32 len = 0;
+    // Summed wide: a U32 sum can wrap to a small buffer the copy then overruns
+    U64 totalLen = 0;
     for (U32 i = 0; i < hdr.msg_iovlen; i++) {
-        len += memory->readd(hdr.msg_iov + 8 * i + 4);
+        totalLen += memory->readd(hdr.msg_iov + 8 * i + 4);
+        if (totalLen > 0x7fffffffULL) {
+            return -K_EINVAL;
+        }
     }
+    U32 len = (U32)totalLen;
 
     std::vector<U8> buffer(len);
     U32 offset = 0;
     for (U32 i = 0; i < hdr.msg_iovlen; i++) {
         U32 p = memory->readd(hdr.msg_iov + 8 * i);
-        U32 toCopy = memory->readd(hdr.msg_iov + 8 * i + 4);
+        U32 toCopy = std::min(memory->readd(hdr.msg_iov + 8 * i + 4), len - offset); // another guest thread may grow it
+        if (toCopy && !memory->canRead(p, toCopy)) {
+            return -K_EFAULT;
+        }
 
         memory->memcpy(buffer.data() + offset, p, toCopy);
         offset += toCopy;

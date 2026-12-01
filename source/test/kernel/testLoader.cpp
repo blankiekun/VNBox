@@ -56,4 +56,31 @@ void testElfInterpreterHonorsProgramHeaderCount() {
         if (opened) { opened->close(); delete opened; }
     }
 }
+
+void testElfInterpreterLongerThanPathBufferIsRejected() {
+    // A PT_INTERP larger than the host path buffer used to be read straight into it.
+    const U32 interpOffset = 1024;
+    const U32 interpSize = 0x10000;
+    std::vector<U8> bytes(interpOffset + interpSize, 'A');
+    memset(bytes.data(), 0, interpOffset);
+    k_Elf32_Ehdr header = {};
+    memcpy(header.e_ident, "\177ELF\1\1\1", 7);
+    header.e_phoff = sizeof(header);
+    header.e_phentsize = sizeof(k_Elf32_Phdr);
+    header.e_phnum = 1;
+    memcpy(bytes.data(), &header, sizeof(header));
+    k_Elf32_Phdr segment = {};
+    segment.p_type = 3; // PT_INTERP
+    segment.p_offset = interpOffset;
+    segment.p_filesz = interpSize;
+    memcpy(bytes.data() + sizeof(header), &segment, sizeof(segment));
+    auto node = std::make_shared<TestElfNode>(bytes);
+    BString loader, interpreter;
+    std::vector<BString> arguments;
+    FsOpenNode* opened = ElfLoader::inspectNode(B("/"), node, loader, interpreter, arguments);
+    if (loader.length() || interpreter.length()) {
+        testFail("ELF loader accepted a PT_INTERP longer than its path buffer");
+    }
+    if (opened) { opened->close(); delete opened; }
+}
 #endif

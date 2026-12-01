@@ -187,6 +187,86 @@ void testUnixSocketPendingConnectionsOnlyReadableForListeners() {
     }
 }
 
+void testUnixSocketAcceptWithFullFdTableKeepsConnectionQueued() {
+    // In threaded builds another thread can take the last fd while accept waits, after kaccept's check passed.
+    TestContext& context = testContext();
+    std::shared_ptr<KUnixSocketObject> listener = std::make_shared<KUnixSocketObject>(K_AF_UNIX, K_SOCK_STREAM, 0);
+    std::shared_ptr<KUnixSocketObject> pending = std::make_shared<KUnixSocketObject>(K_AF_UNIX, K_SOCK_STREAM, 0);
+    listener->listening = true;
+    listener->setBlocking(false);
+    listener->pendingConnections.push_back(pending);
+    listener->pendingConnectionCount++;
+
+    std::vector<U32> filler;
+    std::shared_ptr<KUnixSocketObject> fillerObject = std::make_shared<KUnixSocketObject>(K_AF_UNIX, K_SOCK_STREAM, 0);
+    while (KFileDescriptorPtr fd = context.process->allocFileDescriptor(fillerObject, K_O_RDWR, 0, -1, 0)) {
+        filler.push_back(fd->handle);
+    }
+    KFileDescriptorPtr none;
+    U32 result = listener->accept(context.thread, none, 0, 0, 0);
+    if (result != (U32)-K_EMFILE) {
+        testFail("accept with a full fd table returned %d, not EMFILE", (S32)result);
+    } else if (listener->pendingConnectionCount.load() != 1 || listener->pendingConnections.size() != 1 ||
+            listener->pendingConnections.front().lock() != pending) {
+        testFail("accept with a full fd table dropped the pending connection");
+    }
+    if (!filler.empty()) {
+        context.process->close(filler.back());
+        filler.pop_back();
+    }
+    result = listener->accept(context.thread, none, 0, 0, 0);
+    if ((S32)result < 0) {
+        testFail("accept after an fd was freed returned %d", (S32)result);
+    } else {
+        filler.push_back(result);
+        if (listener->pendingConnectionCount.load() != 0 || pending->connection.expired()) {
+            testFail("accept after an fd was freed did not take the queued connection");
+        }
+    }
+    for (U32 handle : filler) {
+        context.process->close(handle);
+    }
+}
+
+void testSocketSendmsgWrappingIovLengthsReturnsEinval() {
+    // The iov lengths add up past 4 GB: summed in a U32 they wrap to 1 and the copy overran a 1-byte host buffer.
+    TestContext& context = testContext();
+    KMemory* memory = context.memory;
+    constexpr U32 MSG = TEST_HEAP_ADDRESS + 0xc00;
+    constexpr U32 IOV = TEST_HEAP_ADDRESS + 0xc40;
+    constexpr U32 DATA = TEST_HEAP_ADDRESS + 0xc80;
+    memory->writed(IOV, DATA);
+    memory->writed(IOV + 4, 0xFFFFF001);
+    memory->writed(IOV + 8, DATA);
+    memory->writed(IOV + 12, 0x1000);
+    memory->writed(MSG, 0);
+    memory->writed(MSG + 4, 0);
+    memory->writed(MSG + 8, IOV);
+    memory->writed(MSG + 12, 2);
+    memory->writed(MSG + 16, 0);
+    memory->writed(MSG + 20, 0);
+    memory->writed(MSG + 24, 0);
+
+    struct { const char* name; U32 domain; U32 type; U32 protocol; } sockets[] = {
+        {"netlink", K_AF_NETLINK, K_SOCK_RAW, 0},
+#ifndef __EMSCRIPTEN__
+        {"native", K_AF_INET, K_SOCK_DGRAM, 0},
+#endif
+    };
+    for (auto& entry : sockets) {
+        U32 socket = ksocket(entry.domain, entry.type, entry.protocol);
+        if ((S32)socket < 0) {
+            testFail("%s socket creation for sendmsg failed with %d", entry.name, (S32)socket);
+            continue;
+        }
+        U32 result = ksendmsg(context.thread, socket, MSG, 0);
+        if (result != (U32)-K_EINVAL) {
+            testFail("%s sendmsg with wrapping iov lengths returned %d, not EINVAL", entry.name, (S32)result);
+        }
+        context.process->close(socket);
+    }
+}
+
 void testSoftRingBufferConcurrentWritersPreserveData() {
 #ifdef BOXEDWINE_MULTI_THREADED
     constexpr U32 WRITER_COUNT = 8;
