@@ -703,6 +703,7 @@ void cacheImageInfo(BoxedVulkanInfo* info, U64 handle, const VkImageCreateInfo& 
 void registerVulkanCommandBuffer(BoxedVulkanInfo* info, VkCommandPool pool, U32 wrapper);
 void releaseVulkanCommandBuffer(BoxedVulkanInfo* info, KMemory* memory, VkCommandPool pool, U32 wrapper);
 void releaseVulkanCommandPool(BoxedVulkanInfo* info, KMemory* memory, VkCommandPool pool);
+void vulkanWritePipelineFeedback(BoxedVulkanInfo* info, KMemory* memory, U32 guestNext, const void* hostNext);
 class BoxedVulkanInfo {
 public:
     VkInstance instance = VK_NULL_HANDLE;

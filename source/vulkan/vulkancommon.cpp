@@ -192,6 +192,23 @@ void releaseVulkanCommandPool(BoxedVulkanInfo* info, KMemory* memory, VkCommandP
     for (U32 wrapper : wrappers) freeVulkanPtr(memory, wrapper);
 }
 
+// vkCreate*Pipelines fills a VkPipelineCreationFeedbackCreateInfo in a create info's pNext chain: copied back to the
+// guest's. The host chain has one struct per guest one, in the same order (vulkanGetNextPtr).
+void vulkanWritePipelineFeedback(BoxedVulkanInfo* info, KMemory* memory, U32 guestNext, const void* hostNext) {
+    for (const VkBaseInStructure* h = (const VkBaseInStructure*)hostNext; h && guestNext; h = h->pNext, guestNext = memory->readd(guestNext + 4)) {
+        if (h->sType != VK_STRUCTURE_TYPE_PIPELINE_CREATION_FEEDBACK_CREATE_INFO) continue;
+        const VkPipelineCreationFeedbackCreateInfo* f = (const VkPipelineCreationFeedbackCreateInfo*)h;
+        // guest: sType, pNext, pPipelineCreationFeedback, pipelineStageCreationFeedbackCount, pPipelineStageCreationFeedbacks
+        U32 pipeline = memory->readd(guestNext + 8), stages = memory->readd(guestNext + 16);
+        if (pipeline && f->pPipelineCreationFeedback) MarshalVkPipelineCreationFeedback::write(info, memory, pipeline, f->pPipelineCreationFeedback);
+        if (stages && f->pPipelineStageCreationFeedbacks) {
+            for (U32 i = 0; i < f->pipelineStageCreationFeedbackCount; i++) {
+                MarshalVkPipelineCreationFeedback::write(info, memory, stages + i * 12, &f->pPipelineStageCreationFeedbacks[i]); // 12: guest size
+            }
+        }
+    }
+}
+
 void* getVulkanPtr(KMemory* memory, U32 address) {
     return address ? (void*)(memory->readq(address)) : nullptr;
 }

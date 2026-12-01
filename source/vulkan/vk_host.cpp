@@ -2242,6 +2242,7 @@ void vk_CreateGraphicsPipelines(CPU* cpu) {
     EAX = (U32)pBoxedInfo->pvkCreateGraphicsPipelines(device, pipelineCache, createInfoCount, pCreateInfos, pAllocator, pPipelines);
     if (pPipelines)
         for (U32 i=0;i<(U32)(createInfoCount);++i) trackVulkanObject(pBoxedInfo, VK_OBJECT_TYPE_PIPELINE, (U64)pPipelines[i]);
+    if (pCreateInfos) for (U32 i = 0; i < createInfoCount; i++) vulkanWritePipelineFeedback(pBoxedInfo, cpu->memory, cpu->memory->readd(ARG5 + i * 88 + 4), pCreateInfos[i].pNext);
     if (pCreateInfos) {
         for (U32 i=0;i<createInfoCount;++i) {
             MarshalVkGraphicsPipelineCreateInfo owned; owned.s = pCreateInfos[i];
@@ -2273,6 +2274,7 @@ void vk_CreateComputePipelines(CPU* cpu) {
     EAX = (U32)pBoxedInfo->pvkCreateComputePipelines(device, pipelineCache, createInfoCount, pCreateInfos, pAllocator, pPipelines);
     if (pPipelines)
         for (U32 i=0;i<(U32)(createInfoCount);++i) trackVulkanObject(pBoxedInfo, VK_OBJECT_TYPE_PIPELINE, (U64)pPipelines[i]);
+    if (pCreateInfos) for (U32 i = 0; i < createInfoCount; i++) vulkanWritePipelineFeedback(pBoxedInfo, cpu->memory, cpu->memory->readd(ARG5 + i * 64 + 4), pCreateInfos[i].pNext);
     if (pCreateInfos) {
         for (U32 i=0;i<createInfoCount;++i) {
             MarshalVkComputePipelineCreateInfo owned; owned.s = pCreateInfos[i];
@@ -3617,6 +3619,7 @@ void vk_QueuePresentKHR(CPU* cpu) {
     MarshalVkPresentInfoKHR local_pPresentInfo(pBoxedInfo, cpu->memory, ARG2);
     VkPresentInfoKHR* pPresentInfo = &local_pPresentInfo.s;
     EAX = (U32)pBoxedInfo->pvkQueuePresentKHR(queue, pPresentInfo);
+    if (pPresentInfo->pResults) cpu->memory->memcpy(cpu->memory->readd(ARG2 + 28), pPresentInfo->pResults, pPresentInfo->swapchainCount * sizeof(VkResult));
 }
 // return type: VkResult(4 bytes)
 void vk_CreateDebugReportCallbackEXT(CPU* cpu) {
@@ -6123,6 +6126,7 @@ void vk_CreateRayTracingPipelinesNV(CPU* cpu) {
     EAX = (U32)pBoxedInfo->pvkCreateRayTracingPipelinesNV(device, pipelineCache, createInfoCount, pCreateInfos, pAllocator, pPipelines);
     if (pPipelines)
         for (U32 i=0;i<(U32)(createInfoCount);++i) trackVulkanObject(pBoxedInfo, VK_OBJECT_TYPE_PIPELINE, (U64)pPipelines[i]);
+    if (pCreateInfos) for (U32 i = 0; i < createInfoCount; i++) vulkanWritePipelineFeedback(pBoxedInfo, cpu->memory, cpu->memory->readd(ARG5 + i * 52 + 4), pCreateInfos[i].pNext);
     if (pCreateInfos) {
         for (U32 i=0;i<createInfoCount;++i) {
             MarshalVkRayTracingPipelineCreateInfoNV owned; owned.s = pCreateInfos[i];
@@ -6155,6 +6159,7 @@ void vk_CreateRayTracingPipelinesKHR(CPU* cpu) {
     EAX = (U32)pBoxedInfo->pvkCreateRayTracingPipelinesKHR(device, deferredOperation, pipelineCache, createInfoCount, pCreateInfos, pAllocator, pPipelines);
     if (pPipelines)
         for (U32 i=0;i<(U32)(createInfoCount);++i) trackVulkanObject(pBoxedInfo, VK_OBJECT_TYPE_PIPELINE, (U64)pPipelines[i]);
+    if (pCreateInfos) for (U32 i = 0; i < createInfoCount; i++) vulkanWritePipelineFeedback(pBoxedInfo, cpu->memory, cpu->memory->readd(ARG7 + i * 64 + 4), pCreateInfos[i].pNext);
     if (pCreateInfos) {
         for (U32 i=0;i<createInfoCount;++i) {
             MarshalVkRayTracingPipelineCreateInfoKHR owned; owned.s = pCreateInfos[i];
