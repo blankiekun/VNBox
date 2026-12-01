@@ -1814,12 +1814,30 @@ U32 KThread::sigtimedwait(U32 set, U32 info, U32 timeout, U32 sizeofSet, bool ti
         kpanic_fmt("KThread::sigtimedwait unhandled sigSetSize %d", sizeofSet);
     }
 
+    // Like Linux, return the signal taken and fill info for it.
+    auto took = [this, info](U32 signal) {
+        if (info) {
+            const U32* sigInfo = signal < MAX_SIG_ACTIONS ? process->sigActions[signal].sigInfo : nullptr;
+            bool hasInfo = sigInfo && sigInfo[0] == signal;
+            for (U32 i = 0; i < K_SIG_INFO_SIZE; i++) {
+                memory->writed(info + i * 4, hasInfo ? sigInfo[i] : (i == 0 ? signal : 0));
+            }
+        }
+        return signal;
+    };
+    if (this->foundWaitSignal) {
+        // single-threaded: the wait below returned -K_WAIT and this is its rerun after the signal came
+        U32 signal = (U32)this->foundWaitSignal;
+        this->foundWaitSignal = 0;
+        this->sigWaitMask = 0;
+        return took(signal);
+    }
     {
         BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(this->pendingSignalsMutex);
         for (int i = 0; i < 64; i++) {
             if ((mask & (1ll << i)) && (this->pendingSignals & (1ll << i))) {
                 this->pendingSignals &= ~(1ll << i);
-                return 0;
+                return took(i + 1);
             }
         }
     }
@@ -1827,8 +1845,8 @@ U32 KThread::sigtimedwait(U32 set, U32 info, U32 timeout, U32 sizeofSet, bool ti
         BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(process->pendingSignalsMutex);
         for (int i = 0; i < 64; i++) {
             if ((mask & (1ll << i)) && (process->pendingSignals & (1ll << i))) {
-                this->pendingSignals &= ~(1ll << i);
-                return 0;
+                process->pendingSignals &= ~(1ll << i);
+                return took(i + 1);
             }
         }
     }
@@ -1873,7 +1891,9 @@ U32 KThread::sigtimedwait(U32 set, U32 info, U32 timeout, U32 sizeofSet, bool ti
     }
     this->sigWaitMask = 0;
     if (foundWaitSignal) {
-        return 0;
+        U32 signal = (U32)foundWaitSignal;
+        foundWaitSignal = 0;
+        return took(signal);
     }
     return -K_EINTR;
 }

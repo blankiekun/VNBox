@@ -227,6 +227,51 @@ void testSignalfdReadsSignalNumbers() {
     context.process->deleteThread(thread);
 }
 
+// Catches: rt_sigtimedwait returning 0 instead of the signal, leaving info unwritten, or clearing the thread's pending
+// bit for a signal sent to the process, so that signal stays pending and every later call returns at once.
+void testSigtimedwaitTakesPendingSignal() {
+    TestContext& context = testContext();
+    constexpr U32 PAGE = 0x61A00000;
+    constexpr U32 SET = PAGE;
+    constexpr U32 TIMEOUT = PAGE + 0x10; // zero: poll
+    constexpr U32 INFO = PAGE + 0x40;
+    if (context.memory->mmap(context.thread, PAGE, K_PAGE_SIZE, K_PROT_READ | K_PROT_WRITE, K_MAP_FIXED | K_MAP_PRIVATE, -1, 0) != PAGE) {
+        testFail("map sigtimedwait page");
+        return;
+    }
+    KThread* thread = context.process->createThread();
+    const U64 usr1 = 1ULL << (K_SIGUSR1 - 1);
+    const U64 usr2 = 1ULL << (K_SIGUSR2 - 1);
+    context.memory->writeq(SET, usr1 | usr2);
+    context.memory->writeq(TIMEOUT, 0);
+    context.memory->writeq(TIMEOUT + 8, 0);
+    thread->pendingSignals |= usr1;
+    {
+        BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(context.process->pendingSignalsMutex);
+        context.process->pendingSignals |= usr2;
+    }
+    U32 results[3];
+    for (U32& result : results) {
+        ChangeThread c(thread);
+        context.memory->writed(INFO, 0xFFFFFFFF);
+        result = thread->sigtimedwait(SET, INFO, TIMEOUT, 8, true);
+        if (result == (U32)K_SIGUSR1 || result == (U32)K_SIGUSR2) {
+            if (context.memory->readd(INFO) != result) {
+                testFail("sigtimedwait info si_signo %u for signal %u", context.memory->readd(INFO), result);
+            }
+        }
+    }
+    if (results[0] != K_SIGUSR1 || results[1] != K_SIGUSR2 || results[2] != (U32)-K_EAGAIN) {
+        testFail("sigtimedwait returned %d, %d, %d; expected SIGUSR1, SIGUSR2, then EAGAIN", (S32)results[0], (S32)results[1], (S32)results[2]);
+    }
+    {
+        BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(context.process->pendingSignalsMutex);
+        context.process->pendingSignals &= ~usr2;
+    }
+    context.process->deleteThread(thread);
+    context.memory->unmap(PAGE, K_PAGE_SIZE);
+}
+
 void testWaitPid() {
     TestContext& context = testContext();
     KThread* thread = context.thread;
