@@ -16,6 +16,33 @@
     <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\instructions.cpp">
       <Filter>source\emulation\cpu\normal</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\hostacm.cpp">
+      <Filter>source\emulation\cpu\normal</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\hostclock.cpp">
+      <Filter>source\emulation\cpu\normal</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\hostdibdrv.cpp">
+      <Filter>source\emulation\cpu\normal</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\hostdsound.cpp">
+      <Filter>source\emulation\cpu\normal</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\hostfreetype.cpp">
+      <Filter>source\emulation\cpu\normal</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\hostglyphm.cpp">
+      <Filter>source\emulation\cpu\normal</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\hosthooks.cpp">
+      <Filter>source\emulation\cpu\normal</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\hostmutex.cpp">
+      <Filter>source\emulation\cpu\normal</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\hostvorbis.cpp">
+      <Filter>source\emulation\cpu\normal</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\normal_strings.cpp">
       <Filter>source\emulation\cpu\normal</Filter>
     </ClCompile>
@@ -77,6 +104,12 @@
       <Filter>source\kernel\devs</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\source\kernel\devs\devmixer.cpp">
+      <Filter>source\kernel\devs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\kernel\devs\devmovie.cpp">
+      <Filter>source\kernel\devs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\kernel\devs\devntsync.cpp">
       <Filter>source\kernel\devs</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\source\kernel\devs\devnull.cpp">
@@ -182,6 +215,9 @@
       <Filter>source\kernel\proc</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\source\kernel\kunixsocket.cpp">
+      <Filter>source\kernel</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\kernel\vnboxstats.cpp">
       <Filter>source\kernel</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\source\kernel\knativesocket.cpp">
@@ -331,6 +367,30 @@
     <ClCompile Include="..\..\..\..\source\test\cpu\testFPU.cpp">
       <Filter>source\test\cpu</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\..\source\test\cpu\testHostAcm.cpp">
+      <Filter>source\test\cpu</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\test\cpu\testHostDibdrv.cpp">
+      <Filter>source\test\cpu</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\test\cpu\testHostDsound.cpp">
+      <Filter>source\test\cpu</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\test\cpu\testHostFreetype.cpp">
+      <Filter>source\test\cpu</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\test\cpu\testHostGlyphm.cpp">
+      <Filter>source\test\cpu</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\test\cpu\testHostLibc.cpp">
+      <Filter>source\test\cpu</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\test\cpu\testHostVorbis.cpp">
+      <Filter>source\test\cpu</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\test\cpu\testHostWined3d.cpp">
+      <Filter>source\test\cpu</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\..\source\test\cpu\testIncDec.cpp">
       <Filter>source\test\cpu</Filter>
     </ClCompile>
@@ -428,6 +488,9 @@
       <Filter>source\test\mmu</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\source\test\opengl\testOpenGL.cpp">
+      <Filter>source\test</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\test\opengl\testHostWined3dWgl.cpp">
       <Filter>source\test</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\source\test\process\testWaitPid.cpp">
@@ -1265,6 +1328,21 @@
     <ClInclude Include="..\..\..\..\include\kstat.h">
       <Filter>include</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\..\include\devmovie.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\include\devntsync.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\include\vnboxparam.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\include\vnboxstats.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\include\vnboxwinereq.h">
+      <Filter>include</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\..\..\include\ksystem.h">
       <Filter>include</Filter>
     </ClInclude>
@@ -1401,6 +1479,9 @@
       <Filter>source\io</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\source\io\fszip.h">
+      <Filter>source\io</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\source\io\readahead.h">
       <Filter>source\io</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\source\io\discimage.h">
@@ -1581,6 +1662,33 @@
       <Filter>source\test\cpu</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\source\test\cpu\testCPU.h">
+      <Filter>source\test\cpu</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\source\test\opengl\testHostWined3dWgl.h">
+      <Filter>source\test</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\source\test\cpu\testHostAcm.h">
+      <Filter>source\test\cpu</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\source\test\cpu\testHostDibdrv.h">
+      <Filter>source\test\cpu</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\source\test\cpu\testHostDsound.h">
+      <Filter>source\test\cpu</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\source\test\cpu\testHostFreetype.h">
+      <Filter>source\test\cpu</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\source\test\cpu\testHostGlyphm.h">
+      <Filter>source\test\cpu</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\source\test\cpu\testHostLibc.h">
+      <Filter>source\test\cpu</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\source\test\cpu\testHostVorbis.h">
+      <Filter>source\test\cpu</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\source\test\cpu\testHostWined3d.h">
       <Filter>source\test\cpu</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\source\test\cpu\testFPU.h">

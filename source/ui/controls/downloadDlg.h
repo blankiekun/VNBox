@@ -39,18 +39,21 @@ protected:
     void run() override;
 
 private:
-    void downloadCompleted();
-    void downloadFailed(BString errorMsg);
-    void showErrorMsg(bool open);
+    void finish();
+    void setCurrentLabel(BString label);
 
     std::vector<DownloadItem> items;
+    // The download thread sets errorMsg and downloadSucceeded, then downloadDone;
+    // run() on the UI thread reports the result once downloadDone is set.
     BString errorMsg;
-    U32 percentDone = 0;
+    bool downloadSucceeded = false;
+    std::atomic<U32> percentDone = 0;
     std::function<void(bool)> onCompleted;
     bool cancelled = false;
-    bool downloadDone = false;
+    std::atomic<bool> downloadDone = false;
+    std::mutex currentLabelMutex;
     BString currentLabel;
-    bool hasSize = false;
+    std::atomic<bool> hasSize = false;
 };
 
 #endif

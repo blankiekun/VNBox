@@ -44,7 +44,7 @@ DownloadDlg::DownloadDlg(Msg title, const std::vector<DownloadItem>& items, std:
         bool result = false;
         for (auto& item : this->items) {
             BString tmpFilePath = item.filePath + ".part";
-            this->currentLabel = item.label;
+            this->setCurrentLabel(item.label);
 
             if (Fs::doesNativePathExist(tmpFilePath)) {
                 if (Fs::deleteNativeFile(tmpFilePath) != 0) {
@@ -91,11 +91,8 @@ DownloadDlg::DownloadDlg(Msg title, const std::vector<DownloadItem>& items, std:
                 break;
             }
         }
-        if (result) {
-            this->downloadCompleted();
-        } else {
-            this->downloadFailed(errorMsg);
-        }
+        this->errorMsg = errorMsg;
+        this->downloadSucceeded = result;
         this->downloadDone = true;
         });    
     GlobalSettings::useFastFrameRate(true);
@@ -109,38 +106,43 @@ DownloadDlg::~DownloadDlg() {
     GlobalSettings::useFastFrameRate(false);
 }
 
-void DownloadDlg::downloadCompleted() {
-    this->onCompleted(true);
-    this->done();
+void DownloadDlg::setCurrentLabel(BString label) {
+    std::lock_guard<std::mutex> lock(this->currentLabelMutex);
+    this->currentLabel = label;
 }
 
-void DownloadDlg::downloadFailed(BString errorMsg) {
-    if (this->cancelled) {
-        this->done();
-    } else {
-        this->errorMsg = errorMsg;
-        showErrorMsg(true);
+// Runs once, from run() on the UI thread, after the download thread ended.
+void DownloadDlg::finish() {
+    if (this->downloadSucceeded) {
+        this->onCompleted(true);
+    } else if (!this->cancelled) {
+        BString error = this->errorMsg;
+
+        runOnMainUI([error]() {
+            new OkDlg(Msg::GENERIC_DLG_ERROR_TITLE, error, nullptr);
+            return false;
+            });
+        this->onCompleted(false);
     }
-}
-
-void DownloadDlg::showErrorMsg(bool open) {
-    BString error = this->errorMsg;
-
-    runOnMainUI([error]() {
-        new OkDlg(Msg::GENERIC_DLG_ERROR_TITLE, error, nullptr);
-        return false;
-        });
-    this->onCompleted(false);
     this->done();
 }
 
 void DownloadDlg::run() {
+    if (this->downloadDone) {
+        finish();
+        return;
+    }
     ImGui::Dummy(ImVec2(0.0f, this->extraVerticalSpacing));
     ImGui::SetCursorPosX(this->width / 2 - ImGui::GetSpinnerWidth() / 2);
     ImGui::Spinner("1");
     ImGui::Dummy(ImVec2(0.0f, this->extraVerticalSpacing));
-    ImGui::SetCursorPosX(this->width / 2 - ImGui::CalcTextSize(this->currentLabel.c_str()).x / 2);
-    SAFE_IMGUI_TEXT(this->currentLabel.c_str());
+    BString label;
+    {
+        std::lock_guard<std::mutex> lock(this->currentLabelMutex);
+        label = this->currentLabel;
+    }
+    ImGui::SetCursorPosX(this->width / 2 - ImGui::CalcTextSize(label.c_str()).x / 2);
+    SAFE_IMGUI_TEXT(label.c_str());
     if (this->hasSize) {
         ImGui::Dummy(ImVec2(0.0f, this->extraVerticalSpacing));
         ImGui::Dummy(ImVec2(0.0f, 0.0f));
@@ -155,9 +157,6 @@ void DownloadDlg::run() {
     if (ImGui::Button(c_getTranslation(Msg::GENERIC_DLG_CANCEL))) {
         // :TODO: what if the socket is stuck, this will only work if the socket is just too slow
         this->cancelled = true;
-        this->currentLabel = getTranslation(Msg::DOWNLOADDLG_CANCELLING_LABEL);
-    }
-    if (!this->errorMsg.isEmpty()) {
-        showErrorMsg(false);
+        this->setCurrentLabel(getTranslation(Msg::DOWNLOADDLG_CANCELLING_LABEL));
     }
 }

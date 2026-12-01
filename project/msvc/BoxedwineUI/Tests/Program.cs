@@ -108,6 +108,14 @@ sealed partial class TestSuite
             Check(!first.Environment.ContainsKey(RuntimeIdentity.IconVariable) && !first.Environment.ContainsKey(RuntimeIdentity.AppIdVariable), "Background Wine tasks must not inherit another app's identity");
             return Task.CompletedTask;
         });
+        await Test("A failed run copies the still-open launch log to last-failed.log", () =>
+        {
+            string folder = Path.Combine(work, "failed log"), latest = Path.Combine(folder, "latest.log");
+            using (var log = new BoundedLog(latest, true)) { log.Write("engine output\n"); log.Finish(true); log.Write("after finish\n"); }
+            Check(File.ReadAllText(Path.Combine(folder, "last-failed.log")) == "engine output\n");
+            Check(File.ReadAllText(latest) == "engine output\nafter finish\n", "The log stays writable after the copy");
+            return Task.CompletedTask;
+        });
         await OpenGLTests(args);
         await Test("Swift Codable metadata round trip and epoch", () =>
         {

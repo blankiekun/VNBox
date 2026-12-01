@@ -214,7 +214,7 @@ void OptionsView::createGeneralTab() {
             new YesNoDlg(Msg::GENERIC_DLG_CONFIRM_TITLE, getTranslation(Msg::OPTIONS_VIEW_DELETE_ALL_CONFIRM), [this](bool yes) {
                 if (yes) {
                     runOnMainUI([]() {
-                        Fs::deleteNativeDirAndAllFilesInDir(GlobalSettings::getDataFolder());
+                        GlobalSettings::deleteAllData();
                         GlobalSettings::restartUI = true;
                         GlobalSettings::reinit = true;                      
                         return false;

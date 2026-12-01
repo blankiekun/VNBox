@@ -94,24 +94,35 @@ public:
 
 std::list<RunOnMain> runOnMainFunctions;
 std::list<RunOnMain> runAfterFrameFunctions;
+// Background threads (downloads, unzip, file list updates) queue work here
+// while the UI thread runs it, so both lists are only touched under this lock.
+static std::mutex runFunctionsMutex;
 
 void runOnMainUI(std::function<bool()> f, U64 delayInMillies) {
+    std::lock_guard<std::mutex> lock(runFunctionsMutex);
     runOnMainFunctions.push_back(RunOnMain(f, SDL_GetTicks() + delayInMillies));
 }
 
 void runAfterFrame(std::function<bool()> f, U64 delayInMillies) {
+    std::lock_guard<std::mutex> lock(runFunctionsMutex);
     runAfterFrameFunctions.push_back(RunOnMain(f, SDL_GetTicks() + delayInMillies));
 }
 
 void runFunctions(std::list<RunOnMain>& functions) {
-    std::list<RunOnMain>::iterator iter = functions.begin();
-    std::list<RunOnMain>::iterator end = functions.end();
+    // Run the callbacks unlocked: they may queue more work.
+    std::list<RunOnMain> pending;
+    {
+        std::lock_guard<std::mutex> lock(runFunctionsMutex);
+        pending.splice(pending.end(), functions);
+    }
+    std::list<RunOnMain>::iterator iter = pending.begin();
+    std::list<RunOnMain>::iterator end = pending.end();
 
     while (iter != end) {
         RunOnMain& item = *iter;
         if (item.timeToRun <= SDL_GetTicks()) {
             if (!item.f()) {
-                iter = functions.erase(iter);
+                iter = pending.erase(iter);
             } else {
                 ++iter;
             }
@@ -119,6 +130,8 @@ void runFunctions(std::list<RunOnMain>& functions) {
             ++iter;
         }
     }
+    std::lock_guard<std::mutex> lock(runFunctionsMutex);
+    functions.splice(functions.begin(), pending);
 }
 
 void uiDraw() {    

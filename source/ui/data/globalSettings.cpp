@@ -366,6 +366,23 @@ BString GlobalSettings::getArgsPath() {
     return GlobalSettings::dataFolderLocation.stringByApppendingPath("args.txt");
 }
 
+void GlobalSettings::deleteAllData() {
+    for (const BString& dir : { GlobalSettings::getContainerFolder(), GlobalSettings::getFileSystemFolder(), GlobalSettings::getAlternativeOpenGlFolder(), GlobalSettings::getDemoFolder(), GlobalSettings::getCacheFolder(), GlobalSettings::dataFolderLocation.stringByApppendingPath("Fonts") }) {
+        if (Fs::doesNativePathExist(dir)) {
+            Fs::deleteNativeDirAndAllFilesInDir(dir);
+        }
+    }
+    std::vector<BString> files = { GlobalSettings::getArgsPath(), GlobalSettings::configFilePath };
+    for (auto& url : GlobalSettings::fileUrls) {
+        files.push_back(GlobalSettings::dataFolderLocation.stringByApppendingPath(Fs::getFileNameFromPath(url)));
+    }
+    for (auto& file : files) {
+        if (Fs::doesNativePathExist(file)) {
+            Fs::deleteNativeFile(file);
+        }
+    }
+}
+
 BString GlobalSettings::getRootFolder(BoxedContainer* container) {
     return container->dirPath.stringByApppendingPath("root");
 }

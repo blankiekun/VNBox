@@ -198,6 +198,11 @@ void downloadNext(std::list< std::function<bool() > > runner, std::list<AppDownl
         if (task.app) {
             if (!Fs::doesNativePathExist(task.app->localFilePath)) {
                 GlobalSettings::downloadFile(task.app->filePath, task.app->localFilePath, task.app->name, task.app->size, [runner, downloads](bool sucess) {
+                    if (!sucess) {
+                        // A failed download stops the install chain.
+                        globalRunner.clear();
+                        return;
+                    }
                     downloadNext(runner, downloads);
                     });
                 return;
@@ -205,6 +210,10 @@ void downloadNext(std::list< std::function<bool() > > runner, std::list<AppDownl
         } else if (task.fs) {
             if (!GlobalSettings::getInstalledFileSystemFromName(task.fs->name, true)) {
                 GlobalSettings::downloadFileSystem(task.fs, [runner, downloads](bool success) {
+                    if (!success) {
+                        globalRunner.clear();
+                        return;
+                    }
                     downloadNext(runner, downloads);
                     });
                 return;
@@ -261,6 +270,9 @@ void AppFile::install(bool chooseShortCut, BoxedContainer* container, std::list<
             }
         }
         if (!fs) {
+            if (GlobalSettings::getFileSystemVersions().empty()) {
+                return;
+            }
             fs = GlobalSettings::getFileSystemVersions().front();
         }
         BString containerFilePath = GlobalSettings::createUniqueContainerPath(this->name);
