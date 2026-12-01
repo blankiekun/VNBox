@@ -2217,6 +2217,7 @@
                 }
             } else {
                 params.push("/bin/wine");
+                let chainEnd = -1;
                 if (Config.registryCommands.length > 0) {
                     // cmd /c reg add ... & reg add ... & <program>: & so a failed one (a .reg missing
                     // from an older overlay) leaves the setting out instead of not starting the game
@@ -2226,6 +2227,7 @@
                         params.push(...Config.registryCommands[i]);
                         params.push("&");
                     }
+                    chainEnd = params.length;
                 }
                 if(Config.Program.length > 0 && !Config.loadDesktop){
                     if (Config.virtualDesktop.length > 0) {
@@ -2243,6 +2245,14 @@
                 }else{
 	                params.push("explorer");
                     params.push("/desktop=shell");
+                }
+                // The chain's cmd reads & | < > ^ %VAR% in the program's words, which run as given without it.
+                // Wine quotes a word with a space, tab or quote, where only % is still read.
+                // shortcut: % in such a word is left as is (cmd has no escape for it inside quotes).
+                if (chainEnd >= 0) {
+                    for (let i = chainEnd; i < params.length; i++) {
+                        if (!/[ \t"]/.test(params[i])) params[i] = params[i].replace(/[&|<>^%]/g, "^$&");
+                    }
                 }
             }
             console.log("Emulator params:" + params);
@@ -3681,6 +3691,7 @@ function boxedwineMovie(id, cmd, arg) {
 }
 
 // At the game's first frame, when its folder has an MPEG file, load the decoder so the first movie finds it ready.
+// A lazy game's folder is its /lazyapp tree (mounted on C:); a dropped or uploaded game is on D:. An app zip stays a zip, so it is not scanned.
 function vnboxMovieHas(dir) {
     var names;
     try { names = FS.readdir(dir); } catch (e) { return false; }
@@ -3692,7 +3703,7 @@ var vnboxMoviePresents = {};
     var present = vnboxMoviePresents[name] = Module[name];
     Module[name] = function () {
         for (var n in vnboxMoviePresents) Module[n] = vnboxMoviePresents[n]; // once: later frames call the originals
-        if (vnboxParam("movies") !== "0" && vnboxMovieHas(Config.d_drive)) vnboxMovieScripts();
+        if (vnboxParam("movies") !== "0" && vnboxMovieHas(Config.lazyApp.length > 0 ? getLazyAppMount() : Config.d_drive)) vnboxMovieScripts();
         return present.apply(this, arguments);
     };
 });

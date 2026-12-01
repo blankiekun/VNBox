@@ -625,14 +625,17 @@ async function mountLazyAppJspi(mountPoint, name, dirHandle) {
     lazyBuildTree(mountPoint + "/" + name, entries, null);
 }
 
+// sab mode: each mount's worker numbers its files from 0, so a mount's files are renumbered after the ones before
+// (lazyCache keys blocks by file number; a disc's file 0 read the game's cached blocks).
+var lazySabFiles = 0;
 function mountLazyAppSab(mountPoint, name, dirHandle) {
-    var ctl = new Int32Array(new SharedArrayBuffer(32)); // [state 0 idle/1 asked/2 answered, file, offLo, offHi, len, result]
+    var base = 0, ctl = new Int32Array(new SharedArrayBuffer(32)); // [state 0 idle/1 asked/2 answered, file, offLo, offHi, len, result]
     var data = new Uint8Array(new SharedArrayBuffer(LAZY_RUN_MAX));
     var worker = new Worker(lazyBase + "lazyfs-worker.js");
 
     function readRun(file, start, length) {
         var t = performance.now();
-        ctl[1] = file; ctl[2] = start % 4294967296; ctl[3] = Math.floor(start / 4294967296); ctl[4] = length;
+        ctl[1] = file - base; ctl[2] = start % 4294967296; ctl[3] = Math.floor(start / 4294967296); ctl[4] = length;
         Atomics.store(ctl, 0, 1);
         Atomics.notify(ctl, 0);
         while (Atomics.load(ctl, 0) !== 2) { } // main thread may not Atomics.wait
@@ -650,6 +653,9 @@ function mountLazyAppSab(mountPoint, name, dirHandle) {
         worker.onerror = e => reject(e.message);
         worker.onmessage = e => {
             if (e.data.error) { reject(e.data.error); return; }
+            base = lazySabFiles;
+            e.data.entries.forEach(entry => { if (!entry.dir) entry.file += base; });
+            lazySabFiles += e.data.entries.length;
             lazyBuildTree(mountPoint + "/" + name, e.data.entries, (node, buffer, offset, length, position) =>
                 lazyCopy(node, buffer, offset, length, position, readRun));
             resolve();

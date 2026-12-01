@@ -65,7 +65,7 @@ addToLibrary({
           this.playing = false;
           this.sinceReport = -1;
           // postMessage copies it, so one report object serves every post.
-          this.report = {c: this.control, t: 0};
+          this.report = {c: this.control, t: 0, p: false};
         }
         receive(m) {
           const control = this.control;
@@ -188,6 +188,7 @@ addToLibrary({
             if (changed || this.sinceReport < 0 || this.sinceReport >= sampleRate * 0.02) {
               this.sinceReport = 0;
               this.report.t = Date.now();
+              this.report.p = playing; // a priming or starved worklet plays nothing: the page must not count frames on
               this.port.postMessage(this.report);
             }
           }
@@ -257,7 +258,7 @@ addToLibrary({
                 channels: channels, rate: rate, primeFrames: Math.ceil(rate * 0.02)}
             });
             if (device.messages) {
-              device.node.port.onmessage = function(event) { audio.report(device, event.data.c, event.data.t); };
+              device.node.port.onmessage = function(event) { audio.report(device, event.data.c, event.data.p ? event.data.t : -1); };
               device.sent = Atomics.load(device.control, 0);
               // Nothing before "sent" is ever posted, so the worklet starts with read = write = sent.
               device.node.port.postMessage({skip: device.sent, write: device.sent});
