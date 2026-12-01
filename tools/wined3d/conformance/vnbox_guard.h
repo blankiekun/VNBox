@@ -118,10 +118,17 @@ static BOOL vnbox_begin(const char *name, unsigned int fl)
 
 static void vnbox_end(void)
 {
+    struct winetest_thread_data *d = winetest_get_thread_data();
     LONG c[5];
 
     vnbox_active = 0;
-    winetest_get_thread_data()->context_count = 0; /* a crash skipped winetest_pop_context */
+    /* a crash skipped winetest_pop_context and the end of any todo_wine / flaky loop it was in: left set, every later
+     * function's failures would count as todo successes */
+    d->context_count = 0;
+    d->todo_level = 0;
+    d->todo_do_loop = 0;
+    d->flaky_level = 0;
+    d->flaky_do_loop = 0;
     vnbox_counts(c);
     printf("### END %u %s ok=%ld fail=%ld todofail=%ld todo=%ld skip=%ld ms=%lu\n", vnbox_idx, vnbox_cur,
             c[0] - vnbox_c0[0], c[1] - vnbox_c0[1], c[2] - vnbox_c0[2], c[3] - vnbox_c0[3], c[4] - vnbox_c0[4],

@@ -49,12 +49,14 @@ enum
     CB_WINDOWED_STATE_CHANGED,
     CB_SUB_RESOURCE_CREATED,
     CB_DC_DESTROYED,
+    CB_WINDOW_RELEASED,
 };
 
 /* the host calls (wined3d_thunk.S) */
 UINT __cdecl wd3d_drain_call(struct hostwd3d_callback *out, UINT max);
 UINT __cdecl wd3d_dc_info_call(UINT host_dc, UINT info[5]); /* {guest memory, D3DDDIFORMAT, width, height, pitch} */
 static void dc_destroyed(UINT host_dc);
+static void window_released(HWND hwnd);
 HRESULT __cdecl wined3d_texture_release_dc(void *texture, UINT sub_resource_idx, HDC dc); /* the export */
 UINT __cdecl wd3d_register_window_call(HWND hwnd, UINT drawable, LONG x, LONG y, LONG width, LONG height, UINT visible,
         LONG frame_left, LONG frame_top, LONG window_width, LONG window_height);
@@ -97,6 +99,9 @@ void __cdecl wd3d_run_callbacks(void)
             break;
         case CB_DC_DESTROYED:
             dc_destroyed(cb.value);
+            break;
+        case CB_WINDOW_RELEASED:
+            window_released((HWND)cb.value);
             break;
         default: /* CB_SUB_RESOURCE_CREATED: answered on the host */
             break;
@@ -210,6 +215,20 @@ static void CALLBACK dll_notification(ULONG reason, const wd3d_dll_notification 
     }
 }
 
+/* wined3d_mutex_lock/unlock (the exports jump here): guest threads are preempted between instructions, and d3d11
+ * keeps its own state (the blend/depth-stencil/rasterizer rb-trees) under this lock, as with the guest wined3d. */
+static CRITICAL_SECTION wd3d_mutex;
+
+void __cdecl wd3d_mutex_lock(void)
+{
+    EnterCriticalSection(&wd3d_mutex);
+}
+
+void __cdecl wd3d_mutex_unlock(void)
+{
+    LeaveCriticalSection(&wd3d_mutex);
+}
+
 typedef LONG (WINAPI *register_dll_notification_fn)(ULONG flags, void *callback, void *context, void **cookie);
 
 void __cdecl wd3d_process_attach(HMODULE module)
@@ -220,6 +239,7 @@ void __cdecl wd3d_process_attach(HMODULE module)
     void *cookie;
 
     stub_module = module;
+    InitializeCriticalSection(&wd3d_mutex);
     if ((reg = (register_dll_notification_fn)GetProcAddress(GetModuleHandleA("ntdll.dll"), "LdrRegisterDllNotification")))
         reg(0, dll_notification, NULL, &cookie);
     for (i = 0; i < sizeof(guest_importers) / sizeof(guest_importers[0]); ++i)
@@ -256,6 +276,22 @@ static void register_window(HWND hwnd)
             windows[i] = hwnd;
             return;
         }
+    }
+}
+
+/* the host dropped it (its last swapchain is gone): no longer refreshed, its slot free for another window */
+static void window_released(HWND hwnd)
+{
+    unsigned int i;
+
+    for (i = 0; i < MAX_WINDOWS && windows[i]; ++i)
+    {
+        if (windows[i] != hwnd)
+            continue;
+        for (; i + 1 < MAX_WINDOWS && windows[i + 1]; ++i)
+            windows[i] = windows[i + 1];
+        windows[i] = NULL;
+        return;
     }
 }
 

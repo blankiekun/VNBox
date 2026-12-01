@@ -41,6 +41,8 @@ enum hostwd3d_callback_kind
     /* guest: the DC it made for host DC value (wined3d_texture_get_dc) is gone on the host (release_dc, texture
      * destroyed): destroy the guest's own DC. */
     HOSTWD3D_CB_DC_DESTROYED,
+    /* guest: the last swapchain on window value is gone and the host unregistered it: stop refreshing it. */
+    HOSTWD3D_CB_WINDOW_RELEASED,
 };
 
 struct hostwd3d_callback
@@ -74,10 +76,16 @@ void hostwd3d_swapchain_state_parent_free(void *host_state_parent);
 void hostwd3d_owned_parent_set(void *host_wrapper, uint32_t owner);
 void hostwd3d_owned_parent_release(uint32_t owner);
 
+/* A swapchain was created (records its window) / its final decref returned: when it was the last one on its window,
+ * the window is unregistered (hostWined3dUnregisterWindow) and HOSTWD3D_CB_WINDOW_RELEASED queued. */
+void hostwd3d_swapchain_window_add(void *host_swapchain);
+void hostwd3d_swapchain_window_release(uint32_t host_swapchain);
+
 /* Queues HOSTWD3D_CB_DC_DESTROYED (d3dkmt.c, for DCs a guest asked about with id 3). */
 void hostwd3d_dc_destroyed(uint32_t host_dc);
 
-/* Moves up to max queued callbacks, oldest first, into out; returns how many. */
+/* Moves up to max callbacks queued by the calling process (wd3d_call_memory), oldest first, into out; returns how
+ * many. _pending counts that process's. */
 uint32_t hostwd3d_callbacks_drain(struct hostwd3d_callback *out, uint32_t max);
 uint32_t hostwd3d_callbacks_pending(void);
 /* Wrappers alive (leak checks, tests). */

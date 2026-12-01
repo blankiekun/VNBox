@@ -67,3 +67,6 @@ jobs:
         run: |
           g++ -std=c++17 -I source/io tools/test_read_ahead.cpp -o "$RUNNER_TEMP/test_read_ahead"
           "$RUNNER_TEMP/test_read_ahead"
+
+      - name: test_compare.py
+        run: python3 tools/wined3d/conformance/test_compare.py

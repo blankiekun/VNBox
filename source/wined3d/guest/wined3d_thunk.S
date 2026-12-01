@@ -12,7 +12,7 @@ _DllMain@12:
     cmpl $1, 8(%esp)          /* DLL_PROCESS_ATTACH: check the host speaks this protocol */
     jne 1f
     pushl $_wd3d_pending
-    pushl $0xb17d0d55
+    pushl $0x5e6e47a7
     call wd3d_hello
     addl $8, %esp
     testl %eax, %eax
@@ -1107,10 +1107,10 @@ _wined3d_incref:
     ret
     .globl _wined3d_mutex_lock
 _wined3d_mutex_lock:
-    ret
+    jmp _wd3d_mutex_lock
     .globl _wined3d_mutex_unlock
 _wined3d_mutex_unlock:
-    ret
+    jmp _wd3d_mutex_unlock
     .globl _wined3d_output_find_closest_matching_mode
 _wined3d_output_find_closest_matching_mode:
     int $0x99

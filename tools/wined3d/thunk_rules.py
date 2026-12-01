@@ -75,7 +75,10 @@ NOT_YET = {
     'wined3d_adapter_unregister_budget_change_notification',
 }
 
-# __stdcall no-ops the guest stub does itself (the host is single threaded): never reach the host.
+# __stdcall exports the guest stub does itself, never reaching the host: the export jumps to wd3d_<name minus
+# 'wined3d_'> in wined3d_guest.c. The mutex pair is a real lock (one CRITICAL_SECTION): the host is single threaded,
+# but guest threads are preempted between instructions, and d3d11 holds wined3d_mutex around its own guest-side
+# state (the state-object rb-trees) and around the calls whose queued callbacks the export tail drains.
 GUEST_ONLY = {'wined3d_mutex_lock', 'wined3d_mutex_unlock'}
 # wined3d.dll's vkd3d-shader exports that d3d11 (CreateInputLayout) and d3d10 (effects) import: pure functions on guest
 # memory, written in C in the stub (wined3d_guest.c), so the results live in guest memory. Not wined3d.h calls: no id,
@@ -85,12 +88,14 @@ GUEST_C = ['vkd3d_shader_free_dxbc', 'vkd3d_shader_free_shader_code', 'vkd3d_sha
 
 # Extra host statements after the call, keyed by function: `r` is the result (absent for void functions), aN the
 # guest args, waN a wrapped parent, haN a handle written back. Frees the device / swapchain-state parent wrappers
-# with the object that holds them (hostwd3d_callbacks.h), and the parent wrapper set_parent replaced.
+# with the object that holds them (hostwd3d_callbacks.h), and the parent wrapper set_parent replaced. Swapchains
+# record their window: the last one on a window released, the window is unregistered (its GL child destroyed).
 POST = {
     'wined3d_device_decref': 'if (!r) hostwd3d_owned_parent_release(a1);',
-    'wined3d_swapchain_create': 'if (r == 0 && wa3) hostwd3d_owned_parent_set(wa3, (uint32_t)(uintptr_t)ha6);',
+    'wined3d_swapchain_create': 'if (r == 0 && wa3) hostwd3d_owned_parent_set(wa3, (uint32_t)(uintptr_t)ha6); '
+                                'if (r == 0) hostwd3d_swapchain_window_add(ha6);',
     'wined3d_swapchain_state_create': 'if (r == 0 && wa4) hostwd3d_owned_parent_set(wa4, (uint32_t)(uintptr_t)ha5);',
-    'wined3d_swapchain_decref': 'if (!r) hostwd3d_owned_parent_release(a1);',
+    'wined3d_swapchain_decref': 'if (!r) { hostwd3d_owned_parent_release(a1); hostwd3d_swapchain_window_release(a1); }',
     'wined3d_swapchain_state_destroy': 'hostwd3d_owned_parent_release(a1);',
     'wined3d_resource_set_parent': 'hostwd3d_parent_free(old_parent);',
 }
@@ -127,5 +132,5 @@ GUEST_POST = {
     'wined3d_texture_get_dc': ('_wd3d_get_dc_post', 0),
 }
 # Bumped when the guest/host contract changes beyond the signatures (hello's arguments, the call-id set, callbacks).
-PROTOCOL_REVISION = ('v4: hello(hash, &pending); drain one at a time; window registration with the window rect; '
-                     'id 3 dc_info, DC_DESTROYED callback, get_dc/release_dc forwarded')
+PROTOCOL_REVISION = ('v5: hello(hash, &pending); drain one at a time; window registration with the window rect; '
+                     'id 3 dc_info, DC_DESTROYED callback, get_dc/release_dc forwarded; WINDOW_RELEASED callback')

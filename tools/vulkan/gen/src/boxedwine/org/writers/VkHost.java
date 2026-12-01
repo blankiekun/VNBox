@@ -253,6 +253,15 @@ public class VkHost {
         recordCreatedObjects(data, fn, out);
         if (fn.name.equals("vkDestroyCommandPool"))
             out.append("    releaseVulkanCommandPool(pBoxedInfo, cpu->memory, commandPool);\n");
+        // results the call writes through pointers in its input structs: back to the guest before they are freed
+        if (fn.name.equals("vkQueuePresentKHR")) // VkPresentInfoKHR.pResults (offset 28)
+            out.append("    if (pPresentInfo->pResults) cpu->memory->memcpy(cpu->memory->readd(ARG2 + 28), pPresentInfo->pResults, pPresentInfo->swapchainCount * sizeof(VkResult));\n");
+        for (VkParam param : fn.params) {
+            if (fn.name.matches("vkCreate[A-Za-z]*Pipelines[A-Z]*") && param.name.equals("pCreateInfos") && param.paramType.sizeof != 0) {
+                out.append("    if (" + param.name + ") for (U32 i = 0; i < " + param.len + "; i++) vulkanWritePipelineFeedback(pBoxedInfo, cpu->memory, cpu->memory->readd("
+                        + param.paramArg + " + i * " + param.paramType.sizeof + " + 4), " + param.name + "[i].pNext);\n");
+            }
+        }
         // marshal data if needed from host system back to emulated 32-bit linux
         VkCopyData copyData = data.copyData.get(fn.name);
         for (VkParam param : fn.params) {
@@ -329,6 +338,7 @@ public class VkHost {
         out.append("void registerVulkanCommandBuffer(BoxedVulkanInfo* info, VkCommandPool pool, U32 wrapper);\n");
         out.append("void releaseVulkanCommandBuffer(BoxedVulkanInfo* info, KMemory* memory, VkCommandPool pool, U32 wrapper);\n");
         out.append("void releaseVulkanCommandPool(BoxedVulkanInfo* info, KMemory* memory, VkCommandPool pool);\n");
+        out.append("void vulkanWritePipelineFeedback(BoxedVulkanInfo* info, KMemory* memory, U32 guestNext, const void* hostNext);\n");
         out.append("class BoxedVulkanInfo {\npublic:\n");
         out.append("    VkInstance instance = VK_NULL_HANDLE;\n");
         out.append("    VkDevice device = VK_NULL_HANDLE;\n");
@@ -511,15 +521,22 @@ public class VkHost {
         part2.append("void vulkanDeleteNextPtr(const void* p) {\n");
         part2.append("    if (!p) return;\n");
         part2.append("    VkBaseOutStructure* pNext = (VkBaseOutStructure*)p;\n");
-        part2.append("    if (pNext->pNext) vulkanDeleteNextPtr(pNext->pNext);\n");
         part2.append("    switch (pNext->sType) {\n");
         for (String key : structTypes.keySet()) {
+            String name = structTypes.get(key);
+            VkType nextType = data.types.get(name);
             part2.append("        case ");
             part2.append(key);
             part2.append(":\n");
             part2.append("            ");
+            if (nextType != null && nextType.needDestructor) {
+                // what read() allocated or locked, the rest of the chain included
+                part2.append("{ Marshal" + name + " owned; owned.s = *(" + name + "*)pNext; }\n            ");
+            } else {
+                part2.append("vulkanDeleteNextPtr(pNext->pNext);\n            ");
+            }
             part2.append("delete (");
-            part2.append(structTypes.get(key));
+            part2.append(name);
             part2.append("*)pNext;\n");
             part2.append("            break;\n");
         }

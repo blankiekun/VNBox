@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """compare.py <guest console.log> <host console.log>: per-function results of one conformance exe (vnbox_guard.h
 markers) on the guest wined3d build vs the host wined3d build. Prints the totals of each side and every function
-that is worse on the host (crash, hang, not reached, more failures, failure lines the guest doesn't have).
+that is worse on the host (crash, hang, not reached, more failures, failure lines the guest doesn't have, more
+skips, under half the passes).
 compare.py <console.log>: the totals and per-function table of one run."""
 import re, sys
 from collections import defaultdict
@@ -91,8 +92,12 @@ for k in gorder:
         worse.append((k, hf.get('state'), hf.get('why', '')))
         continue
     new = sorted(hf['lines'] - gf['lines'])
-    if hf.get('fail', 0) > gf.get('fail', 0) or new:
-        worse.append((k, f"fail {gf.get('fail', 0)} -> {hf.get('fail', 0)}, ok {gf.get('ok', 0)} -> {hf.get('ok', 0)}",
+    # a host that skip()s, or returns early, runs fewer checks without failing any: more skips, or under half the
+    # guest's passes (not any drop: a cut END line reads as fewer)
+    if (hf.get('fail', 0) > gf.get('fail', 0) or new or hf.get('skip', 0) > gf.get('skip', 0)
+            or 2 * hf.get('ok', 0) < gf.get('ok', 0)):
+        worse.append((k, f"fail {gf.get('fail', 0)} -> {hf.get('fail', 0)}, ok {gf.get('ok', 0)} -> {hf.get('ok', 0)}"
+                         f", skip {gf.get('skip', 0)} -> {hf.get('skip', 0)}",
                       ' '.join(new[:12]) + (' ...' if len(new) > 12 else '')))
 better = [k for k in gorder if k in h and (h[k].get('fail', 0) < g[k].get('fail', 0)
                                            or (g[k].get('state') != 'done' and h[k].get('state') == 'done'))]

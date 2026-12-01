@@ -66,6 +66,7 @@ void testHostWined3dNo3d() {
 // initial data mapped into the guest, and parents that come back as the guest's.
 #include "../../wined3d/thunkHost.h"
 #include "../../wined3d/thunk_ids.h"
+#include "../../wined3d/hostwd3d_callbacks.h"
 
 #define cpu (testContext().cpu)
 #define memory (testContext().memory)
@@ -109,7 +110,7 @@ U32 drain(U32 kind, U32 target, U32 arg) {
 void testHostWined3dThunk() {
     const U32 WINED3D_NO3D = 2, HAL = 1, LEVEL_11 = 0xb000, R8G8B8A8_UNORM = 58, TEXTURE_2D = 3;
     const U32 ACCESS_GPU_CPU_RW = 0x1 | 0x2 | 0x4 | 0x8, MAP_RW = 0x40000000 | 0x80000000;
-    const U32 CB_OBJECT_DESTROYED = 1, CB_DEVICE_CREATED = 2;
+    const U32 CB_OBJECT_DESTROYED = 1, CB_DEVICE_CREATED = 2, CB_WINDOW_RELEASED = 8;
     testNewInstruction(0);
     for (int s : { CS, DS, ES, SS }) cpu->seg[s].address = 0;
     memory->memset(HEAP, 0, 32 * K_PAGE_SIZE);
@@ -314,7 +315,10 @@ void testHostWined3dThunk() {
             drain(CB_OBJECT_DESTROYED, 0x8484, 0x7474);
         }
         if (call(WD3D_ID_wined3d_swapchain_decref, { swapchain })) testFail("swapchain still referenced");
-        drain(CB_OBJECT_DESTROYED, 0xAAAA, 0x9999);
+        U32 n = drain(CB_OBJECT_DESTROYED, 0xAAAA, 0x9999);
+        bool released = false; // its last swapchain gone, the window is the guest's to forget (and its GL child gone)
+        for (U32 i = 0; i < n; i++) released |= memory->readd(CBS + i * 16) == CB_WINDOW_RELEASED && memory->readd(CBS + i * 16 + 12) == HWND_TEST;
+        if (!released) testFail("releasing the window's last swapchain did not release the window");
     }
 
     // a phase-3 export answers its default
@@ -322,6 +326,16 @@ void testHostWined3dThunk() {
     if (call(WD3D_ID_wined3d_device_decref, { device })) testFail("device still referenced");
     if (call(WD3D_ID_wined3d_decref, { wined3d })) testFail("wined3d still referenced");
     while (call(WD3D_ID_DRAIN_CALLBACKS, { CBS, 16 })) {}
+
+    // A callback another address space queued (here: none, outside any call) is not this process's to count or run.
+    {
+        typedef void (*Destroyed)(void*);
+        (*(Destroyed*)hostwd3d_parent_ops())(hostwd3d_parent_wrap(0x1212, 0x3434));
+        if (call(WD3D_ID_DRAIN_CALLBACKS, { CBS, 16 }) != 0) testFail("drained another process's callback");
+        if (memory->readd(PENDING)) testFail("another process's callback counted as pending");
+        hostwd3d_callback other[2];
+        if (hostwd3d_callbacks_drain(other, 2) != 1 || other[0].target != 0x3434) testFail("the other process lost its callback");
+    }
 
     // Real guest code: the stub's export as gen-thunk.py emits it (int $0x99; .long index; ret), called cdecl,
     // run by the CPU (JIT in testJit), so the decoder/JIT int 0x99 path reaches host wined3d.

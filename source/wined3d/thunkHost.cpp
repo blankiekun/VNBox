@@ -47,8 +47,8 @@ thread_local std::vector<void*>* callTmp;
 bool attached;
 bool loggedOnce[WD3D_ID_COUNT];
 // The stub's _wd3d_pending (hello's second argument) in the memory of the process that said hello: set to the
-// number of queued callbacks after every call, so an export only asks for them (id 2) when there are some.
-// Process-wide, not per thread: whichever thread queues a callback, the next export the guest returns from sees it.
+// number of callbacks that process queued after every call, so an export only asks for them (id 2) when there are
+// some. Per process, not per thread: whichever thread queues a callback, the process's next export sees it.
 // Per process (one guest address space each): where its stub wants the pending-callback count (hello's argument) and
 // what was written there last. Host wined3d is one per emulator, shared by every process that loads the stub (d3d11's
 // conformance test runs a child that does): each process's count goes to its own memory. hello resets a process's
