@@ -6435,7 +6435,6 @@ DecodedOp* decodeBlock(DecodeBlockCallback* callback, U32 eip, bool isBig, U32& 
     DecodedOp* op = DecodedOp::alloc();
     DecodedOp* prev = nullptr;
     DecodedOp* result = op;
-    U32 furtherestDirectJump = 0;
     U32 startOfOp = 0;
 
     d.callback = callback;
@@ -6531,7 +6530,7 @@ DecodedOp* decodeBlock(DecodeBlockCallback* callback, U32 eip, bool isBig, U32& 
             break;
         }
         // is it the last call or return, if so, then stop
-        if (((instructionInfo[op->inst].branch & DECODE_BRANCH_NO_CACHE) || op->inst == CallJd || op->inst == CallJw) && d.eip > furtherestDirectJump) {
+        if (((instructionInfo[op->inst].branch & DECODE_BRANCH_NO_CACHE) || op->inst == CallJd || op->inst == CallJw)) {
             break;
         }
 
@@ -6545,9 +6544,6 @@ DecodedOp* decodeBlock(DecodeBlockCallback* callback, U32 eip, bool isBig, U32& 
 
         if ((instructionInfo[op->inst].branch & DECODE_BRANCH_1)) {
             break;
-        }
-        if ((instructionInfo[op->inst].branch & DECODE_BRANCH_1) && ((S32)op->imm) > 0) {
-            furtherestDirectJump = d.eip + op->imm;
         }
         op->next = DecodedOp::alloc();
         op = op->next;
