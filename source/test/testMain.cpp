@@ -252,6 +252,8 @@ void testSignalfdReadsSignalNumbers();
 void testSigtimedwaitTakesPendingSignal();
 #ifndef BOXEDWINE_MULTI_THREADED
 void testNtsyncSignalDuringWaitLeavesEvent();
+void testNtsyncWaitAllRerunTakesEveryObject();
+void testNtsyncWaitTimeoutLeavesNoWait();
 #endif
 void testUnixSocketPollOutClearsPeerCondition();
 void testUnixSocketSendmsgStreamPayloadCanBeRead();
@@ -295,6 +297,8 @@ const TestEntry TEST_ENTRIES[] = {
     {testSingleThreadSchedulerTimers, "Test single-thread scheduler timer deadlines", TEST_ENTRY_SERIAL},
     {testSingleThreadSchedulerWakeChain, "Test single-thread scheduler wake chain doesn't starve others", TEST_ENTRY_SERIAL},
     {testNtsyncSignalDuringWaitLeavesEvent, "Test ntsync waiter taking a signal leaves the event to the next", TEST_ENTRY_SERIAL},
+    {testNtsyncWaitAllRerunTakesEveryObject, "Test ntsync WAIT_ALL rerun waits for and takes every object", TEST_ENTRY_SERIAL},
+    {testNtsyncWaitTimeoutLeavesNoWait, "Test ntsync wait past its timeout returns ETIMEDOUT and leaves no wait", TEST_ENTRY_SERIAL},
 #endif
 #if defined(BOXEDWINE_JIT_X86) || defined(BOXEDWINE_JIT_X64) || defined(BOXEDWINE_JIT_ARMV8)
     {testWasmJitFpuCache, "Test native JIT x87 stack cache"},

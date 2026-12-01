@@ -257,36 +257,76 @@ void testTerminatingThreadDoesNotEnterFutexWait() {
 }
 
 #ifndef BOXEDWINE_MULTI_THREADED
+namespace {
+
+constexpr U32 NTSYNC_TEST_PAGE = 0x61600000;
+constexpr U32 NTSYNC_INDEX_OFFSET = 20;
+constexpr U32 NTSYNC_NO_INDEX = 0xABAB;
+constexpr U32 IOC_CREATE_SEM = 0x40084e80;
+constexpr U32 IOC_SEM_RELEASE = 0xc0044e81;
+constexpr U32 IOC_WAIT_ANY = 0xc0284e82;
+constexpr U32 IOC_WAIT_ALL = 0xc0284e83;
+constexpr U32 IOC_CREATE_EVENT = 0x40084e87;
+constexpr U32 IOC_EVENT_SET = 0x80044e88;
+constexpr U32 IOC_SEM_READ = 0x80084e8b;
+constexpr U32 IOC_EVENT_READ = 0x80084e8d;
+
+template <typename T> U32 ntsyncIoctl(KThread* thread, T* target, U32 request, U32 arg) {
+    ChangeThread c(thread);
+    thread->cpu->reg[2].u32 = arg; // IOCTL_ARG1
+    return target->ioctl(thread, request);
+}
+
+FsOpenNode* openTestNtsync() {
+    std::shared_ptr<FsNode> node = std::make_shared<FsVirtualNode>(0, k_mdev(10, 124), B("/dev/ntsync"), openDevNtsync,
+        K__S_IWRITE | K__S_IREAD | K__S_IFCHR, nullptr, 0, 0, 0);
+    return openDevNtsync(node, K_O_RDWR, 0);
+}
+
+// struct ntsync_wait_args
+void writeNtsyncWaitArgs(KMemory* memory, U32 args, U64 timeout, U32 objs, U32 count) {
+    memory->writeq(args, timeout);
+    memory->writeq(args + 8, objs);
+    memory->writed(args + 16, count);
+    memory->writed(args + NTSYNC_INDEX_OFFSET, NTSYNC_NO_INDEX);
+    memory->writed(args + 24, 0); // flags: monotonic
+    memory->writed(args + 28, 1); // owner
+    memory->writed(args + 32, 0); // alert
+    memory->writed(args + 36, 0); // pad
+}
+
+// What a timeout timer or another wake does: the scheduler runs the blocked ioctl again.
+void wakeBlockedThread(KThread* thread) {
+    BOXEDWINE_CONDITION cond = thread->waitingCond;
+    if (cond) {
+        cond->signalAll();
+    }
+}
+
+} // namespace
+
 // Catches: a thread that takes a signal during WAIT_ANY staying queued on the event, as it was before PR 107, so the
 // next set is claimed for it and the thread still waiting sleeps on. Linux takes it out of the wait for the handler.
 void testNtsyncSignalDuringWaitLeavesEvent() {
     TestContext& context = testContext();
-    constexpr U32 PAGE = 0x61600000;
+    constexpr U32 PAGE = NTSYNC_TEST_PAGE;
     constexpr U32 EVENT_ARGS = PAGE;
     constexpr U32 OBJS = PAGE + 0x10;
     constexpr U32 WAIT1 = PAGE + 0x40;
     constexpr U32 WAIT2 = PAGE + 0x80;
-    constexpr U32 INDEX_OFFSET = 20;
+    constexpr U32 INDEX_OFFSET = NTSYNC_INDEX_OFFSET;
     constexpr U32 STACK = PAGE + K_PAGE_SIZE / 2;
-    constexpr U32 NO_INDEX = 0xABAB;
+    constexpr U32 NO_INDEX = NTSYNC_NO_INDEX;
     constexpr U32 HANDLER = 0x2000;
-    constexpr U32 IOC_CREATE_EVENT = 0x40084e87;
-    constexpr U32 IOC_WAIT_ANY = 0xc0284e82;
-    constexpr U32 IOC_EVENT_SET = 0x80044e88;
-    constexpr U32 IOC_EVENT_READ = 0x80084e8d;
     KMemory* memory = context.memory;
     if (memory->mmap(context.thread, PAGE, K_PAGE_SIZE, K_PROT_READ | K_PROT_WRITE, K_MAP_FIXED | K_MAP_PRIVATE, -1, 0) != PAGE) {
         testFail("map ntsync test page");
         return;
     }
     KProcess* process = context.process.get();
-    std::shared_ptr<FsNode> node = std::make_shared<FsVirtualNode>(0, k_mdev(10, 124), B("/dev/ntsync"), openDevNtsync,
-        K__S_IWRITE | K__S_IREAD | K__S_IFCHR, nullptr, 0, 0, 0);
-    FsOpenNode* device = openDevNtsync(node, K_O_RDWR, 0);
+    FsOpenNode* device = openTestNtsync();
     auto ioctl = [](KThread* thread, auto* target, U32 request, U32 arg) {
-        ChangeThread c(thread);
-        thread->cpu->reg[2].u32 = arg; // IOCTL_ARG1
-        return target->ioctl(thread, request);
+        return ntsyncIoctl(thread, target, request, arg);
     };
     // manual-reset off, not signaled
     memory->writed(EVENT_ARGS, 0);
@@ -300,14 +340,7 @@ void testNtsyncSignalDuringWaitLeavesEvent() {
     }
     memory->writed(OBJS, eventFd);
     for (U32 args : {WAIT1, WAIT2}) {
-        memory->writeq(args, ~0ULL); // no timeout
-        memory->writeq(args + 8, OBJS);
-        memory->writed(args + 16, 1); // count
-        memory->writed(args + INDEX_OFFSET, NO_INDEX);
-        memory->writed(args + 24, 0); // flags
-        memory->writed(args + 28, 1); // owner
-        memory->writed(args + 32, 0); // alert
-        memory->writed(args + 36, 0); // pad
+        writeNtsyncWaitArgs(memory, args, ~0ULL, OBJS, 1); // no timeout
     }
     KThread* signaled = process->createThread();
     KThread* other = process->createThread();
@@ -338,6 +371,130 @@ void testNtsyncSignalDuringWaitLeavesEvent() {
     }
     process->deleteThread(signaled);
     process->deleteThread(other);
+    process->close(eventFd);
+    delete device;
+    memory->unmap(PAGE, K_PAGE_SIZE);
+}
+
+// Catches: the single-threaded rerun of WAIT_ALL not finding its own wait by (thread, argp, all), or tryWakeAll
+// taking one object of the set. Either way WaitForMultipleObjects(bWaitAll) gets only part of its objects or never wakes.
+void testNtsyncWaitAllRerunTakesEveryObject() {
+    TestContext& context = testContext();
+    constexpr U32 PAGE = NTSYNC_TEST_PAGE;
+    constexpr U32 SEM_ARGS = PAGE;
+    constexpr U32 OBJS = PAGE + 0x10;
+    constexpr U32 RELEASE = PAGE + 0x20;
+    constexpr U32 READ = PAGE + 0x28;
+    constexpr U32 WAIT = PAGE + 0x40;
+    KMemory* memory = context.memory;
+    if (memory->mmap(context.thread, PAGE, K_PAGE_SIZE, K_PROT_READ | K_PROT_WRITE, K_MAP_FIXED | K_MAP_PRIVATE, -1, 0) != PAGE) {
+        testFail("map ntsync test page");
+        return;
+    }
+    KProcess* process = context.process.get();
+    FsOpenNode* device = openTestNtsync();
+    memory->writed(SEM_ARGS, 0); // count
+    memory->writed(SEM_ARGS + 4, 2); // max
+    const U32 fds[2] = {ntsyncIoctl(context.thread, device, IOC_CREATE_SEM, SEM_ARGS), ntsyncIoctl(context.thread, device, IOC_CREATE_SEM, SEM_ARGS)};
+    KFileDescriptorPtr sems[2] = {process->getFileDescriptor(fds[0]), process->getFileDescriptor(fds[1])};
+    if (!sems[0] || !sems[1]) {
+        testFail("create ntsync semaphores: %d %d", (S32)fds[0], (S32)fds[1]);
+        delete device;
+        memory->unmap(PAGE, K_PAGE_SIZE);
+        return;
+    }
+    auto release = [&](int i) {
+        memory->writed(RELEASE, 1);
+        ntsyncIoctl(context.thread, sems[i]->kobject.get(), IOC_SEM_RELEASE, RELEASE);
+    };
+    auto semCount = [&](int i) {
+        ntsyncIoctl(context.thread, sems[i]->kobject.get(), IOC_SEM_READ, READ);
+        return memory->readd(READ);
+    };
+    memory->writed(OBJS, fds[0]);
+    memory->writed(OBJS + 4, fds[1]);
+    writeNtsyncWaitArgs(memory, WAIT, ~0ULL, OBJS, 2);
+    KThread* waiter = process->createThread();
+
+    U32 result = ntsyncIoctl(waiter, device, IOC_WAIT_ALL, WAIT);
+    if (result != (U32)-K_WAIT) {
+        testFail("WAIT_ALL on two unset semaphores must block: %d", (S32)result);
+    }
+    release(0);
+    if (semCount(0) != 1) {
+        testFail("WAIT_ALL must not take the one released semaphore: count %d", semCount(0));
+    }
+    wakeBlockedThread(waiter);
+    result = ntsyncIoctl(waiter, device, IOC_WAIT_ALL, WAIT);
+    if (result != (U32)-K_WAIT) {
+        testFail("the rerun with one semaphore released must still block: %d", (S32)result);
+    }
+    release(1);
+    result = ntsyncIoctl(waiter, device, IOC_WAIT_ALL, WAIT);
+    if (result != 0 || memory->readd(WAIT + NTSYNC_INDEX_OFFSET) != 0) {
+        testFail("the rerun with both released must return 0 and index 0: result %d, index 0x%X", (S32)result, memory->readd(WAIT + NTSYNC_INDEX_OFFSET));
+    }
+    if (semCount(0) != 0 || semCount(1) != 0) {
+        testFail("WAIT_ALL must take both semaphores: counts %d %d", semCount(0), semCount(1));
+    }
+    process->deleteThread(waiter);
+    process->close(fds[0]);
+    process->close(fds[1]);
+    delete device;
+    memory->unmap(PAGE, K_PAGE_SIZE);
+}
+
+// Catches: a wait whose absolute timeout has passed not returning ETIMEDOUT (a timed wait hangs), or leaving its record
+// queued, so a later wait from the same args is resumed instead of starting anew or loses the event to the dead record.
+void testNtsyncWaitTimeoutLeavesNoWait() {
+    TestContext& context = testContext();
+    constexpr U32 PAGE = NTSYNC_TEST_PAGE;
+    constexpr U32 EVENT_ARGS = PAGE;
+    constexpr U32 OBJS = PAGE + 0x10;
+    constexpr U32 WAIT = PAGE + 0x40;
+    KMemory* memory = context.memory;
+    if (memory->mmap(context.thread, PAGE, K_PAGE_SIZE, K_PROT_READ | K_PROT_WRITE, K_MAP_FIXED | K_MAP_PRIVATE, -1, 0) != PAGE) {
+        testFail("map ntsync test page");
+        return;
+    }
+    KProcess* process = context.process.get();
+    FsOpenNode* device = openTestNtsync();
+    // auto-reset, not signaled
+    memory->writed(EVENT_ARGS, 0);
+    memory->writed(EVENT_ARGS + 4, 0);
+    const U32 eventFd = ntsyncIoctl(context.thread, device, IOC_CREATE_EVENT, EVENT_ARGS);
+    KFileDescriptorPtr event = process->getFileDescriptor(eventFd);
+    if (!event) {
+        testFail("create ntsync event: %d", (S32)eventFd);
+        delete device;
+        memory->unmap(PAGE, K_PAGE_SIZE);
+        return;
+    }
+    memory->writed(OBJS, eventFd);
+    KThread* waiter = process->createThread();
+    const U64 nowNs = KSystem::getMicroCounter() * 1000;
+
+    writeNtsyncWaitArgs(memory, WAIT, nowNs - 1000000, OBJS, 1); // 1 ms ago
+    U32 result = ntsyncIoctl(waiter, device, IOC_WAIT_ANY, WAIT);
+    if (result != (U32)-K_ETIMEDOUT || memory->readd(WAIT + NTSYNC_INDEX_OFFSET) != NTSYNC_NO_INDEX) {
+        testFail("a wait past its monotonic timeout must return ETIMEDOUT: result %d, index 0x%X", (S32)result, memory->readd(WAIT + NTSYNC_INDEX_OFFSET));
+    }
+
+    writeNtsyncWaitArgs(memory, WAIT, nowNs + 3600000000000ULL, OBJS, 1); // in an hour
+    result = ntsyncIoctl(waiter, device, IOC_WAIT_ANY, WAIT);
+    if (result != (U32)-K_WAIT) {
+        testFail("the next wait from the same args must block anew until its own timeout: %d", (S32)result);
+    }
+    ntsyncIoctl(context.thread, event->kobject.get(), IOC_EVENT_SET, PAGE + 0x20);
+    result = ntsyncIoctl(waiter, device, IOC_WAIT_ANY, WAIT);
+    if (result != 0 || memory->readd(WAIT + NTSYNC_INDEX_OFFSET) != 0) {
+        testFail("the new wait must get the event: result %d, index 0x%X", (S32)result, memory->readd(WAIT + NTSYNC_INDEX_OFFSET));
+    }
+    ntsyncIoctl(context.thread, event->kobject.get(), IOC_EVENT_READ, PAGE + 0x28);
+    if (memory->readd(PAGE + 0x2c) != 0) {
+        testFail("the auto-reset event must be taken by the new wait");
+    }
+    process->deleteThread(waiter);
     process->close(eventFd);
     delete device;
     memory->unmap(PAGE, K_PAGE_SIZE);

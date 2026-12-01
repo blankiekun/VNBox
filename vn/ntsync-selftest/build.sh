@@ -9,6 +9,7 @@
 # bitset, a thread signalling itself, and a thread dying with a robust mutex.
 # Test source: Linux master facd8463 (adds wait_args_validation, fixes wake_all's EXPECT); harness: v6.14
 # (later harnesses need pidfd_open). Usage: vn/ntsync-selftest/build.sh <out dir>
+# CI (vn-ci.yml) runs VNBox's probes from the zip on the native build with run-native.sh.
 set -euo pipefail
 out=$(realpath -m "$1")
 work=$(mktemp -d)
