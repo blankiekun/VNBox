@@ -187,6 +187,47 @@ void testUnixSocketPendingConnectionsOnlyReadableForListeners() {
     }
 }
 
+void testUnixSocketAcceptWithFullFdTableKeepsConnectionQueued() {
+    // In threaded builds another thread can take the last fd while accept waits, after kaccept's check passed.
+    TestContext& context = testContext();
+    std::shared_ptr<KUnixSocketObject> listener = std::make_shared<KUnixSocketObject>(K_AF_UNIX, K_SOCK_STREAM, 0);
+    std::shared_ptr<KUnixSocketObject> pending = std::make_shared<KUnixSocketObject>(K_AF_UNIX, K_SOCK_STREAM, 0);
+    listener->listening = true;
+    listener->setBlocking(false);
+    listener->pendingConnections.push_back(pending);
+    listener->pendingConnectionCount++;
+
+    std::vector<U32> filler;
+    std::shared_ptr<KUnixSocketObject> fillerObject = std::make_shared<KUnixSocketObject>(K_AF_UNIX, K_SOCK_STREAM, 0);
+    while (KFileDescriptorPtr fd = context.process->allocFileDescriptor(fillerObject, K_O_RDWR, 0, -1, 0)) {
+        filler.push_back(fd->handle);
+    }
+    KFileDescriptorPtr none;
+    U32 result = listener->accept(context.thread, none, 0, 0, 0);
+    if (result != (U32)-K_EMFILE) {
+        testFail("accept with a full fd table returned %d, not EMFILE", (S32)result);
+    } else if (listener->pendingConnectionCount.load() != 1 || listener->pendingConnections.size() != 1 ||
+            listener->pendingConnections.front().lock() != pending) {
+        testFail("accept with a full fd table dropped the pending connection");
+    }
+    if (!filler.empty()) {
+        context.process->close(filler.back());
+        filler.pop_back();
+    }
+    result = listener->accept(context.thread, none, 0, 0, 0);
+    if ((S32)result < 0) {
+        testFail("accept after an fd was freed returned %d", (S32)result);
+    } else {
+        filler.push_back(result);
+        if (listener->pendingConnectionCount.load() != 0 || pending->connection.expired()) {
+            testFail("accept after an fd was freed did not take the queued connection");
+        }
+    }
+    for (U32 handle : filler) {
+        context.process->close(handle);
+    }
+}
+
 void testSoftRingBufferConcurrentWritersPreserveData() {
 #ifdef BOXEDWINE_MULTI_THREADED
     constexpr U32 WRITER_COUNT = 8;

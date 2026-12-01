@@ -1270,6 +1270,11 @@ U32 KNativeSocketObject::accept(KThread* thread, const KFileDescriptorPtr& fd, U
     if (result>=0) {
         std::shared_ptr<KNativeSocketObject> s = std::make_shared<KNativeSocketObject>(this->domain, this->type, this->protocol);
         KFileDescriptorPtr resultFD = KThread::currentThread()->process->allocFileDescriptor(s, K_O_RDWR, 0, -1, 0);
+        if (!resultFD) {
+            // Another thread took the last fd while this one waited in the host accept
+            closesocket(result);
+            return -K_EMFILE;
+        }
 
         if (flags & FD_CLOEXEC) {
             resultFD->descriptorFlags|=FD_CLOEXEC;

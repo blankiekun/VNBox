@@ -628,9 +628,17 @@ U32 KUnixSocketObject::accept(KThread* thread, const KFileDescriptorPtr& fd, U32
         return -K_ECONNABORTED;
 	}
 
-    BOXEDWINE_CRITICAL_SECTION_WITH_CONDITION(pendingConnection->lockCond);
     std::shared_ptr<KUnixSocketObject> resultSocket = std::make_shared<KUnixSocketObject>(domain, type, protocol);
     KFileDescriptorPtr result = thread->process->allocFileDescriptor(resultSocket, K_O_RDWR, 0, -1, 0);
+    if (!result) {
+        // Another thread took the last fd while this one waited: like Linux, leave the connection queued
+        BOXEDWINE_CRITICAL_SECTION_WITH_CONDITION(this->lockCond);
+        this->pendingConnections.push_front(pendingConnection);
+        this->pendingConnectionCount.fetch_add(1, std::memory_order_release);
+        BOXEDWINE_CONDITION_SIGNAL_ALL(this->lockCond);
+        return -K_EMFILE;
+    }
+    BOXEDWINE_CRITICAL_SECTION_WITH_CONDITION(pendingConnection->lockCond);
 
     if (flags & FD_CLOEXEC) {
         result->descriptorFlags|=FD_CLOEXEC;

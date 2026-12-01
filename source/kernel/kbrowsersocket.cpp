@@ -554,6 +554,9 @@ U32 KBrowserSocketObject::accept(KThread* thread, const KFileDescriptorPtr& fd, 
             acceptedSocket->registerSocket();
             acceptedSocket->refreshAddressMetadata();
             KFileDescriptorPtr acceptedFd = thread->process->allocFileDescriptor(acceptedSocket, K_O_RDWR, 0, -1, 0);
+            if (!acceptedFd) {
+                return -K_EMFILE; // the table filled while this thread waited; acceptedSocket's destructor closes the connection
+            }
 
             if (flags & FD_CLOEXEC) {
                 acceptedFd->descriptorFlags |= FD_CLOEXEC;

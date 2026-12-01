@@ -250,6 +250,7 @@ void testUnixSocketSendmsgStreamPayloadCanBeRead();
 void testUnixSocketWritevInvalidSecondIovAfterZeroLengthFirstReturnsEfault();
 void testUnixSocketWritevInvalidSecondIovDoesNotPartiallyWriteFirst();
 void testUnixSocketPendingConnectionsOnlyReadableForListeners();
+void testUnixSocketAcceptWithFullFdTableKeepsConnectionQueued();
 void testSoftRingBufferConcurrentWritersPreserveData();
 void testPollRegistrationCanSignalParentCondition();
 void testNativeSocketSetOobInlineCanBeReadBack();
@@ -1389,6 +1390,7 @@ const TestEntry TEST_ENTRIES[] = {
     {testUnixSocketWritevInvalidSecondIovAfterZeroLengthFirstReturnsEfault, "Test Unix socket writev invalid second iov after zero-length first returns EFAULT"},
     {testUnixSocketWritevInvalidSecondIovDoesNotPartiallyWriteFirst, "Test Unix socket writev invalid second iov does not partially write first"},
     {testUnixSocketPendingConnectionsOnlyReadableForListeners, "Test Unix socket pending connections only make listeners readable"},
+    {testUnixSocketAcceptWithFullFdTableKeepsConnectionQueued, "Test Unix socket accept with a full fd table keeps the connection queued", TEST_ENTRY_SERIAL},
     {testSoftRingBufferConcurrentWritersPreserveData, "Test soft ring buffer concurrent writers preserve data"},
     {testPollRegistrationCanSignalParentCondition,
         "Test poll registration can signal parent condition", TEST_ENTRY_SERIAL},
