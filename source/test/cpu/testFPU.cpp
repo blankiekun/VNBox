@@ -736,6 +736,86 @@ void runFRNDINTRounding(U16 cw, double input, double expected, const char* name)
     }
 }
 
+U32 fpuQuotientBits(const FPU& fpu) {
+    return ((fpu.sw & 0x0200) ? 1 : 0) | ((fpu.sw & 0x4000) ? 2 : 0) | ((fpu.sw & 0x0100) ? 4 : 0);
+}
+
+// FPREM/FPREM1 loops must give exactly fmod/remainder, with C0/C3/C1 from
+// |Q|, under any PC/RC and any SoftFloat state left by earlier arithmetic.
+// truncBits is FPREM's expected quotient bits, or -1 to skip that check.
+void runFPREMExact(double x, double y, int truncBits, const char* name) {
+    auto savedPrecision = extF80_roundingPrecision;
+    auto savedRounding = softfloat_roundingMode;
+    for (bool cached : {false, true}) for (bool nearest : {false, true}) {
+        FPU& fpu = cpu->fpu;
+        fpu.FINIT();
+        fpu.SetCW(0x087f); // single precision, round up
+        seedTop(fpu, y, cached);
+        seedTop(fpu, x, cached);
+        extF80_roundingPrecision = 32;
+        softfloat_roundingMode = softfloat_round_max;
+        U32 steps = 0;
+        do {
+            if (nearest) fpu.FPREM1(); else fpu.FPREM();
+        } while ((fpu.sw & 0x0400) && ++steps < 100);
+        double actual = fpu.getF64(fpu.top);
+        double expected = nearest ? std::remainder(x, y) : std::fmod(x, y);
+        if (memcmp(&actual, &expected, sizeof(double)) != 0 || (fpu.sw & 0x0400)) {
+            failed("%s %s %s(%a, %a) = %a, expected %a", name, cached ? "cached" : "extended",
+                nearest ? "fprem1" : "fprem", x, y, actual, expected);
+        }
+        int quotient = 0;
+        std::remquo(x, y, &quotient);
+        int expectedBits = nearest ? (quotient < 0 ? -quotient : quotient) & 7 : truncBits;
+        if (expectedBits >= 0 && fpuQuotientBits(fpu) != (U32)expectedBits) {
+            failed("%s %s %s(%a, %a) quotient bits %u, expected %d", name, cached ? "cached" : "extended",
+                nearest ? "fprem1" : "fprem", x, y, fpuQuotientBits(fpu), expectedBits);
+        }
+    }
+    extF80_roundingPrecision = savedPrecision;
+    softfloat_roundingMode = savedRounding;
+}
+
+void runFPREMCases() {
+    runFPREMExact(1e20, 3.0, 5, "fprem quotient above 2^64");
+    runFPREMExact(1e17, 3.0, 5, "fprem quotient above 2^53");
+    runFPREMExact(1e10, 3.0, 5, "fprem quotient above 2^24");
+    runFPREMExact(-5.0, 1.0, 5, "fprem negative quotient");
+    runFPREMExact(5.0, -1.0, 5, "fprem negative quotient");
+    runFPREMExact(-7.5, 2.0, 3, "fprem negative quotient");
+    runFPREMExact(7.0, 2.0, 3, "fprem");
+    runFPREMExact(6.0, 3.0, 2, "fprem zero remainder");
+    runFPREMExact(-6.0, 3.0, 2, "fprem negative zero remainder");
+    runFPREMExact(-0.0, 3.0, 0, "fprem negative zero dividend");
+    runFPREMExact(0.0, -3.0, 0, "fprem zero dividend");
+    runFPREMExact(2.5, 2.0, 1, "fprem");
+    runFPREMExact(1.5, 1.0, 1, "fprem tie");
+    runFPREMExact(0x1p63 + 0x1p11, 3.0, -1, "fprem 2^63");
+    runFPREMExact(1e300, 0.1, -1, "fprem huge exponent difference");
+    runFPREMExact(1.5, 0x1p-1074, -1, "fprem denormal divisor");
+    runFPREMExact(0x1p-1074 * 7, 0x1p-1074 * 2, 3, "fprem denormals");
+    runFPREMExact(1e-310, 3e-311, -1, "fprem denormals");
+    runFPREMExact(0.3, 0.7, 0, "fprem small dividend");
+    runFPREMExact(0.5, 0.75, 0, "fprem1 rounds up");
+    U64 seed = 0x9e3779b97f4a7c15ull;
+    auto next = [&seed]() {
+        seed = seed * 6364136223846793005ull + 1442695040888963407ull;
+        return seed;
+    };
+    for (U32 i = 0; i < 2000; ++i) {
+        U64 xBits = next(), yBits = next();
+        // Keep values finite and nonzero; mix in small exponent differences.
+        if (((xBits >> 52) & 0x7ff) == 0x7ff) xBits ^= 0x4000000000000000ull;
+        if (((yBits >> 52) & 0x7ff) == 0x7ff) yBits ^= 0x4000000000000000ull;
+        if (i & 1) yBits = (yBits & 0x800fffffffffffffull) | ((xBits & 0x7ff0000000000000ull) - ((U64)(i % 70) << 52));
+        double x, y;
+        memcpy(&x, &xBits, sizeof(x));
+        memcpy(&y, &yBits, sizeof(y));
+        if (y == 0 || std::isnan(y) || std::isinf(y)) continue;
+        runFPREMExact(x, y, -1, "fprem random");
+    }
+}
+
 void runFPATANBits(bool big, U32 y, U32 x, U32 expected, const char* name) {
     constexpr U32 Y = MEM_BASE + 0x2c0;
     constexpr U32 X = MEM_BASE + 0x2c4;
@@ -1743,6 +1823,7 @@ void runD9(bool big) {
     runFRNDINTRounding(0x077f, -2.2, -3.0, "frndint d9 down");
     runFRNDINTRounding(0x0b7f, 2.2, 3.0, "frndint d9 up");
     runFRNDINTRounding(0x0b7f, -2.2, -2.0, "frndint d9 up");
+    runFPREMCases();
     runFPATANBits(big, F32_POS_ZERO, F32_POS_ZERO, F32_POS_ZERO, "fpatan d9 +0 +0");
     runFPATANBits(big, F32_NEG_ZERO, F32_POS_ZERO, F32_NEG_ZERO, "fpatan d9 -0 +0");
     runFPATANBits(big, F32_POS_ZERO, F32_NEG_ZERO, 0x40490fdb, "fpatan d9 +0 -0");

@@ -94,7 +94,6 @@ static const extFloat80_t fx80_ln2 = { 0xb17217f7d1cf79ac, 0x3ffe };
 
 //static const U64 DOUBLE_POSITIVE_INFINITY_BITS = 0x7ff0000000000000;
 //static const U64 DOUBLE_NEGATIVE_INFINITY_BITS = 0xfff0000000000000;
-static const U64 DOUBLE_QUIET_NAN_BITS = 0x7FF8000000000000;
 
 struct FPU_Float {
     union {
@@ -859,32 +858,11 @@ void FPU::FPREM(bool truncate) {
     FPREM(top, STV(1), truncate);
 }
 
+// The x87 computes the remainder exactly with integer division of the
+// significands, whatever PC and RC say. C0, C3 and C1 get the low bits of
+// |Q|, and a zero result keeps the dividend's sign. Cached doubles widen
+// exactly, so both representations share this one algorithm.
 void FPU::FPREM(U32 st0, U32 st1, bool truncate) {
-    // don't want to convert st1 to cache just for inspection
-    if (isRegCached[st1]) {
-        double valtop = getF64(st0);
-        double valdiv = getF64(st1);
-
-        if (isnan(valtop) || isnan(valdiv) || isinf(valtop)) {
-            regCache[st0].l = DOUBLE_QUIET_NAN_BITS;
-            isRegCached[st0] = true;
-            return;
-        }
-        if (isinf(valdiv)) {
-            return;
-        }
-
-        S64 ressaved = (S64)((valtop / valdiv));
-        // Some backups
-        // Real64 res=valtop - ressaved*valdiv;
-        // res= fmod(valtop,valdiv);
-        this->regCache[st0].d = valtop - ressaved * valdiv;
-        FPU_SET_C0(this, (int)(ressaved & 4));
-        FPU_SET_C3(this, (int)(ressaved & 2));
-        FPU_SET_C1(this, (int)(ressaved & 1));
-        FPU_SET_C2(this, 0);
-        return;
-    }
     extFloat80_t& top = getReg(st0);
     extFloat80_t& bottom = getReg(st1);
 
@@ -900,35 +878,86 @@ void FPU::FPREM(U32 st0, U32 st1, bool truncate) {
     if (F80_isinf(bottom)) {
         return;
     }
-    // D := exponent(ST(0)) – exponent(ST(1));
-    S32 d = (top.signExp & 0x7FFF) - (bottom.signExp & 0x7FFF);
-    if (d < 64) {
-        // Q := Integer(TruncateTowardZero(ST(0) / ST(1)));
-        extFloat80_t divResult = extF80_div(top, bottom);
-        S64 q = extF80_to_i64(divResult, truncate ? softfloat_round_minMag : softfloat_round_near_even, false);
-        // ST(0) := ST(0) – (ST(1) * Q);
-        regs[st0] = extF80_sub(top, extF80_mul(bottom, i64_to_extF80(q)));
-        // C2 := 0;
+    U64 sx = top.signif;
+    U64 sy = bottom.signif;
+    if (!sy) {
+        // Invalid operation. Report a complete reduction so fprem loops end.
+        regs[st0] = fx80_nan;
         FPU_SET_C2(this, 0);
-        // C0, C3, C1 : = LeastSignificantBits(Q); (*Q2, Q1, Q0*)
+        return;
+    }
+    bool negative = (top.signExp & 0x8000) != 0;
+    U64 q = 0;
+    bool partial = false;
+    U64 r = 0;
+    S32 er = 0; // r is in units of the significand's last bit at this exponent
+    if (sx) {
+        S32 ex = top.signExp & 0x7fff;
+        S32 ey = bottom.signExp & 0x7fff;
+        if (!ex) ex = 1;
+        if (!ey) ey = 1;
+        while (!(sx >> 63)) { sx <<= 1; ex--; }
+        while (!(sy >> 63)) { sy <<= 1; ey--; }
+        // D := exponent(ST(0)) - exponent(ST(1));
+        S32 d = ex - ey;
+        if (d >= 64) {
+            // Partial: reduce by ST(1) * 2^(D - N) with N = 58.
+            partial = true;
+            ey += d - 58;
+            d = 58;
+        }
+        if (d < 0) {
+            r = sx;
+            er = ex;
+            if (!truncate && d == -1 && sx > sy) {
+                // 1/2 < |x/y| < 1 rounds to Q=1: |r| = |y| - |x|.
+                r = sy - (sx - sy);
+                q = 1;
+                negative = !negative;
+            }
+        } else {
+            // r = (sx * 2^d) mod sy by long division; q keeps the low bits.
+            r = sx;
+            if (r >= sy) { r -= sy; q = 1; }
+            for (S32 i = 0; i < d; i++) {
+                bool carry = (r >> 63) != 0;
+                r <<= 1;
+                q <<= 1;
+                if (carry || r >= sy) { r -= sy; q |= 1; }
+            }
+            er = ey;
+            if (!truncate && !partial) {
+                U64 rest = sy - r;
+                if (r > rest || (r == rest && (q & 1))) {
+                    r = rest;
+                    q++;
+                    negative = !negative;
+                }
+            }
+        }
+    }
+    extFloat80_t& result = regs[st0];
+    if (!r) {
+        result.signif = 0;
+        result.signExp = negative ? 0x8000 : 0;
+    } else {
+        // The remainder is a multiple of the smallest denormal, so shifting
+        // right to reach the minimum exponent drops no bits.
+        while (er < 1) { r >>= 1; er++; }
+        while (!(r >> 63) && er > 1) { r <<= 1; er--; }
+        if (!(r >> 63)) er = 0; // denormal
+        result.signif = r;
+        result.signExp = (U16)(er | (negative ? 0x8000 : 0));
+    }
+    if (partial) {
+        // C2 := 1; C0, C3 and C1 keep their values.
+        FPU_SET_C2(this, 1);
+    } else {
+        // C2 := 0; C0, C3, C1 := LeastSignificantBits(|Q|); (* Q2, Q1, Q0 *)
+        FPU_SET_C2(this, 0);
         FPU_SET_C1(this, (q & 1) ? 1 : 0);
         FPU_SET_C3(this, (q & 2) ? 1 : 0);
         FPU_SET_C0(this, (q & 4) ? 1 : 0);
-    } else {
-        // C2 := 1;
-        FPU_SET_C2(this, 1);
-        // N: = An implementation - dependent number between 32 and 63;
-        S32 n = 58;
-        // QQ: = Integer(TruncateTowardZero((ST(0) / ST(1)) / 2 ^ (D - N)));
-        float64_sf p64;
-        long2Double d2l;
-        d2l.d = pow(2.0, d - n);
-        p64.v = d2l.l;
-        extFloat80_t p80 = f64_to_extF80(p64);
-
-        extFloat80_t qq = extF80_roundToInt(extF80_div(extF80_div(top, bottom), p80), softfloat_round_minMag, false);
-        // ST(0) := ST(0) – (ST(1) * QQ * 2 ^ (D - N));
-        regs[st0] = extF80_sub(top, extF80_mul(bottom, extF80_mul(qq, p80)));
     }
 }
 
@@ -937,33 +966,6 @@ void FPU::FPREM1() {
 }
 
 void FPU::FPREM1(U32 st0, U32 st1) {
-    // don't want to convert st1 to cache just for inspection
-    if (isRegCached[st1]) {
-        double valtop = getF64(st0);
-        double valdiv = getF64(st1);
-
-        if (isnan(valtop) || isnan(valdiv) || isinf(valtop)) {
-            regCache[st0].l = DOUBLE_QUIET_NAN_BITS;
-            isRegCached[st0] = true;
-            return;
-        }
-        if (isinf(valdiv)) {
-            return;
-        }
-
-        double quot = valtop / valdiv;
-        double quotf = floor(quot);
-        S64 ressaved = 0;
-        if (quot - quotf > 0.5) ressaved = (S64)(quotf + 1);
-        else if (quot - quotf < 0.5) ressaved = (S64)(quotf);
-        else ressaved = (S64)(((((S64)(quotf)) & 1) != 0) ? (quotf + 1) : (quotf));
-        this->regCache[st0].d = valtop - ressaved * valdiv;
-        FPU_SET_C0(this, (int)(ressaved & 4));
-        FPU_SET_C3(this, (int)(ressaved & 2));
-        FPU_SET_C1(this, (int)(ressaved & 1));
-        FPU_SET_C2(this, 0);
-        return;
-    }
     FPREM(st0, st1, false);
 }
 
