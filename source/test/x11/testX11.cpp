@@ -503,6 +503,36 @@ void testX11MonochromeCopy() {
     check(32, 0, 0, 0, 32, 1, 1, false);
     check(32, (-2147483647 - 1), (-2147483647 - 1), 0xffffffff, 0xffffffff,
         (-2147483647 - 1), (-2147483647 - 1), false);
+
+    // XPutImage onto a bitmap at bit offsets: the byte-rounded put shifted the bits, overwrote the
+    // neighbouring ones and wrote one byte past the last row.
+    auto put = [&](S32 sx, S32 sy, U32 width, U32 height, S32 dx, S32 dy) {
+        auto dst = std::make_shared<GuardedBitmap>(32, visual);
+        U32 size = dst->getDataSize(), pitch = dst->getBytesPerLine();
+        for (U32 i = 0; i < size + 8; ++i) dst->getData()[i] = (U8)(i * 13 + 0xa5);
+        for (U32 i = 0; i < 32 * 4; ++i) testContext().memory->writeb(TEST_HEAP_ADDRESS + i, (U8)(i * 37 + 0x69));
+        std::vector<U8> expected(dst->getData(), dst->getData() + size + 8);
+        for (U32 y = 0; y < height; ++y) {
+            for (U32 x = 0; x < width; ++x) {
+                S32 tx = dx + (S32)x, ty = dy + (S32)y;
+                if (tx >= 32 || ty >= 32) continue;
+                U32 px = sx + x;
+                U8 bit = (testContext().memory->readb(TEST_HEAP_ADDRESS + (sy + y) * 4 + px / 8) >> (px & 7)) & 1;
+                U8& pixel = expected[ty * pitch + tx / 8];
+                pixel = (pixel & ~(1 << (tx & 7))) | (bit << (tx & 7));
+            }
+        }
+        if (dst->copyImageData(testContext().thread, nullptr, TEST_HEAP_ADDRESS, 4, 1, sx, sy, dx, dy, width, height) != Success)
+            testFail("monochrome put failed");
+        if (memcmp(dst->getData() + size, expected.data() + size, 8)) testFail("monochrome put overran the bitmap");
+        else if (memcmp(dst->getData(), expected.data(), size))
+            testFail("monochrome put changed pixels: src=(%d,%d) dst=(%d,%d) size=%ux%u", sx, sy, dx, dy, width, height);
+    };
+    put(0, 0, 32, 32, 1, 1);
+    put(1, 1, 31, 31, 0, 0);
+    put(3, 0, 20, 32, 5, 0);
+    put(0, 0, 13, 4, 0, 0);
+    put(0, 0, 32, 32, 0, 0);
 }
 
 void testX11ImageReadback() {

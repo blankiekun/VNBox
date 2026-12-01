@@ -172,6 +172,9 @@ static bool sameAsGuest(KMemory* memory, U32 src, const U8* dst, U32 len) {
 	return same;
 }
 
+static U32 readPixel(const U8* row, U32 x, U32 bits);
+static void writePixel(U8* row, U32 x, U32 bits, U32 value);
+
 // Clips a copy to [0, limitW) x [0, limitH) at (x, y), moving the other side's corner with it. false = nothing left.
 static bool clipCopy(S64& x, S64& y, S64& otherX, S64& otherY, S64& width, S64& height, U32 limitW, U32 limitH) {
 	if (x < 0) { otherX -= x; width += x; x = 0; }
@@ -208,6 +211,29 @@ int XDrawable::copyImageData(KThread* thread, const std::shared_ptr<XGC>& gc, U3
 		// drawable holds are not copied, and an image that changed nothing does not mark it dirty (no
 		// composite, no present compare).
 		bool changed = false;
+		if (bits_per_pixel == 1 && ((srcX | dstX | width) & 7)) {
+			// A bitmap put that does not start or end on a byte: byte copies would shift the bits and overwrite
+			// the bits beside the rectangle (and, at the right edge, the byte after the last row). Bit by bit.
+			if (srcX < 0 || srcY < 0) return BadValue;
+			U32 rowAddr = data + bytes_per_line * (U32)srcY;
+			U32 firstByte = (U32)(srcX / 8), byteCount = (U32)((srcX + width - 1) / 8) - firstByte + 1;
+			for (U32 y = 0; y < height; y++, rowAddr += bytes_per_line) {
+				if (!memory->canRead(rowAddr + firstByte, byteCount)) {
+					if (changed) setDirty();
+					return BadValue;
+				}
+				U8* row = this->data + this->bytes_per_line * (dstY + y);
+				for (U32 x = 0; x < width; x++) {
+					U32 bit = (memory->readb(rowAddr + (U32)((srcX + x) / 8)) >> ((srcX + x) & 7)) & 1;
+					if (readPixel(row, (U32)dstX + x, 1) != bit) {
+						writePixel(row, (U32)dstX + x, 1, bit);
+						changed = true;
+					}
+				}
+			}
+			if (changed) setDirty();
+			return Success;
+		}
 		for (U32 y = 0; y < height; y++) {
 			if (!memory->canRead(src, copyPerLine)) {
 				if (changed) setDirty();
@@ -238,9 +264,6 @@ int XDrawable::copyImageData(KThread* thread, const std::shared_ptr<XGC>& gc, U3
 	setDirty();
 	return Success;
 }
-
-static U32 readPixel(const U8* row, U32 x, U32 bits);
-static void writePixel(U8* row, U32 x, U32 bits, U32 value);
 
 int XDrawable::copy(KThread* thread,const std::shared_ptr<XGC>& gc, const std::shared_ptr<XDrawable>& srcDrawable, S32 srcX, S32 srcY, U32 width, U32 height, S32 dstX, S32 dstY) {
 	if (!data || !srcDrawable->data) { // no pixels: a PBuffer, or too large to have any (setSize)
