@@ -68,6 +68,113 @@ void testSharedFutexUnmappedAddressReturnsEFAULT() {
     }
 }
 
+// Catches the #116 clock and deadline math going back: a FUTEX_WAIT_BITSET deadline read on the wrong clock (a
+// monotonic one against the epoch times out at once, a realtime one as monotonic never does), a past deadline not
+// timing out, or initFutex leaving mask 0 so FUTEX_WAKE_BITSET can't wake a plain FUTEX_WAIT.
+void testFutexWaitBitsetDeadline() {
+    TestContext& context = testContext();
+    constexpr U32 WORD = TEST_FUTEX_ADDRESS + 0x40;
+    constexpr U32 TIMESPEC = TEST_FUTEX_ADDRESS + 0x48;
+    constexpr U32 WAIT_BITSET = 9;
+    constexpr U32 WAKE_BITSET = 10;
+    constexpr U32 CLOCK_REALTIME_FLAG = 256;
+    constexpr U32 PRIVATE = TEST_FUTEX_PRIVATE_FLAG;
+    constexpr S64 HOUR = 3600;
+    KMemory* memory = context.memory;
+    KThread* mainThread = context.thread;
+    auto writeTimespec = [memory](U64 micros) {
+        memory->writed(TIMESPEC, (U32)(micros / 1000000));
+        memory->writed(TIMESPEC + 4, (U32)(micros % 1000000) * 1000);
+    };
+    memory->writed(WORD, TEST_FUTEX_VALUE);
+
+    // a past deadline on either clock times out, after the value compare (the monotonic clock may be under 1 s)
+    U64 monotonicNow = KSystem::getMicroCounter();
+    writeTimespec(monotonicNow > 1000000 ? monotonicNow - 1000000 : 0);
+    U32 result = mainThread->futex(WORD, WAIT_BITSET | PRIVATE, TEST_FUTEX_VALUE, TIMESPEC, 0, ~0U, false);
+    if (result != (U32)-K_ETIMEDOUT) {
+        testFail("monotonic WAIT_BITSET deadline in the past: expected ETIMEDOUT, got %d", (S32)result);
+    }
+    writeTimespec(KSystem::getSystemTimeAsMicroSeconds() - 1000000);
+    result = mainThread->futex(WORD, WAIT_BITSET | PRIVATE | CLOCK_REALTIME_FLAG, TEST_FUTEX_VALUE, TIMESPEC, 0, ~0U, false);
+    if (result != (U32)-K_ETIMEDOUT) {
+        testFail("realtime WAIT_BITSET deadline 1 s ago: expected ETIMEDOUT, got %d", (S32)result);
+    }
+    // an empty bitset or a bad timespec is EINVAL
+    writeTimespec(KSystem::getMicroCounter() + HOUR * 1000000);
+    result = mainThread->futex(WORD, WAIT_BITSET | PRIVATE, TEST_FUTEX_VALUE, TIMESPEC, 0, 0, false);
+    if (result != (U32)-K_EINVAL) {
+        testFail("WAIT_BITSET with an empty bitset: expected EINVAL, got %d", (S32)result);
+    }
+    memory->writed(TIMESPEC + 4, 1000000000);
+    result = mainThread->futex(WORD, WAIT_BITSET | PRIVATE, TEST_FUTEX_VALUE, TIMESPEC, 0, ~0U, false);
+    if (result != (U32)-K_EINVAL) {
+        testFail("WAIT_BITSET with nanoseconds of 1e9: expected EINVAL, got %d", (S32)result);
+    }
+
+    // a deadline an hour ahead must block, and WAKE_BITSET with mask 1 must wake it, a plain FUTEX_WAIT too
+    struct Case { const char* name; U32 op; bool realtime; bool relative; };
+    const Case cases[] = {
+        {"monotonic WAIT_BITSET", WAIT_BITSET | PRIVATE, false, false},
+        {"realtime WAIT_BITSET", WAIT_BITSET | PRIVATE | CLOCK_REALTIME_FLAG, true, false},
+        {"relative FUTEX_WAIT", TEST_FUTEX_WAIT | PRIVATE, false, true},
+    };
+    for (const Case& c : cases) {
+        U64 base = c.relative ? 0 : (c.realtime ? KSystem::getSystemTimeAsMicroSeconds() : KSystem::getMicroCounter());
+        writeTimespec(base + HOUR * 1000000);
+        KThread* waiter = context.process->createThread();
+#ifdef BOXEDWINE_MULTI_THREADED
+        std::atomic<bool> done(false);
+        std::atomic<U32> waitResult(0);
+        std::thread worker([waiter, &c, &done, &waitResult]() {
+            KThread::setCurrentThread(waiter);
+            waitResult.store(waiter->futex(WORD, c.op, TEST_FUTEX_VALUE, TIMESPEC, 0, ~0U, false), std::memory_order_release);
+            done.store(true, std::memory_order_release);
+            KThread::setCurrentThread(nullptr);
+        });
+        U32 woken = 0;
+        auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(1000);
+        while (!done.load(std::memory_order_acquire) && !woken && std::chrono::steady_clock::now() < deadline) {
+            woken = mainThread->futex(WORD, WAKE_BITSET | PRIVATE, 1, 0, 0, 1, false);
+            if (!woken) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            }
+        }
+        if (!waitForFutexWorker(done, 1000)) {
+            mainThread->futex(WORD, TEST_FUTEX_WAKE | PRIVATE, 1, 0, 0, 0, false);
+            waitForFutexWorker(done, 1000);
+        }
+        worker.join();
+        KThread::setCurrentThread(mainThread);
+        result = waitResult.load(std::memory_order_acquire);
+        if (woken != 1 || result != 0) {
+            testFail("%s 1 h ahead: WAKE_BITSET(mask 1) woke %u, wait returned %d, expected 1 and 0", c.name, woken, (S32)result);
+        }
+#else
+        {
+            ChangeThread changeThread(waiter);
+            result = waiter->futex(WORD, c.op, TEST_FUTEX_VALUE, TIMESPEC, 0, ~0U, false);
+        }
+        if (result != (U32)-K_WAIT) {
+            testFail("%s 1 h ahead: expected the wait to block, got %d", c.name, (S32)result);
+        }
+        U32 woken = mainThread->futex(WORD, WAKE_BITSET | PRIVATE, 1, 0, 0, 1, false);
+        if (woken != 1) {
+            testFail("%s: WAKE_BITSET(mask 1) woke %u waiters, expected 1", c.name, woken);
+            mainThread->futex(WORD, TEST_FUTEX_WAKE | PRIVATE, 1, 0, 0, 0, false);
+        }
+        {
+            ChangeThread changeThread(waiter);
+            result = waiter->futex(WORD, c.op, TEST_FUTEX_VALUE, TIMESPEC, 0, ~0U, false);
+        }
+        if (result != 0) {
+            testFail("%s: the woken wait must return 0, got %d", c.name, (S32)result);
+        }
+#endif
+        context.process->deleteThread(waiter);
+    }
+}
+
 // Catches: thread exit never walking the robust list (NULL list_op_pending ended it, as it always is), ignoring
 // futex_offset, or marking a lock the dying thread doesn't hold.
 void testRobustListOnThreadExit() {

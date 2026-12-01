@@ -239,6 +239,7 @@ void testStartupArgsLocalServerOption();
 #endif
 void testTerminatingThreadDoesNotEnterFutexWait();
 void testSharedFutexUnmappedAddressReturnsEFAULT();
+void testFutexWaitBitsetDeadline();
 void testRobustListOnThreadExit();
 void testSelfSignalResumeAddress();
 #ifndef BOXEDWINE_MULTI_THREADED
@@ -1377,6 +1378,7 @@ const TestEntry TEST_ENTRIES[] = {
 #endif
     {testCapturedMouseSensitivity, "Test captured mouse sensitivity and recentering"},
     {testSharedFutexUnmappedAddressReturnsEFAULT, "Test unmapped shared futex returns EFAULT"},
+    {testFutexWaitBitsetDeadline, "Test futex WAIT_BITSET deadlines and WAKE_BITSET", TEST_ENTRY_SERIAL},
     {testRobustListOnThreadExit, "Test thread exit marks its robust futexes owner-dead"},
     {testSelfSignalResumeAddress, "Test a thread signalling itself resumes at the right address", TEST_ENTRY_SERIAL},
 #ifdef BOXEDWINE_MULTI_THREADED
