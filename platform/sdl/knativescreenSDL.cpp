@@ -350,6 +350,13 @@ void KNativeScreenSDL::showWindow(bool show) {
 }
 
 void KNativeScreenSDL::clear() {
+#ifdef BOXEDWINE_MULTI_THREADED
+    {
+        // a new composite: windows cleared before it are unmapped, so it won't draw them
+        BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(wndCacheMutex);
+        clearedUndrawn.clear();
+    }
+#endif
 #ifdef BOXEDWINE_LOCAL_SERVER
     ScreenCapture::beginComposite(screenWidth(), screenHeight());
 #endif
@@ -419,6 +426,11 @@ void KNativeScreenSDL::putBitsOnWnd(U32 id, U8* bits, U32 bitsPerPixel, U32 srcP
         BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(wndCacheMutex);
         wnd = wndCache.get(id);
         if (!wnd) {
+#ifdef BOXEDWINE_MULTI_THREADED
+            if (std::find(clearedUndrawn.begin(), clearedUndrawn.end(), id) != clearedUndrawn.end()) {
+                return; // destroyed during this composite: an entry now would never be removed
+            }
+#endif
             wnd = std::make_shared<WndCache>();
             wndCache.set(id, wnd);
         }
@@ -756,6 +768,10 @@ void KNativeScreenSDL::clearTextureCache(U32 id) {
         // a window never drawn has no entry, so nothing needs the main thread
         BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(wndCacheMutex);
         if (!wndCache.get(id)) {
+#ifdef BOXEDWINE_MULTI_THREADED
+            // a composite on the main thread can be past this window's mapped check
+            clearedUndrawn.push_back(id);
+#endif
             return;
         }
     }
@@ -765,6 +781,13 @@ void KNativeScreenSDL::clearTextureCache(U32 id) {
         wndCache.remove(id);
     DISPATCH_MAIN_THREAD_BLOCK_END
 }
+
+#ifdef __TEST
+bool KNativeScreenSDL::hasTextureCache(U32 id) {
+    BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(wndCacheMutex);
+    return wndCache.get(id) != nullptr;
+}
+#endif
 
 bool KNativeScreenSDL::canBltToScreen() {
     return additionalSDLWindowFlags == 0;

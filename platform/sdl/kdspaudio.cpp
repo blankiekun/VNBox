@@ -223,7 +223,10 @@ public:
 	U32 getDeviceQueuedBytes() {
 #ifdef __EMSCRIPTEN__
 		if (this->webDevice) return bw_audio_queued(this->webDevice) * this->got.channels * sizeof(float);
-		return this->deviceId ? (U32)this->pcm.size() : 0;
+		{
+			BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX_NR(this->pcmMutex);
+			return this->deviceId ? (U32)this->pcm.size() : 0;
+		}
 #endif
 		return this->deviceId ? SDL_GetQueuedAudioSize(this->deviceId) : 0;
 	}
@@ -255,9 +258,10 @@ public:
 			}
 			return;
 		}
-		SDL_LockAudioDevice(this->deviceId);
+		// SDL_LockAudioDevice is a no-op in SDL's emscripten backend, and in the multi-threaded
+		// build sdlCallback runs on the browser main thread, so pcm has its own lock.
+		BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX_NR(this->pcmMutex);
 		this->pcm.insert(this->pcm.end(), (const U8*)data, (const U8*)data + bytes);
-		SDL_UnlockAudioDevice(this->deviceId);
 #else
 		SDL_QueueAudio(this->deviceId, data, bytes);
 #endif
@@ -331,6 +335,7 @@ public:
 	U32 maxFragments = 0;
 	// SDL path: output in the device format, pulled by sdlCallback (one ScriptProcessor period at a time)
 	std::vector<U8> pcm;
+	BOXEDWINE_MUTEX_NR pcmMutex; // guards pcm in the multi-threaded build
 	bool fadeIn = true; // the next samples follow silence
 	bool wasFull = false; // the last callback found a full period
 
@@ -344,7 +349,12 @@ public:
 		}
 		U32 frameSize = bytesPerSampleGot() * this->got.channels;
 		U32 reserve = (this->got.samples + this->got.freq * SDL_RESERVE_MS / 1000) * frameSize;
-		U32 queued = (U32)this->pcm.size() + (this->stream ? std::max(SDL_AudioStreamAvailable(this->stream), 0) : 0);
+		U32 pcmBytes;
+		{
+			BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX_NR(this->pcmMutex);
+			pcmBytes = (U32)this->pcm.size();
+		}
+		U32 queued = pcmBytes +(this->stream ? std::max(SDL_AudioStreamAvailable(this->stream), 0) : 0);
 		if (queued <= reserve) {
 			return 0;
 		}
@@ -352,6 +362,7 @@ public:
 	}
 
 	void sdlCallback(U8* out, int len) {
+		BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX_NR(this->pcmMutex);
 		U32 frameSize = bytesPerSampleGot() * this->got.channels;
 		U32 have = (U32)std::min<size_t>((size_t)len, this->pcm.size());
 		have -= frameSize ? have % frameSize : have;

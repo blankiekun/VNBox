@@ -105,6 +105,7 @@ void testX11MotionCoalesced();
 void testX11PalettedDrawing();
 void testX11PatternFills();
 void testX11PaletteInvalidation();
+void testX11ClearedUndrawnWindowGetsNoCache();
 void testX11HiddenWindowInvalidation();
 void testX11DialogFocusRevert();
 void testX11DisplayWindowCleanup();
@@ -1240,6 +1241,9 @@ const TestEntry TEST_ENTRIES[] = {
     {testX11PalettedDrawing, "Test X11 paletted drawing and clipping"},
     {testX11PatternFills, "Test X11 tiled and stippled rectangle fills"},
     {testX11PaletteInvalidation, "Test X11 shared palette invalidation"},
+#if defined(BOXEDWINE_MULTI_THREADED) && !defined(__EMSCRIPTEN__)
+    {testX11ClearedUndrawnWindowGetsNoCache, "Test X11 a window cleared during a composite gets no cache entry", TEST_ENTRY_SERIAL},
+#endif
 #ifndef BOXEDWINE_MULTI_THREADED
     // These map windows on the headless screen; multi-threaded, that dispatches to an SDL loop the test runner doesn't have.
     {testX11HiddenWindowInvalidation, "Test X11 hidden window redraw invalidation"},

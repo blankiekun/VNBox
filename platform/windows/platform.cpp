@@ -262,7 +262,11 @@ BString Platform::procStat() {
     kSYSTEM_TIMEOFDAY_INFORMATION stodi;
     BString result;
 
-    kSYSTEM_PROCESSOR_PERFORMANCE_INFORMATION* spt = new kSYSTEM_PROCESSOR_PERFORMANCE_INFORMATION[cpuCount];
+    // Zeroed so a failed query reports 0 instead of stack garbage.
+    memset(spi, 0, sizeof_spi);
+    memset(&stodi, 0, sizeof(stodi));
+    std::vector<kSYSTEM_PROCESSOR_PERFORMANCE_INFORMATION> sptStorage(cpuCount);
+    kSYSTEM_PROCESSOR_PERFORMANCE_INFORMATION* spt = sptStorage.data();
     status = NtQuerySystemInformation(SystemProcessorPerformanceInformation, (PVOID)spt, sizeof spt[0] * cpuCount, NULL);
     if (!NT_SUCCESS(status))
         klog_fmt("NtQuerySystemInformation(SystemProcessorPerformanceInformation), status %x", status);
@@ -311,9 +315,6 @@ BString Platform::procStat() {
         if (!NT_SUCCESS(status)) {
             klog_fmt("NtQuerySystemInformation(SystemTimeOfDayInformation), status %x", status);
         }
-    }
-    if (!NT_SUCCESS(status)) {
-        BString::empty;
     }
 
     pages_in = spi->PagesRead;
@@ -853,13 +854,13 @@ void Platform::setCpuAffinityForThread(KThread* thread, U32 count) {
         }
         U64 mask = 0;
         if (count == 0) {
-            mask = (1l << cores) - 1;
+            mask = (1ull << cores) - 1;
         } else if (count == 1) {
             mask = 1 << 1; // rumor has it that core 0 isn't the best one to use
         } else {
-            mask = (1l << count) - 1;
+            mask = (count >= 64) ? ~0ull : (1ull << count) - 1;
         }
-        klog_fmt("Process %s (PID=%d) set thread %d cpu affinity to %X", thread->process->name.c_str(), thread->process->id, thread->id, mask);
+        klog_fmt("Process %s (PID=%d) set thread %d cpu affinity to %llX", thread->process->name.c_str(), thread->process->id, thread->id, mask);
         SetThreadAffinityMask((HANDLE)thread->cpu->nativeHandle, (DWORD_PTR)mask);
     }
 }

@@ -91,7 +91,20 @@ U32 KNativeAudioWindows::midiOutLongData(U32 wDevID, U8* buffer, U32 len) {
 	nativeHeader.lpData = (LPSTR)buffer;
 	nativeHeader.dwBufferLength = len;
 
-	return ::midiOutLongMsg(out, &nativeHeader, sizeof(nativeHeader));
+	// WinMM rejects an unprepared header (MIDIERR_UNPREPARED). The send is asynchronous and
+	// the caller reuses its buffer, so wait for MHDR_DONE before unpreparing.
+	U32 result = ::midiOutPrepareHeader(out, &nativeHeader, sizeof(nativeHeader));
+	if (result != MMSYSERR_NOERROR) {
+		return result;
+	}
+	result = ::midiOutLongMsg(out, &nativeHeader, sizeof(nativeHeader));
+	if (result == MMSYSERR_NOERROR) {
+		while (!(nativeHeader.dwFlags & MHDR_DONE)) {
+			Sleep(0);
+		}
+	}
+	::midiOutUnprepareHeader(out, &nativeHeader, sizeof(nativeHeader));
+	return result;
 }
 
 U32 KNativeAudioWindows::midiOutGetNumDevs() {
@@ -126,12 +139,11 @@ U32 KNativeAudioWindows::midiOutReset(U32 wDevID) {
 }
 
 BString KNativeAudioWindows::midiOutGetName(U32 wDevID) {
-	HMIDIOUT out = { 0 };
-	if (!openedDevices.get(wDevID, out)) {
+	// Caps are per device id, so the name is there before the device is opened.
+	MIDIOUTCAPSA caps;
+	if (::midiOutGetDevCapsA(wDevID, &caps, sizeof(caps)) != MMSYSERR_NOERROR) {
 		return BString::empty;
 	}
-	MIDIOUTCAPSA caps;
-	::midiOutGetDevCapsA(wDevID, &caps, sizeof(caps));
 	return BString::copy(caps.szPname);
 }
 

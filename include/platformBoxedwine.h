@@ -256,11 +256,6 @@ void platformSetTestBeforeThreadHandlePublishedHook(const std::function<void()>&
 #endif
 #endif
 
-#ifdef BOXEDWINE_MIDI
-void PlayMsg(U8* msg);
-void PlaySysex(U8 * sysex,U32 len);
-#endif
-
 #if defined(BOXEDWINE_JIT_ARMV8) && defined(BOXEDWINE_MSVC)
 U64 get_ID_AA64ISAR0_EL1();
 U64 get_ID_AA64ISAR1_EL1();

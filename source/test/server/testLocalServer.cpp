@@ -326,6 +326,21 @@ void testScreenCaptureComposite() {
         testFail("waitForChange missed a present");
     }
 
+    // A fresh GL read of an unchanged picture still ends the fresh-frame wait.
+    ScreenCapture::setGlFrame(42, 1, 1, 2, 2, (const U8*)glRows);
+    ScreenCapture::onGlSwap(); // presenting, so getFrame waits for a fresh read
+    std::thread reader([&glRows]() {
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        ScreenCapture::setGlFrame(42, 1, 1, 2, 2, (const U8*)glRows);
+    });
+    auto waitStart = std::chrono::steady_clock::now();
+    ScreenCapture::getFrame(frame, true);
+    auto waited = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - waitStart).count();
+    reader.join();
+    if (waited >= 200) {
+        testFail("an unchanged GL frame did not wake the fresh-frame wait (%d ms)", (int)waited);
+    }
+
     ScreenCapture::enabled = false;
     ScreenCapture::reset();
 }

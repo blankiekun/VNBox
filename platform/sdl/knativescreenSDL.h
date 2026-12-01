@@ -89,6 +89,9 @@ public:
     void present() override;
     bool presentedSinceLastCheck() override;
     void clearTextureCache(U32 id) override;
+#ifdef __TEST
+    bool hasTextureCache(U32 id);
+#endif
     bool canBltToScreen() override;
 
     void warpMouse(int x, int y) override;
@@ -159,6 +162,11 @@ private:
 
     BOXEDWINE_MUTEX wndCacheMutex;
     BHashTable<U32, WndCachePtr> wndCache;
+#ifdef BOXEDWINE_MULTI_THREADED
+    // Windows cleared before their first draw, until the next composite starts: a composite
+    // already past its mapped check must not create their entry (clearTextureCache returned).
+    std::vector<U32> clearedUndrawn;
+#endif
 
     BOXEDWINE_MUTEX cursorsMutex;
     BHashTable<U32, SDL_Cursor*> cursors;

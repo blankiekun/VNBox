@@ -129,15 +129,25 @@ unsigned long long int Platform::getMicroCounter()
     return (unsigned long long int)((emscripten_get_now() - CounterStart) * 1000.0);
 }
 #else
-long long int CounterStart;
+#include <time.h>
+// CLOCK_MONOTONIC, not gettimeofday: guest QPC, CLOCK_MONOTONIC and futex/ntsync deadlines
+// read this counter, so a wall-clock step must not move it back or wrap it.
+static unsigned long long int monotonicMicroSeconds()
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ((unsigned long long int)ts.tv_sec) * 1000000ull + (unsigned long long int)(ts.tv_nsec / 1000);
+}
+
+static unsigned long long int CounterStart;
 void Platform::startMicroCounter()
 {
-    CounterStart = getSystemTimeAsMicroSeconds();
+    CounterStart = monotonicMicroSeconds();
 }
 
 unsigned long long int Platform::getMicroCounter()
 {
-    return getSystemTimeAsMicroSeconds()-CounterStart;
+    return monotonicMicroSeconds()-CounterStart;
 }
 #endif
 
