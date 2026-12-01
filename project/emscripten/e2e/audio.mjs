@@ -54,7 +54,9 @@ export function analyze(buf) {
   const db = x => x > 0 ? +(20 * Math.log10(x / 32768)).toFixed(1) : null;
   return {
     seconds: +(frames / RATE).toFixed(1),
-    soundSeconds: first < 0 ? 0 : +((last - first + 1) * WINDOW_MS / 1000).toFixed(1),
+    // The time with sound, not from the first sound to the last: music that cuts out after a second is hardly any sound.
+    soundSeconds: +(loudFrames / RATE).toFixed(1),
+    spanSeconds: first < 0 ? 0 : +((last - first + 1) * WINDOW_MS / 1000).toFixed(1),
     rmsDb: loudFrames ? db(Math.sqrt(sum / (loudFrames * CHANNELS))) : null,
     peakDb: db(peak),
     gaps: gaps.length,

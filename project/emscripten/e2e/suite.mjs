@@ -193,7 +193,7 @@ const CHECKS = {
       `starved ${s.devices.map(d => d.starvationEpisodes - starved(d)).join(' ')} times in the capture` : 'SDL';
     const a = analyze(await rec.stop());
     fs.rmSync(path.join(dir, 'capture.raw'));
-    const numbers = `${out}; ${a.soundSeconds} of ${a.seconds} s with sound, rms ${a.rmsDb} dB, peak ${a.peakDb} dB, ${a.gaps} gaps of ${GAP_MS}+ ms, ${a.gapMs} ms in all, longest ${a.longestGapMs} ms`;
+    const numbers = `${out}; ${a.soundSeconds} of ${a.seconds} s with sound (${a.spanSeconds} s from first to last), rms ${a.rmsDb} dB, peak ${a.peakDb} dB, ${a.gaps} gaps of ${GAP_MS}+ ms, ${a.gapMs} ms in all, longest ${a.longestGapMs} ms`;
     if (a.soundSeconds < AUDIO_SECONDS / 2) fail('hardly any sound: ' + numbers);
     return { status: 'INFO', detail: numbers };
   },
