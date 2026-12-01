@@ -262,7 +262,11 @@ BString Platform::procStat() {
     kSYSTEM_TIMEOFDAY_INFORMATION stodi;
     BString result;
 
-    kSYSTEM_PROCESSOR_PERFORMANCE_INFORMATION* spt = new kSYSTEM_PROCESSOR_PERFORMANCE_INFORMATION[cpuCount];
+    // Zeroed so a failed query reports 0 instead of stack garbage.
+    memset(spi, 0, sizeof_spi);
+    memset(&stodi, 0, sizeof(stodi));
+    std::vector<kSYSTEM_PROCESSOR_PERFORMANCE_INFORMATION> sptStorage(cpuCount);
+    kSYSTEM_PROCESSOR_PERFORMANCE_INFORMATION* spt = sptStorage.data();
     status = NtQuerySystemInformation(SystemProcessorPerformanceInformation, (PVOID)spt, sizeof spt[0] * cpuCount, NULL);
     if (!NT_SUCCESS(status))
         klog_fmt("NtQuerySystemInformation(SystemProcessorPerformanceInformation), status %x", status);
@@ -311,9 +315,6 @@ BString Platform::procStat() {
         if (!NT_SUCCESS(status)) {
             klog_fmt("NtQuerySystemInformation(SystemTimeOfDayInformation), status %x", status);
         }
-    }
-    if (!NT_SUCCESS(status)) {
-        BString::empty;
     }
 
     pages_in = spi->PagesRead;
