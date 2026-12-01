@@ -187,6 +187,7 @@ public:
     virtual void fpuRegExtend32To64(FPURegPtr dst, FPURegPtr src) = 0;
     virtual void fpuReg64To32(FPURegPtr dst, FPURegPtr src) = 0;
     virtual RegPtr fpuRegToInt32(FPURegPtr fpuRegSrc, bool truncate) = 0;
+    RegPtr fpuRegToInt16(FPURegPtr fpuRegSrc, bool truncate);
     virtual void regToFpuReg(FPURegPtr dst, RegPtr src) = 0;
 #ifdef BOXEDWINE_64
     virtual void regToFpuReg64(FPURegPtr dst, RegPtr src) = 0;

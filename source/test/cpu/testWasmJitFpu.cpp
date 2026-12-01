@@ -736,8 +736,10 @@ void testWasmJitFpuIntegerStores() {
                             if (group == 2) fpMem(0xdd, 3, 0x808); // FIST did not pop its source
                             fp(0xd8, 0xc0); // unrelated value is still 2: now 4
                             testRunCPU();
-                            U32 expected = (U32)item.rounded[group == 1 ? 3 : rounding];
-                            if (word) expected &= 0xffff;
+                            S64 rounded = item.rounded[group == 1 ? 3 : rounding];
+                            U32 expected = (U32)rounded;
+                            // A word store that does not fit stores the 16-bit integer indefinite.
+                            if (word) expected = rounded >= -32768 && rounded <= 32767 ? expected & 0xffff : 0x8000;
                             U32 actual = word ? context.memory->readw(TEST_HEAP_ADDRESS + address) : context.memory->readd(TEST_HEAP_ADDRESS + address);
                             if (actual != expected)
                                 testFail("cached integer store: group=%u, rounding=%u, value=%.17g, address=%x, got=%x, expected=%x", group, rounding, item.value, address, actual, expected);

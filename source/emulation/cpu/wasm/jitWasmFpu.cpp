@@ -318,83 +318,37 @@ void JitWasmCodeGen::fpuSlotArithmetic(U8 operation, RegPtr st0, RegPtr st1) {
 // FPREM/FPREM1 dispatch and exact integer-significand remainder paths.
 void JitWasmCodeGen::fpuRemainder(FPURegPtr x, FPURegPtr y, RegPtr xValid, RegPtr yValid,
         RegPtr st0, RegPtr st1, bool nearest, const std::function<void()>& slow) {
-    // The divisor's representation selects the interpreter algorithm. A raw
-    // dividend is converted by getF64 only when the divisor is cached.
-    pushRegValue(yValid);
+    // The interpreter widens cached operands exactly and reduces the extended
+    // values. Retire both locals before materialization can overwrite these
+    // new raw values.
+    pushRegValue(xValid); m_emitter.emitIf(); storeDoubleAsExtended(x, st0); m_emitter.emitEnd();
+    movValue(JitWidth::b32, xValid, 0);
+    pushRegValue(yValid); m_emitter.emitIf(); storeDoubleAsExtended(y, st1); m_emitter.emitEnd();
+    movValue(JitWidth::b32, yValid, 0);
+    U32 ySpecial = allocScratch();
+    auto specialExponent = [this](RegPtr index) {
+        emitFpuSlotAddress(index); m_emitter.emitI32Load16U(offsetof(extFloat80_t, signExp));
+        m_emitter.emitI32Const(0x7fff); m_emitter.emitOp(WASM_I32_AND);
+        m_emitter.emitI32Const(0x7fff); m_emitter.emitOp(WASM_I32_EQ);
+    };
+    specialExponent(st1); m_emitter.emitLocalSet(ySpecial);
+    specialExponent(st0); // Any nonfinite dividend produces canonical NaN.
+    m_emitter.emitLocalGet(ySpecial);
+    emitFpuSlotAddress(st1); m_emitter.emitI64Load(offsetof(extFloat80_t, signif));
+    m_emitter.emitI64Const(0x7fffffffffffffffll); m_emitter.emitOp(WASM_I64_AND);
+    m_emitter.emitOp(WASM_I64_EQZ); m_emitter.emitOp(WASM_I32_EQZ);
+    m_emitter.emitOp(WASM_I32_AND); m_emitter.emitOp(WASM_I32_OR);
     m_emitter.emitIf();
-        loadFpuValue(x, st0, xValid);
-        movValue(JitWidth::b32, xValid, 1);
-        m_emitter.emitLocalGet(x->hardwareReg()); m_emitter.emitLocalGet(x->hardwareReg());
-        m_emitter.emitOp(WASM_F64_NE);
-        m_emitter.emitLocalGet(y->hardwareReg()); m_emitter.emitLocalGet(y->hardwareReg());
-        m_emitter.emitOp(WASM_F64_NE); m_emitter.emitOp(WASM_I32_OR);
-        m_emitter.emitLocalGet(x->hardwareReg()); m_emitter.emitOp(WASM_F64_ABS);
-        m_emitter.emitF64ConstBits(0x7ff0000000000000ull);
-        m_emitter.emitOp(WASM_F64_EQ); m_emitter.emitOp(WASM_I32_OR);
-        m_emitter.emitIf();
-            // NaN operands or an infinite dividend produce the interpreter's
-            // canonical NaN. These early returns leave all condition bits alone.
-            m_emitter.emitF64ConstBits(0x7ff8000000000000ull);
-            m_emitter.emitLocalSet(x->hardwareReg());
-        m_emitter.emitElse();
-            m_emitter.emitLocalGet(y->hardwareReg()); m_emitter.emitOp(WASM_F64_ABS);
-            m_emitter.emitF64ConstBits(0x7ff0000000000000ull);
-            m_emitter.emitOp(WASM_F64_NE);
-            m_emitter.emitIf();
-                m_emitter.emitLocalGet(x->hardwareReg()); m_emitter.emitLocalGet(y->hardwareReg());
-                m_emitter.emitOp(WASM_F64_DIV);
-                if (nearest) m_emitter.emitOp(WASM_F64_NEAREST);
-                // Match Emscripten's double-to-S64 cast, including overflow
-                // and NaN/inf quotients from zero divisors, without trapping.
-                m_emitter.emitI64TruncSatF64S();
-                m_emitter.emitLocalSet(WASM_I64_SCRATCH);
-                m_emitter.emitLocalGet(x->hardwareReg());
-                m_emitter.emitLocalGet(WASM_I64_SCRATCH); m_emitter.emitOp(WASM_F64_CONVERT_I64_S);
-                m_emitter.emitLocalGet(y->hardwareReg()); m_emitter.emitOp(WASM_F64_MUL);
-                m_emitter.emitOp(WASM_F64_SUB); m_emitter.emitLocalSet(x->hardwareReg());
-                // C0,C3,C1 receive quotient bits 2,1,0; a complete reduction clears C2.
-                m_emitter.emitLocalGet(WASM_CPU_LOCAL);
-                m_emitter.emitLocalGet(WASM_CPU_LOCAL); m_emitter.emitI32Load(offsetof(CPU, fpu.sw));
-                m_emitter.emitI32Const(~0x4700); m_emitter.emitOp(WASM_I32_AND);
-                for (U32 bit = 0; bit < 3; ++bit) {
-                    m_emitter.emitLocalGet(WASM_I64_SCRATCH); m_emitter.emitOp(WASM_I32_WRAP_I64);
-                    m_emitter.emitI32Const(1 << bit); m_emitter.emitOp(WASM_I32_AND);
-                    m_emitter.emitI32Const(bit == 0 ? 9 : bit == 1 ? 13 : 6);
-                    m_emitter.emitOp(WASM_I32_SHL); m_emitter.emitOp(WASM_I32_OR);
-                }
-                m_emitter.emitI32Store(offsetof(CPU, fpu.sw));
-            m_emitter.emitEnd();
-        m_emitter.emitEnd();
+        emitFpuSlotAddress(st0); m_emitter.emitI64Const((S64)0xc000000000000000ull);
+        m_emitter.emitI64Store(offsetof(extFloat80_t, signif));
+        emitFpuSlotAddress(st0); m_emitter.emitI32Const(0x7fff);
+        m_emitter.emitI32Store16(offsetof(extFloat80_t, signExp));
     m_emitter.emitElse();
-        // The raw-divisor algorithm first widens a cached dividend. Retire its
-        // local before materialization can overwrite this new raw value.
-        pushRegValue(xValid); m_emitter.emitIf(); storeDoubleAsExtended(x, st0); m_emitter.emitEnd();
-        movValue(JitWidth::b32, xValid, 0);
-        U32 ySpecial = allocScratch();
-        auto specialExponent = [this](RegPtr index) {
-            emitFpuSlotAddress(index); m_emitter.emitI32Load16U(offsetof(extFloat80_t, signExp));
-            m_emitter.emitI32Const(0x7fff); m_emitter.emitOp(WASM_I32_AND);
-            m_emitter.emitI32Const(0x7fff); m_emitter.emitOp(WASM_I32_EQ);
-        };
-        specialExponent(st1); m_emitter.emitLocalSet(ySpecial);
-        specialExponent(st0); // Any nonfinite dividend produces canonical NaN.
-        m_emitter.emitLocalGet(ySpecial);
-        emitFpuSlotAddress(st1); m_emitter.emitI64Load(offsetof(extFloat80_t, signif));
-        m_emitter.emitI64Const(0x7fffffffffffffffll); m_emitter.emitOp(WASM_I64_AND);
-        m_emitter.emitOp(WASM_I64_EQZ); m_emitter.emitOp(WASM_I32_EQZ);
-        m_emitter.emitOp(WASM_I32_AND); m_emitter.emitOp(WASM_I32_OR);
-        m_emitter.emitIf();
-            emitFpuSlotAddress(st0); m_emitter.emitI64Const((S64)0xc000000000000000ull);
-            m_emitter.emitI64Store(offsetof(extFloat80_t, signif));
-            emitFpuSlotAddress(st0); m_emitter.emitI32Const(0x7fff);
-            m_emitter.emitI32Store16(offsetof(extFloat80_t, signExp));
-        m_emitter.emitElse();
-            // An infinite divisor leaves the exact raw dividend and SW alone.
-            m_emitter.emitLocalGet(ySpecial); m_emitter.emitOp(WASM_I32_EQZ);
-            m_emitter.emitIf(); fpuRemainderExact(st0, st1, nearest, slow); m_emitter.emitEnd();
-        m_emitter.emitEnd();
-        freeScratch(ySpecial);
+        // An infinite divisor leaves the exact raw dividend and SW alone.
+        m_emitter.emitLocalGet(ySpecial); m_emitter.emitOp(WASM_I32_EQZ);
+        m_emitter.emitIf(); fpuRemainderExact(st0, st1, nearest, slow); m_emitter.emitEnd();
     m_emitter.emitEnd();
+    freeScratch(ySpecial);
 }
 
 void JitWasmCodeGen::fpuRemainderExact(RegPtr st0, RegPtr st1, bool nearest, const std::function<void()>& slow) {
@@ -461,19 +415,8 @@ void JitWasmCodeGen::fpuRemainderExact(RegPtr st0, RegPtr st1, bool nearest, con
         m_emitter.emitLocalGet(xAddress); m_emitter.emitI64Const(0);
         m_emitter.emitI64Store(offsetof(extFloat80_t, signif));
         m_emitter.emitLocalGet(xAddress);
-        // Cancellation yields -0 only when rounding down. For a zero dividend
-        // and opposite divisor sign, subtraction instead preserves its sign.
-        m_emitter.emitLocalGet(kind); m_emitter.emitI32Const(1); m_emitter.emitOp(WASM_I32_EQ);
-        m_emitter.emitLocalGet(xSignExp); m_emitter.emitLocalGet(ySignExp); m_emitter.emitOp(WASM_I32_XOR);
-        m_emitter.emitI32Const(0x8000); m_emitter.emitOp(WASM_I32_AND);
-        m_emitter.emitOp(WASM_I32_EQZ); m_emitter.emitOp(WASM_I32_EQZ); m_emitter.emitOp(WASM_I32_AND);
-        m_emitter.emitIf(WasmType::I32);
-            m_emitter.emitLocalGet(xSignExp); m_emitter.emitI32Const(0x8000); m_emitter.emitOp(WASM_I32_AND);
-        m_emitter.emitElse();
-            m_emitter.emitLocalGet(WASM_CPU_LOCAL); m_emitter.emitI32Load(offsetof(CPU, wasmSoftFloatRounding));
-            m_emitter.emitI32Load8U(0); m_emitter.emitI32Const(softfloat_round_min); m_emitter.emitOp(WASM_I32_EQ);
-            m_emitter.emitI32Const(15); m_emitter.emitOp(WASM_I32_SHL);
-        m_emitter.emitEnd();
+        // A zero remainder keeps the dividend's sign.
+        m_emitter.emitLocalGet(xSignExp); m_emitter.emitI32Const(0x8000); m_emitter.emitOp(WASM_I32_AND);
         m_emitter.emitI32Store16(offsetof(extFloat80_t, signExp));
         m_emitter.emitLocalGet(WASM_CPU_LOCAL);
         m_emitter.emitLocalGet(difference); m_emitter.emitI32Const(64); m_emitter.emitOp(WASM_I32_GE_U);
@@ -487,13 +430,9 @@ void JitWasmCodeGen::fpuRemainderExact(RegPtr st0, RegPtr st1, bool nearest, con
             m_emitter.emitLocalGet(difference); m_emitter.emitI32Const(3); m_emitter.emitOp(WASM_I32_LT_U);
             m_emitter.emitOp(WASM_I32_AND);
             m_emitter.emitIf(WasmType::I32);
-                m_emitter.emitI32Const(0); m_emitter.emitI32Const(1);
+                m_emitter.emitI32Const(1);
                 m_emitter.emitLocalGet(difference); m_emitter.emitOp(WASM_I32_SHL);
-                m_emitter.emitLocalTee(precision); m_emitter.emitOp(WASM_I32_SUB);
-                m_emitter.emitLocalGet(precision);
-                m_emitter.emitLocalGet(xSignExp); m_emitter.emitLocalGet(ySignExp); m_emitter.emitOp(WASM_I32_XOR);
-                m_emitter.emitI32Const(0x8000); m_emitter.emitOp(WASM_I32_AND);
-                m_emitter.emitOp(WASM_SELECT); m_emitter.emitLocalSet(precision); // signed quotient's low bits
+                m_emitter.emitLocalSet(precision); // |Q|'s low bits
                 m_emitter.emitI32Const(0);
                 for (U32 bit = 0; bit < 3; ++bit) {
                     m_emitter.emitLocalGet(precision); m_emitter.emitI32Const(1 << bit); m_emitter.emitOp(WASM_I32_AND);
@@ -759,21 +698,13 @@ void JitWasmCodeGen::fpuRemainderDyadic(RegPtr st0, RegPtr st1, bool nearest, co
 
 void JitWasmCodeGen::storeFpuRemainder(U32 xAddress, U32 xSignExp, U32 ySignExp, U32 resultSign, U32 quotient, U32 difference) {
     // The i64 scratch holds the exact magnitude in the original dividend units.
+    // The quotient register holds |Q|; C0, C3 and C1 take its low bits.
     U32 shift = allocScratch();
-    m_emitter.emitLocalGet(xSignExp); m_emitter.emitLocalGet(ySignExp); m_emitter.emitOp(WASM_I32_XOR);
-    m_emitter.emitI32Const(0x8000); m_emitter.emitOp(WASM_I32_AND);
-    m_emitter.emitIf();
-        m_emitter.emitI32Const(0); m_emitter.emitLocalGet(quotient); m_emitter.emitOp(WASM_I32_SUB);
-        m_emitter.emitLocalSet(quotient);
-    m_emitter.emitEnd();
     m_emitter.emitLocalGet(xSignExp); m_emitter.emitI32Const(0x7fff); m_emitter.emitOp(WASM_I32_AND);
     m_emitter.emitLocalSet(xSignExp);
     m_emitter.emitLocalGet(WASM_I64_SCRATCH); m_emitter.emitOp(WASM_I64_EQZ);
     m_emitter.emitIf();
-        m_emitter.emitI32Const(0); m_emitter.emitLocalSet(xSignExp);
-        m_emitter.emitLocalGet(WASM_CPU_LOCAL); m_emitter.emitI32Load(offsetof(CPU, wasmSoftFloatRounding));
-        m_emitter.emitI32Load8U(0); m_emitter.emitI32Const(softfloat_round_min); m_emitter.emitOp(WASM_I32_EQ);
-        m_emitter.emitI32Const(15); m_emitter.emitOp(WASM_I32_SHL); m_emitter.emitLocalSet(resultSign);
+        m_emitter.emitI32Const(0); m_emitter.emitLocalSet(xSignExp); // zero keeps the result sign
     m_emitter.emitElse();
         m_emitter.emitLocalGet(WASM_I64_SCRATCH); m_emitter.emitOp(WASM_I64_CLZ);
         m_emitter.emitOp(WASM_I32_WRAP_I64); m_emitter.emitLocalSet(shift);

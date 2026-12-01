@@ -1366,8 +1366,10 @@ void common_FISTP_QWORD_INTEGER(CPU* cpu, U32 address) {
 }
 
 void common_FFREEP_STi(CPU* cpu, U32 reg) {
+    // FFREEP never signals a stack fault, even when ST(0) is the freed slot.
     cpu->fpu.FFREE_STi(cpu->fpu.STV(reg));
-    cpu->fpu.FPOP();
+    cpu->fpu.FFREE_STi(cpu->fpu.STV(0));
+    cpu->fpu.FINCSTP();
 #ifdef LOG_FPU
     flog("FFREEP ST(%d)", reg);
     cpu->fpu.LOG_STACK();
