@@ -169,6 +169,7 @@ text += "\n[Software\\\\VNBox]\n\"JpFontsReg\"=\"fnv1a-%08x\"\n" % h
 sys.stdout.write(text)
 ' "$work/fonts.txt" "$work/opt/wine/share/wine/jp-fonts.reg" > "$work/home/username/.wine/user.reg"
 rm "$work/fonts.txt"
-rm -f "$out"
-(cd "$work" && find usr opt home | LC_ALL=C sort | zip -q -X -9 "$out" -@)
-python3 -I "$here/check-jp-zip.py" "$out"
+# Checked before it replaces $out, so a zip that fails the check never sits where the previous good one was.
+(cd "$work" && find usr opt home | LC_ALL=C sort | zip -q -X -9 "$work/jp.zip" -@)
+python3 -I "$here/check-jp-zip.py" "$work/jp.zip"
+mv -f "$work/jp.zip" "$out"
