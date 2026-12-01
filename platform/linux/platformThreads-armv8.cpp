@@ -139,13 +139,17 @@ static bool Aarch64GetESR(ucontext_t *ucontext, bool* isWrite) {
 void platformHandler(int sig, siginfo_t* info, void* vcontext) {
     exceptionCount++;
     KThread* currentThread = KThread::currentThread();
+    // A fault outside JIT code is a host crash: returning would rerun the faulting
+    // instruction forever, so restore the default action and let it crash.
     if (!currentThread) {
+        signal(sig, SIG_DFL);
         return;
     }
     ucontext_t* context = (ucontext_t*)vcontext;
 
     CPU* cpu = (CPU*)currentThread->cpu;
     if (cpu != (CPU*)context->CONTEXT_REG(19)) {
+        signal(sig, SIG_DFL);
         return;
     }
 

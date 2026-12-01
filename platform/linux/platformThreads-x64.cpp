@@ -217,11 +217,15 @@ void platformHandler(int sig, siginfo_t* info, void* vcontext) {
     }
     KThread* currentThread = KThread::currentThread();
 
+    // A fault outside JIT code is a host crash: returning would rerun the faulting
+    // instruction forever, so restore the default action and let it crash.
     if (!currentThread) {
+        signal(sig, SIG_DFL);
         return;
-    }    
+    }
     CPU* cpu = (CPU*)currentThread->cpu;
     if (cpu != (CPU*)context->CONTEXT_R13) {
+        signal(sig, SIG_DFL);
         return;
     }
 
