@@ -1237,6 +1237,37 @@ void testJitOverlappingDirectJumpTarget() {
 #endif
 }
 
+// Catches: decodeBlock testing the byte after an op instead of its last byte (a ret ending an exec page next to a
+// non-exec one gave no block, so the guest faulted on valid code), and an op crossing into a non-exec page dropping the
+// whole block instead of ending it before that op.
+void testDecodeBlockExecPageEnd() {
+    constexpr U32 MAPPED = 0x30000000, END = MAPPED + K_PAGE_SIZE;
+    auto& context = testContext();
+    context.memory->mmap(context.thread, MAPPED, K_PAGE_SIZE, K_PROT_READ | K_PROT_WRITE | K_PROT_EXEC, K_MAP_FIXED | K_MAP_PRIVATE | K_MAP_ANONYMOUS, -1, 0);
+    context.memory->mmap(context.thread, END, K_PAGE_SIZE, K_PROT_READ | K_PROT_WRITE, K_MAP_FIXED | K_MAP_PRIVATE | K_MAP_ANONYMOUS, -1, 0);
+    context.memory->memset(MAPPED, 0x90, K_PAGE_SIZE); // nops
+    context.memory->writeb(END - 1, 0xC3); // ret, its last byte the exec page's last
+    auto decode = [&](const char* what, U32 eip, U32 wantOps, U32 wantLen) {
+        U32 opCount = 0, len = 0;
+        DecodedOp* op = decodeBlock(context.cpu, eip, true, opCount, len);
+        if (!op != !wantOps || (op && (opCount != wantOps || len != wantLen))) {
+            testFail("%s: block %d ops %d len %d, expected %d ops len %d", what, op != nullptr, opCount, len, wantOps, wantLen);
+        }
+        while (op) {
+            DecodedOp* next = op->next;
+            op->dealloc();
+            op = next;
+        }
+    };
+    decode("ret ending the exec page", END - 1, 1, 1);
+    decode("nops then that ret", END - 3, 3, 3);
+    context.memory->writeb(END - 1, 0x90);
+    context.memory->writeb(END - 4, 0xB8); // mov eax, imm32: its last byte on the non-exec page
+    decode("mov crossing into the non-exec page", END - 4, 0, 0);
+    decode("nops before that mov", END - 6, 2, 2);
+    context.memory->unmap(MAPPED, 2 * K_PAGE_SIZE);
+}
+
 void testJitBranchTargetBoundaries() {
 #ifdef BOXEDWINE_JIT
     for (bool taken : {false, true}) {

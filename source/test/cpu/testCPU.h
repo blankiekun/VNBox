@@ -164,6 +164,7 @@ void testWasmJitIndirectCacheState();
 void testJitIndirectTargetProfile();
 void testJitIndirectTargetFlags();
 void testJitOverlappingDirectJumpTarget();
+void testDecodeBlockExecPageEnd();
 void testJitBranchTargetBoundaries();
 void testJitOpenGLCallStateAndInvalidation();
 void testJitOpenGLCallBoundaries();

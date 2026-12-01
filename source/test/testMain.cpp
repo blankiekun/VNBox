@@ -435,6 +435,7 @@ const TestEntry TEST_ENTRIES[] = {
     {testFlagsAcrossIndirectJitBlockBoundary, "Test flags across indirect JIT block boundary"},
 #ifdef BOXEDWINE_JIT
     {testJitOverlappingDirectJumpTarget, "Test JIT overlapping direct jump target"},
+    {testDecodeBlockExecPageEnd, "Test decodeBlock at the end of an exec page next to a non-exec page"},
     {testJitBranchTargetBoundaries, "Test JIT branch target at block end"},
 #ifndef BOXEDWINE_WASM_JIT
     {testJitDirectTargetInvalidation, "Test JIT direct target invalidation"},
