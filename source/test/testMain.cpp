@@ -1157,6 +1157,7 @@ const TestEntry TEST_ENTRIES[] = {
     {testSseInsertExtractShuffle_0x1c4_0x3c4_0x1c5_0x3c5_0x3c6, "Test SSE Insert/Extract/Shuffle"},
     {testSseShuffleAllMasks, "Test SSE shuffle all masks and aliases"},
     {testArmScalarTruncateBoundaries, "Test ARM scalar truncation boundaries"},
+    {testSseInterpreterLanesAndRounding, "Test SSE interpreter scalar lanes and packed rounding"},
     {testCmpXchg8b_0x3c7, "Test CmpXchg8b 3c7"},
     {testCmpXchg8bPageBoundaryNoPartialWrite, "Test CmpXchg8b page-boundary write has no partial update"},
     {testBswap_0x3c8_0x3cf, "Test Bswap 3c8-3cf"},

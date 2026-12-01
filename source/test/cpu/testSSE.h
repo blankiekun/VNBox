@@ -25,6 +25,7 @@ void testSseCompareImmediate_0x3c2();
 void testSseInsertExtractShuffle_0x1c4_0x3c4_0x1c5_0x3c5_0x3c6();
 void testSseShuffleAllMasks();
 void testArmScalarTruncateBoundaries();
+void testSseInterpreterLanesAndRounding();
 void testArmScalarZeroLanes();
 void testArmScalarZeroFaults();
 void testArmScalarZeroLanePropagation();

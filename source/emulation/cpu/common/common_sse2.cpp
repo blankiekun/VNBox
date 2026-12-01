@@ -73,6 +73,27 @@ static double commonSse2F64FromBits(U64 value) {
     return f.d;
 }
 
+// SIMDe's packed fallbacks ignore MXCSR.RC, round ties away from zero and
+// reject valid values at INT_MAX, so convert each lane the way hardware does.
+static U64 commonSse2PdToPi32(U64 low, U64 high, U32 mxcsr, bool truncate) {
+    return ((U64)commonSse2RoundToI32(commonSse2F64FromBits(high), mxcsr, truncate) << 32) | commonSse2RoundToI32(commonSse2F64FromBits(low), mxcsr, truncate);
+}
+
+static simde__m128i commonSse2PdToDq(U64 low, U64 high, U32 mxcsr, bool truncate) {
+    simde__m128i result;
+    result.u64[0] = commonSse2PdToPi32(low, high, mxcsr, truncate);
+    result.u64[1] = 0;
+    return result;
+}
+
+static simde__m128i commonSse2PsToDq(simde__m128 value, U32 mxcsr) {
+    simde__m128i result;
+    for (int i = 0; i < 4; ++i) {
+        result.u32[i] = commonSse2RoundToI32(value.f32[i], mxcsr, false);
+    }
+    return result;
+}
+
 void common_addpdXmmXmm(CPU* cpu, U32 r1, U32 r2) {
     cpu->xmm[r1].pd = simde_mm_add_pd(cpu->xmm[r1].pd, cpu->xmm[r2].pd);
 }
@@ -880,14 +901,13 @@ void common_cvtpd2piMmxE128(CPU* cpu, U32 reg, U32 address) {
 }
 
 void common_cvtpd2dqXmmXmm(CPU* cpu, U32 r1, U32 r2) {
-    cpu->xmm[r1].pi = simde_mm_cvtpd_epi32(cpu->xmm[r2].pd);
+    cpu->xmm[r1].pi = commonSse2PdToDq(cpu->xmm[r2].pd.u64[0], cpu->xmm[r2].pd.u64[1], cpu->mxcsr, false);
 }
 
 void common_cvtpd2dqXmmE128(CPU* cpu, U32 reg, U32 address) {
-    simde__m128d value;
-    value.u64[0] = cpu->memory->readq(address);
-    value.u64[1] = cpu->memory->readq(address+8);
-    cpu->xmm[reg].pi = simde_mm_cvtpd_epi32(value);
+    U64 low = cpu->memory->readq(address);
+    U64 high = cpu->memory->readq(address+8);
+    cpu->xmm[reg].pi = commonSse2PdToDq(low, high, cpu->mxcsr, false);
 }
 
 void common_cvtpd2psXmmXmm(CPU* cpu, U32 r1, U32 r2) {
@@ -914,14 +934,14 @@ void common_cvtpi2pdXmmE64(CPU* cpu, U32 reg, U32 address) {
 }
 
 void common_cvtps2dqXmmXmm(CPU* cpu, U32 r1, U32 r2) {
-    cpu->xmm[r1].pi = simde_mm_cvtps_epi32(cpu->xmm[r2].ps);
+    cpu->xmm[r1].pi = commonSse2PsToDq(cpu->xmm[r2].ps, cpu->mxcsr);
 }
 
 void common_cvtps2dqXmmE128(CPU* cpu, U32 reg, U32 address) {
     simde__m128 value;
     value.u64[0] = cpu->memory->readq(address);
     value.u64[1] = cpu->memory->readq(address+8);
-    cpu->xmm[reg].pi = simde_mm_cvtps_epi32(value);
+    cpu->xmm[reg].pi = commonSse2PsToDq(value, cpu->mxcsr);
 }
 
 void common_cvtps2pdXmmXmm(CPU* cpu, U32 r1, U32 r2) {
@@ -971,27 +991,25 @@ void common_cvtss2sdXmmE32(CPU* cpu, U32 reg, U32 address) {
 }
 
 void common_cvttpd2piMmxXmm(CPU* cpu, U32 r1, U32 r2) {
-    cpu->fpu.getMMX(r1)->q = simde_mm_cvttpd_pi32(cpu->xmm[r2].pd).u64[0];
+    cpu->fpu.getMMX(r1)->q = commonSse2PdToPi32(cpu->xmm[r2].pd.u64[0], cpu->xmm[r2].pd.u64[1], cpu->mxcsr, true);
     cpu->fpu.startMMX();
 }
 
 void common_cvttpd2piMmE128(CPU* cpu, U32 reg, U32 address) {
-    simde__m128d value;
-    value.u64[0] = cpu->memory->readq(address);
-    value.u64[1] = cpu->memory->readq(address+8);
-    cpu->fpu.getMMX(reg)->q = simde_mm_cvttpd_pi32(value).u64[0];
+    U64 low = cpu->memory->readq(address);
+    U64 high = cpu->memory->readq(address+8);
+    cpu->fpu.getMMX(reg)->q = commonSse2PdToPi32(low, high, cpu->mxcsr, true);
     cpu->fpu.startMMX();
 }
 
 void common_cvttpd2dqXmmXmm(CPU* cpu, U32 r1, U32 r2) {
-    cpu->xmm[r1].pi = simde_mm_cvttpd_epi32(cpu->xmm[r2].pd);
+    cpu->xmm[r1].pi = commonSse2PdToDq(cpu->xmm[r2].pd.u64[0], cpu->xmm[r2].pd.u64[1], cpu->mxcsr, true);
 }
 
 void common_cvttpd2dqXmmE128(CPU* cpu, U32 reg, U32 address) {
-    simde__m128d value;
-    value.u64[0] = cpu->memory->readq(address);
-    value.u64[1] = cpu->memory->readq(address+8);
-    cpu->xmm[reg].pi = simde_mm_cvttpd_epi32(value);
+    U64 low = cpu->memory->readq(address);
+    U64 high = cpu->memory->readq(address+8);
+    cpu->xmm[reg].pi = commonSse2PdToDq(low, high, cpu->mxcsr, true);
 }
 
 void common_cvttps2dqXmmXmm(CPU* cpu, U32 r1, U32 r2) {
