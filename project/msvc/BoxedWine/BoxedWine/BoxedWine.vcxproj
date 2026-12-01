@@ -3749,7 +3749,6 @@
     <ClCompile Include="..\..\..\..\platform\windows\windowsOpenGL.cpp"><ExcludedFromBuild Condition="'$(Configuration)'=='Release SDL1'">true</ExcludedFromBuild></ClCompile>
     <ClCompile Include="..\..\..\..\platform\windows\windowsAppIdentity.cpp"><ExcludedFromBuild Condition="'$(Configuration)'=='Release SDL1'">true</ExcludedFromBuild></ClCompile>
     <ClCompile Include="..\..\..\..\platform\windows\platformThreads.cpp" />
-    <ClCompile Include="..\..\..\..\platform\windows\winmidi.cpp" />
     <ClCompile Include="..\..\..\..\source\emulation\cpu\armv8\jitArmV8CodeGen.cpp" />
     <ClCompile Include="..\..\..\..\source\emulation\cpu\armv8\llvm_helper.cpp" />
     <ClCompile Include="..\..\..\..\source\emulation\cpu\common\common_arith.cpp" />
