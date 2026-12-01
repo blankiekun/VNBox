@@ -320,15 +320,19 @@ public partial class MainWindow
         {
             string directory = SafeFiles.Beneath(repository.DirectoryPath, "Catalog/" + pin.GetProperty("version").GetString());
             if (Directory.Exists(directory)) return directory;
-            string zip = directory + ".zip";
+            // Extract beside it and move it into place only when complete, so a
+            // killed process never leaves a partial catalog at the final path.
+            string parent = Path.GetDirectoryName(directory)!; Directory.CreateDirectory(parent);
+            string temporary = SafeFiles.Beneath(parent, ".install-" + Guid.NewGuid().ToString("N")), zip = temporary + ".zip";
             try
             {
                 await Packages.Download(pin.GetProperty("url").GetString()!, pin.GetProperty("bytes").GetInt64(), pin.GetProperty("sha256").GetString()!, zip, token, progress);
-                await Packages.Extract(zip, directory, token, progress);
-                _ = Demos.Load(Directory.EnumerateFiles(directory, "*.xml", SearchOption.AllDirectories).Single()); return directory;
+                await Packages.Extract(zip, temporary, token, progress);
+                _ = Demos.Load(Directory.EnumerateFiles(temporary, "*.xml", SearchOption.AllDirectories).Single());
+                token.ThrowIfCancellationRequested();
+                Directory.Move(temporary, directory); return directory;
             }
-            catch { if (Directory.Exists(directory)) SafeFiles.DeleteTree(directory, Path.GetDirectoryName(directory)!); throw; }
-            finally { if (File.Exists(zip)) File.Delete(zip); }
+            finally { if (File.Exists(zip)) File.Delete(zip); SafeFiles.DeleteTree(temporary, parent); }
         }, directory => { catalogDirectory = directory; defaultDemos = Demos.Load(Directory.EnumerateFiles(directory, "*.xml", SearchOption.AllDirectories).Single()); catalogError = null; Refresh(); });
     }
 }
