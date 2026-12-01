@@ -491,6 +491,9 @@ DecodedOp* NormalCPU::getOp(U32 startIp, U32 jumpTargetFlags) {
                 if (hooked) {
                     // shortcut: the real op is not in the cache, so it leaks when this code is invalidated; fine for a few hooks.
                     op->pfn = getFunctionForOp(op);
+                    // a one-op block ends without a next; the cache only fills in the head's, so a declined head running
+                    // the real op would go on to nullptr in every build but the WASM JIT
+                    if (!op->next) op->next = DecodedOp::allocDone();
                     DecodedOp* head = DecodedOp::alloc();
                     head->inst = Custom1;
                     head->pfn = frida ? hostHookOp : hostLibcOp;
