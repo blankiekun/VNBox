@@ -20,41 +20,50 @@
 #include "../boxedwineui.h"
 #include "../../io/fszip.h"
 #include "../../util/threadutils.h"
+#include "knativethread.h"
 
 UnzipDlg::UnzipDlg(Msg title, BString label, BString zipFilePath, BString destDirPath, std::function<void(bool)> onCompleted) : BaseDlg(title, 400, 170), label(label), onCompleted(onCompleted) {
+    // The thread only records progress and the result; finish() reports it on
+    // the UI thread.
     runInBackgroundThread([this, zipFilePath, destDirPath]() {
-        BString result = FsZip::unzip(zipFilePath, destDirPath, [this](U32 percentDone, BString currentFile) {
+        this->errorMsg = FsZip::unzip(zipFilePath, destDirPath, [this](U32 percentDone, BString currentFile) {
             this->percentDone = percentDone;
+            std::lock_guard<std::mutex> lock(this->currentFileMutex);
             this->currentFile = currentFile;
             });
-        if (result.length()==0) {
-            this->unzipCompleted();
-        } else {
-            this->unzipFailed(result);
-        }
+        this->unzipDone = true;
         });
     GlobalSettings::useFastFrameRate(true);
 }
 
 UnzipDlg::~UnzipDlg() {
+    // The unzip thread writes into this dialog until it ends.
+    while (!this->unzipDone) {
+        KNativeThread::sleep(1);
+    }
     GlobalSettings::useFastFrameRate(false);
 }
 
-void UnzipDlg::unzipCompleted() {
-    this->onCompleted(true);
+void UnzipDlg::finish() {
+    // Called from run(), inside this dialog's popup: close it first and run
+    // onCompleted next frame, outside the popup, since it may open new dialogs.
+    BString error = this->errorMsg;
+    std::function<void(bool)> onCompleted = this->onCompleted;
     this->done();
-}
-
-void UnzipDlg::unzipFailed(BString errorMsg) {
-    runOnMainUI([errorMsg]() {
-        new OkDlg(Msg::GENERIC_DLG_ERROR_TITLE, errorMsg, nullptr, 500, 300);
+    runOnMainUI([error, onCompleted]() {
+        if (error.length()) {
+            new OkDlg(Msg::GENERIC_DLG_ERROR_TITLE, error, nullptr, 500, 300);
+        }
+        onCompleted(error.length() == 0);
         return false;
         });
-    this->onCompleted(false);
-    this->done();
 }
 
 void UnzipDlg::run() {
+    if (this->unzipDone) {
+        finish();
+        return;
+    }
     ImGui::Dummy(ImVec2(0.0f, this->extraVerticalSpacing));
     ImGui::SetCursorPosX(this->width / 2 - ImGui::GetSpinnerWidth() / 2);
     ImGui::Spinner("1");
@@ -70,7 +79,11 @@ void UnzipDlg::run() {
     ImGui::PopStyleColor();
 
     ImGui::Dummy(ImVec2(0.0f, this->extraVerticalSpacing));
-    BString l = "Unzipping "+ this->currentFile;
+    BString l;
+    {
+        std::lock_guard<std::mutex> lock(this->currentFileMutex);
+        l = "Unzipping " + this->currentFile;
+    }
     ImGui::SetCursorPosX(this->width / 2 - ImGui::CalcTextSize(l.c_str()).x / 2);
     SAFE_IMGUI_TEXT(l.c_str());
 }

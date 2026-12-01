@@ -29,12 +29,16 @@ protected:
     void run() override;
 
 private:
-    void unzipCompleted();
-    void unzipFailed(BString errorMsg);
+    void finish();
 
     BString label;
+    // The unzip thread writes these; run() on the UI thread reads them.
+    std::mutex currentFileMutex;
     BString currentFile;
-    U32 percentDone = 0;
+    std::atomic<U32> percentDone = 0;
+    BString errorMsg;
+    // Set by the unzip thread after errorMsg; run() then finishes on the UI thread.
+    std::atomic<bool> unzipDone = false;
     std::function<void(bool)> onCompleted;
 };
 
