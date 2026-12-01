@@ -123,6 +123,9 @@ public:
     static BString getRootFolder(BoxedContainer* container);
     static BString getDemoFolder();
     static BString getArgsPath(); // used by Mac
+    // Deletes what Boxedwine keeps in the data folder, not the folder itself:
+    // the user may have pointed it at a folder that holds other files.
+    static void deleteAllData();
     static BString getExePath() {return GlobalSettings::exePath;}
     static BString getExeFilePath() { return GlobalSettings::exeFilePath; }
     static std::vector<std::shared_ptr<FileSystemZip>> getWineVersions();
