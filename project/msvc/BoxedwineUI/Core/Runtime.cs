@@ -143,7 +143,17 @@ internal sealed class BoundedLog : IDisposable
     }
     public void Finish(bool failed)
     {
-        lock (gate) { stream.Flush(); if (failed) { string failure = Path.Combine(Path.GetDirectoryName(path)!, "last-failed.log"); SafeFiles.NoLinks(failure); File.Copy(path, failure, true); } }
+        lock (gate)
+        {
+            stream.Flush();
+            if (!failed) return;
+            string failure = Path.Combine(Path.GetDirectoryName(path)!, "last-failed.log"); SafeFiles.NoLinks(failure);
+            // File.Copy opens the source without write sharing, which fails on Windows
+            // while our own write handle is open. Read it with FileShare.ReadWrite.
+            using var source = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var target = new FileStream(failure, FileMode.Create, FileAccess.Write);
+            source.CopyTo(target);
+        }
     }
     public void Dispose() { lock (gate) stream.Dispose(); }
 }
