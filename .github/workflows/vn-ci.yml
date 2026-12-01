@@ -1,17 +1,20 @@
 # VNBox checks on every pull request and push to master: the fork's own self-checks (vn-checks.yml), the
-# testJit suite and its multi-threaded build, and a build of the web engine VNBox ships.
+# testJit suite and its multi-threaded build, and a build of the web engine VNBox ships. vn-release.yml runs
+# the same jobs on the tagged commit before it builds anything to publish.
 name: VN CI
 
 on:
   pull_request:
   push:
     branches: [master]
+  workflow_call:
 
 permissions:
   contents: read
 
+# github.workflow is the caller's name when vn-release.yml calls this, so a master push can't cancel a release's tests.
 concurrency:
-  group: vn-ci-${{ github.ref }}
+  group: vn-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

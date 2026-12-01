@@ -1,5 +1,5 @@
 # The fork's own self-checks, which need no browser, game files or emsdk and take seconds. One list, run by
-# vn-ci.yml on every pull request and push to master and by vn-release.yml before it builds.
+# vn-ci.yml on every pull request and push to master and before a release (vn-release.yml calls vn-ci.yml).
 name: VN self-checks
 
 on:

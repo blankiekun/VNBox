@@ -19,12 +19,13 @@ env:
   ROOT_FS_SHA256: 4d505092956dd78e36712dac8111c252e5d1b859ce2373fbe7c80242bb65ad47
 
 jobs:
-  # Catches a tag (or branch run) on a commit with a failing self-check: nothing is built or published.
-  checks:
-    uses: ./.github/workflows/vn-checks.yml
+  # Catches a tag (or branch run) on a commit whose PR CI fails or never finished (self-checks, testJit, the
+  # multi-threaded JIT, the jitJspi build): the same jobs, run here, and nothing is built or published unless they pass.
+  ci:
+    uses: ./.github/workflows/vn-ci.yml
 
   release:
-    needs: checks
+    needs: ci
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
