@@ -14207,2817 +14207,3753 @@ VkBaseOutStructure* vulkanGetNextPtr(BoxedVulkanInfo* pBoxedInfo, KMemory* memor
 void vulkanDeleteNextPtr(const void* p) {
     if (!p) return;
     VkBaseOutStructure* pNext = (VkBaseOutStructure*)p;
-    if (pNext->pNext) vulkanDeleteNextPtr(pNext->pNext);
     switch (pNext->sType) {
         case VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_PROVOKING_VERTEX_STATE_CREATE_INFO_EXT:
+            { MarshalVkPipelineRasterizationProvokingVertexStateCreateInfoEXT owned; owned.s = *(VkPipelineRasterizationProvokingVertexStateCreateInfoEXT*)pNext; }
             delete (VkPipelineRasterizationProvokingVertexStateCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_SIZES_INFO_KHR:
+            { MarshalVkAccelerationStructureBuildSizesInfoKHR owned; owned.s = *(VkAccelerationStructureBuildSizesInfoKHR*)pNext; }
             delete (VkAccelerationStructureBuildSizesInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_PROPERTIES_FEATURES_EXT:
+            { MarshalVkPhysicalDevicePipelinePropertiesFeaturesEXT owned; owned.s = *(VkPhysicalDevicePipelinePropertiesFeaturesEXT*)pNext; }
             delete (VkPhysicalDevicePipelinePropertiesFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ATOMIC_FLOAT_2_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceShaderAtomicFloat2FeaturesEXT owned; owned.s = *(VkPhysicalDeviceShaderAtomicFloat2FeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceShaderAtomicFloat2FeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_GEOMETRY_NV:
+            { MarshalVkGeometryNV owned; owned.s = *(VkGeometryNV*)pNext; }
             delete (VkGeometryNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_IMAGE_FORMAT_INFO:
+            { MarshalVkPhysicalDeviceExternalImageFormatInfo owned; owned.s = *(VkPhysicalDeviceExternalImageFormatInfo*)pNext; }
             delete (VkPhysicalDeviceExternalImageFormatInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_INDEX_TYPE_UINT8_FEATURES:
+            { MarshalVkPhysicalDeviceIndexTypeUint8Features owned; owned.s = *(VkPhysicalDeviceIndexTypeUint8Features*)pNext; }
             delete (VkPhysicalDeviceIndexTypeUint8Features*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SPARSE_IMAGE_MEMORY_REQUIREMENTS_2:
+            { MarshalVkSparseImageMemoryRequirements2 owned; owned.s = *(VkSparseImageMemoryRequirements2*)pNext; }
             delete (VkSparseImageMemoryRequirements2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_BUFFER_DENSITY_MAP_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceDescriptorBufferDensityMapPropertiesEXT owned; owned.s = *(VkPhysicalDeviceDescriptorBufferDensityMapPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceDescriptorBufferDensityMapPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR:
+            { MarshalVkSwapchainCreateInfoKHR owned; owned.s = *(VkSwapchainCreateInfoKHR*)pNext; }
             delete (VkSwapchainCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_10_PROPERTIES_KHR:
+            { MarshalVkPhysicalDeviceMaintenance10PropertiesKHR owned; owned.s = *(VkPhysicalDeviceMaintenance10PropertiesKHR*)pNext; }
             delete (VkPhysicalDeviceMaintenance10PropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDER_PASS_STRIPE_BEGIN_INFO_ARM:
+            { MarshalVkRenderPassStripeBeginInfoARM owned; owned.s = *(VkRenderPassStripeBeginInfoARM*)pNext; }
             delete (VkRenderPassStripeBeginInfoARM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SUBGROUP_ROTATE_FEATURES:
+            { MarshalVkPhysicalDeviceShaderSubgroupRotateFeatures owned; owned.s = *(VkPhysicalDeviceShaderSubgroupRotateFeatures*)pNext; }
             delete (VkPhysicalDeviceShaderSubgroupRotateFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DISPLAY_PROPERTIES_2_KHR:
+            { MarshalVkDisplayProperties2KHR owned; owned.s = *(VkDisplayProperties2KHR*)pNext; }
             delete (VkDisplayProperties2KHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_INDIRECT_BUFFER_INFO_NV:
+            { MarshalVkComputePipelineIndirectBufferInfoNV owned; owned.s = *(VkComputePipelineIndirectBufferInfoNV*)pNext; }
             delete (VkComputePipelineIndirectBufferInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEBUG_MARKER_OBJECT_TAG_INFO_EXT:
+            { MarshalVkDebugMarkerObjectTagInfoEXT owned; owned.s = *(VkDebugMarkerObjectTagInfoEXT*)pNext; }
             delete (VkDebugMarkerObjectTagInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_VALIDATION_FEATURES_NV:
+            { MarshalVkPhysicalDeviceRayTracingValidationFeaturesNV owned; owned.s = *(VkPhysicalDeviceRayTracingValidationFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceRayTracingValidationFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SAMPLER_CUBIC_WEIGHTS_CREATE_INFO_QCOM:
+            { MarshalVkSamplerCubicWeightsCreateInfoQCOM owned; owned.s = *(VkSamplerCubicWeightsCreateInfoQCOM*)pNext; }
             delete (VkSamplerCubicWeightsCreateInfoQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO:
+            { MarshalVkQueryPoolCreateInfo owned; owned.s = *(VkQueryPoolCreateInfo*)pNext; }
             delete (VkQueryPoolCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO:
+            { MarshalVkRenderPassBeginInfo owned; owned.s = *(VkRenderPassBeginInfo*)pNext; }
             delete (VkRenderPassBeginInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_4_PROPERTIES:
+            { MarshalVkPhysicalDeviceMaintenance4Properties owned; owned.s = *(VkPhysicalDeviceMaintenance4Properties*)pNext; }
             delete (VkPhysicalDeviceMaintenance4Properties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_SHADING_RATE_IMAGE_STATE_CREATE_INFO_NV:
+            { MarshalVkPipelineViewportShadingRateImageStateCreateInfoNV owned; owned.s = *(VkPipelineViewportShadingRateImageStateCreateInfoNV*)pNext; }
             delete (VkPipelineViewportShadingRateImageStateCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SWAPCHAIN_MAINTENANCE_1_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceSwapchainMaintenance1FeaturesKHR owned; owned.s = *(VkPhysicalDeviceSwapchainMaintenance1FeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceSwapchainMaintenance1FeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_FORMAT_QUANTIZATION_MAP_PROPERTIES_KHR:
+            { MarshalVkVideoFormatQuantizationMapPropertiesKHR owned; owned.s = *(VkVideoFormatQuantizationMapPropertiesKHR*)pNext; }
             delete (VkVideoFormatQuantizationMapPropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_COMPUTE_QUEUE_PROPERTIES_NV:
+            { MarshalVkPhysicalDeviceExternalComputeQueuePropertiesNV owned; owned.s = *(VkPhysicalDeviceExternalComputeQueuePropertiesNV*)pNext; }
             delete (VkPhysicalDeviceExternalComputeQueuePropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_QUALITY_LEVEL_PROPERTIES_KHR:
+            { MarshalVkVideoEncodeAV1QualityLevelPropertiesKHR owned; owned.s = *(VkVideoEncodeAV1QualityLevelPropertiesKHR*)pNext; }
             delete (VkVideoEncodeAV1QualityLevelPropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_GROUP_COMMAND_BUFFER_BEGIN_INFO:
+            { MarshalVkDeviceGroupCommandBufferBeginInfo owned; owned.s = *(VkDeviceGroupCommandBufferBeginInfo*)pNext; }
             delete (VkDeviceGroupCommandBufferBeginInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SUBRESOURCE_LAYOUT_2:
+            { MarshalVkSubresourceLayout2 owned; owned.s = *(VkSubresourceLayout2*)pNext; }
             delete (VkSubresourceLayout2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceFragmentShadingRateFeaturesKHR owned; owned.s = *(VkPhysicalDeviceFragmentShadingRateFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceFragmentShadingRateFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_BUFFER_INFO:
+            { MarshalVkPhysicalDeviceExternalBufferInfo owned; owned.s = *(VkPhysicalDeviceExternalBufferInfo*)pNext; }
             delete (VkPhysicalDeviceExternalBufferInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_FORMAT_PROPERTIES_3:
+            { MarshalVkFormatProperties3 owned; owned.s = *(VkFormatProperties3*)pNext; }
             delete (VkFormatProperties3*)pNext;
             break;
         case VK_STRUCTURE_TYPE_FORMAT_PROPERTIES_2:
+            { MarshalVkFormatProperties2 owned; owned.s = *(VkFormatProperties2*)pNext; }
             delete (VkFormatProperties2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RENDER_PASS_STRIPED_FEATURES_ARM:
+            { MarshalVkPhysicalDeviceRenderPassStripedFeaturesARM owned; owned.s = *(VkPhysicalDeviceRenderPassStripedFeaturesARM*)pNext; }
             delete (VkPhysicalDeviceRenderPassStripedFeaturesARM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VARIABLE_POINTERS_FEATURES:
+            { MarshalVkPhysicalDeviceVariablePointersFeatures owned; owned.s = *(VkPhysicalDeviceVariablePointersFeatures*)pNext; }
             delete (VkPhysicalDeviceVariablePointersFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SHADER_MODULE_IDENTIFIER_EXT:
+            { MarshalVkShaderModuleIdentifierEXT owned; owned.s = *(VkShaderModuleIdentifierEXT*)pNext; }
             delete (VkShaderModuleIdentifierEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_GEOMETRY_AABB_NV:
+            { MarshalVkGeometryAABBNV owned; owned.s = *(VkGeometryAABBNV*)pNext; }
             delete (VkGeometryAABBNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ZERO_INITIALIZE_WORKGROUP_MEMORY_FEATURES:
+            { MarshalVkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures owned; owned.s = *(VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures*)pNext; }
             delete (VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDERING_FRAGMENT_DENSITY_MAP_ATTACHMENT_INFO_EXT:
+            { MarshalVkRenderingFragmentDensityMapAttachmentInfoEXT owned; owned.s = *(VkRenderingFragmentDensityMapAttachmentInfoEXT*)pNext; }
             delete (VkRenderingFragmentDensityMapAttachmentInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_INDIRECT_COMMANDS_LAYOUT_CREATE_INFO_EXT:
+            { MarshalVkIndirectCommandsLayoutCreateInfoEXT owned; owned.s = *(VkIndirectCommandsLayoutCreateInfoEXT*)pNext; }
             delete (VkIndirectCommandsLayoutCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VALIDATION_CACHE_CREATE_INFO_EXT:
+            { MarshalVkValidationCacheCreateInfoEXT owned; owned.s = *(VkValidationCacheCreateInfoEXT*)pNext; }
             delete (VkValidationCacheCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_SESSION_CREATE_INFO_KHR:
+            { MarshalVkVideoEncodeAV1SessionCreateInfoKHR owned; owned.s = *(VkVideoEncodeAV1SessionCreateInfoKHR*)pNext; }
             delete (VkVideoEncodeAV1SessionCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_5_PROPERTIES:
+            { MarshalVkPhysicalDeviceMaintenance5Properties owned; owned.s = *(VkPhysicalDeviceMaintenance5Properties*)pNext; }
             delete (VkPhysicalDeviceMaintenance5Properties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_H265_PICTURE_INFO_KHR:
+            { MarshalVkVideoDecodeH265PictureInfoKHR owned; owned.s = *(VkVideoDecodeH265PictureInfoKHR*)pNext; }
             delete (VkVideoDecodeH265PictureInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBPASS_SHADING_PROPERTIES_HUAWEI:
+            { MarshalVkPhysicalDeviceSubpassShadingPropertiesHUAWEI owned; owned.s = *(VkPhysicalDeviceSubpassShadingPropertiesHUAWEI*)pNext; }
             delete (VkPhysicalDeviceSubpassShadingPropertiesHUAWEI*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PERFORMANCE_STREAM_MARKER_INFO_INTEL:
+            { MarshalVkPerformanceStreamMarkerInfoINTEL owned; owned.s = *(VkPerformanceStreamMarkerInfoINTEL*)pNext; }
             delete (VkPerformanceStreamMarkerInfoINTEL*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEBUG_MARKER_OBJECT_NAME_INFO_EXT:
+            { MarshalVkDebugMarkerObjectNameInfoEXT owned; owned.s = *(VkDebugMarkerObjectNameInfoEXT*)pNext; }
             delete (VkDebugMarkerObjectNameInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_IMAGE_MEMORY_REQUIREMENTS:
+            { MarshalVkDeviceImageMemoryRequirements owned; owned.s = *(VkDeviceImageMemoryRequirements*)pNext; }
             delete (VkDeviceImageMemoryRequirements*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_RENDERING_INFO:
+            { MarshalVkCommandBufferInheritanceRenderingInfo owned; owned.s = *(VkCommandBufferInheritanceRenderingInfo*)pNext; }
             delete (VkCommandBufferInheritanceRenderingInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_TILE_MEMORY_SIZE_INFO_QCOM:
+            { MarshalVkTileMemorySizeInfoQCOM owned; owned.s = *(VkTileMemorySizeInfoQCOM*)pNext; }
             delete (VkTileMemorySizeInfoQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_GROUP_DEVICE_CREATE_INFO:
+            { MarshalVkDeviceGroupDeviceCreateInfo owned; owned.s = *(VkDeviceGroupDeviceCreateInfo*)pNext; }
             delete (VkDeviceGroupDeviceCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEPTH_CLAMP_ZERO_ONE_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceDepthClampZeroOneFeaturesKHR owned; owned.s = *(VkPhysicalDeviceDepthClampZeroOneFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceDepthClampZeroOneFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDER_PASS_CREATION_CONTROL_EXT:
+            { MarshalVkRenderPassCreationControlEXT owned; owned.s = *(VkRenderPassCreationControlEXT*)pNext; }
             delete (VkRenderPassCreationControlEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_6_PROPERTIES:
+            { MarshalVkPhysicalDeviceMaintenance6Properties owned; owned.s = *(VkPhysicalDeviceMaintenance6Properties*)pNext; }
             delete (VkPhysicalDeviceMaintenance6Properties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO:
+            { MarshalVkPipelineRenderingCreateInfo owned; owned.s = *(VkPipelineRenderingCreateInfo*)pNext; }
             delete (VkPipelineRenderingCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RAY_TRACING_PIPELINE_CREATE_INFO_KHR:
+            { MarshalVkRayTracingPipelineCreateInfoKHR owned; owned.s = *(VkRayTracingPipelineCreateInfoKHR*)pNext; }
             delete (VkRayTracingPipelineCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BUFFER_OPAQUE_CAPTURE_ADDRESS_CREATE_INFO:
+            { MarshalVkBufferOpaqueCaptureAddressCreateInfo owned; owned.s = *(VkBufferOpaqueCaptureAddressCreateInfo*)pNext; }
             delete (VkBufferOpaqueCaptureAddressCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_FRAGMENT_DENSITY_MAP_LAYERED_CREATE_INFO_VALVE:
+            { MarshalVkPipelineFragmentDensityMapLayeredCreateInfoVALVE owned; owned.s = *(VkPipelineFragmentDensityMapLayeredCreateInfoVALVE*)pNext; }
             delete (VkPipelineFragmentDensityMapLayeredCreateInfoVALVE*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_SUBRESOURCE_2:
+            { MarshalVkImageSubresource2 owned; owned.s = *(VkImageSubresource2*)pNext; }
             delete (VkImageSubresource2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_DECOMPRESSION_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceMemoryDecompressionPropertiesEXT owned; owned.s = *(VkPhysicalDeviceMemoryDecompressionPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceMemoryDecompressionPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO:
+            { MarshalVkPipelineVertexInputStateCreateInfo owned; owned.s = *(VkPipelineVertexInputStateCreateInfo*)pNext; }
             delete (VkPipelineVertexInputStateCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MESH_SHADER_PROPERTIES_NV:
+            { MarshalVkPhysicalDeviceMeshShaderPropertiesNV owned; owned.s = *(VkPhysicalDeviceMeshShaderPropertiesNV*)pNext; }
             delete (VkPhysicalDeviceMeshShaderPropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_SESSION_PARAMETERS_ADD_INFO_KHR:
+            { MarshalVkVideoEncodeH264SessionParametersAddInfoKHR owned; owned.s = *(VkVideoEncodeH264SessionParametersAddInfoKHR*)pNext; }
             delete (VkVideoEncodeH264SessionParametersAddInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO:
+            { MarshalVkPipelineDepthStencilStateCreateInfo owned; owned.s = *(VkPipelineDepthStencilStateCreateInfo*)pNext; }
             delete (VkPipelineDepthStencilStateCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO:
+            { MarshalVkDeviceQueueCreateInfo owned; owned.s = *(VkDeviceQueueCreateInfo*)pNext; }
             delete (VkDeviceQueueCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DISPLAY_PLANE_CAPABILITIES_2_KHR:
+            { MarshalVkDisplayPlaneCapabilities2KHR owned; owned.s = *(VkDisplayPlaneCapabilities2KHR*)pNext; }
             delete (VkDisplayPlaneCapabilities2KHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CREATE_INFO_KHR:
+            { MarshalVkAccelerationStructureCreateInfoKHR owned; owned.s = *(VkAccelerationStructureCreateInfoKHR*)pNext; }
             delete (VkAccelerationStructureCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_INSTANCES_DATA_KHR:
+            { MarshalVkAccelerationStructureGeometryInstancesDataKHR owned; owned.s = *(VkAccelerationStructureGeometryInstancesDataKHR*)pNext; }
             delete (VkAccelerationStructureGeometryInstancesDataKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LINEAR_COLOR_ATTACHMENT_FEATURES_NV:
+            { MarshalVkPhysicalDeviceLinearColorAttachmentFeaturesNV owned; owned.s = *(VkPhysicalDeviceLinearColorAttachmentFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceLinearColorAttachmentFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_OUT_OF_BAND_QUEUE_TYPE_INFO_NV:
+            { MarshalVkOutOfBandQueueTypeInfoNV owned; owned.s = *(VkOutOfBandQueueTypeInfoNV*)pNext; }
             delete (VkOutOfBandQueueTypeInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FLOAT_CONTROLS_PROPERTIES:
+            { MarshalVkPhysicalDeviceFloatControlsProperties owned; owned.s = *(VkPhysicalDeviceFloatControlsProperties*)pNext; }
             delete (VkPhysicalDeviceFloatControlsProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VALIDATION_FEATURES_EXT:
+            { MarshalVkValidationFeaturesEXT owned; owned.s = *(VkValidationFeaturesEXT*)pNext; }
             delete (VkValidationFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_AV1_CAPABILITIES_KHR:
+            { MarshalVkVideoDecodeAV1CapabilitiesKHR owned; owned.s = *(VkVideoDecodeAV1CapabilitiesKHR*)pNext; }
             delete (VkVideoDecodeAV1CapabilitiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_MEMORY_REQUIREMENTS_INFO_2:
+            { MarshalVkImageMemoryRequirementsInfo2 owned; owned.s = *(VkImageMemoryRequirementsInfo2*)pNext; }
             delete (VkImageMemoryRequirementsInfo2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_PROFILE_INFO_KHR:
+            { MarshalVkVideoEncodeH264ProfileInfoKHR owned; owned.s = *(VkVideoEncodeH264ProfileInfoKHR*)pNext; }
             delete (VkVideoEncodeH264ProfileInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_OPAQUE_CAPTURE_DESCRIPTOR_DATA_CREATE_INFO_EXT:
+            { MarshalVkOpaqueCaptureDescriptorDataCreateInfoEXT owned; owned.s = *(VkOpaqueCaptureDescriptorDataCreateInfoEXT*)pNext; }
             delete (VkOpaqueCaptureDescriptorDataCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COPY_IMAGE_TO_IMAGE_INFO:
+            { MarshalVkCopyImageToImageInfo owned; owned.s = *(VkCopyImageToImageInfo*)pNext; }
             delete (VkCopyImageToImageInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DYNAMIC_RENDERING_LOCAL_READ_FEATURES:
+            { MarshalVkPhysicalDeviceDynamicRenderingLocalReadFeatures owned; owned.s = *(VkPhysicalDeviceDynamicRenderingLocalReadFeatures*)pNext; }
             delete (VkPhysicalDeviceDynamicRenderingLocalReadFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_MEMORY_REQUIREMENTS_INFO_NV:
+            { MarshalVkAccelerationStructureMemoryRequirementsInfoNV owned; owned.s = *(VkAccelerationStructureMemoryRequirementsInfoNV*)pNext; }
             delete (VkAccelerationStructureMemoryRequirementsInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_OPTICAL_FLOW_SESSION_CREATE_PRIVATE_DATA_INFO_NV:
+            { MarshalVkOpticalFlowSessionCreatePrivateDataInfoNV owned; owned.s = *(VkOpticalFlowSessionCreatePrivateDataInfoNV*)pNext; }
             delete (VkOpticalFlowSessionCreatePrivateDataInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RAY_TRACING_SHADER_GROUP_CREATE_INFO_NV:
+            { MarshalVkRayTracingShaderGroupCreateInfoNV owned; owned.s = *(VkRayTracingShaderGroupCreateInfoNV*)pNext; }
             delete (VkRayTracingShaderGroupCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEBUG_REPORT_CALLBACK_CREATE_INFO_EXT:
+            { MarshalVkDebugReportCallbackCreateInfoEXT owned; owned.s = *(VkDebugReportCallbackCreateInfoEXT*)pNext; }
             delete (VkDebugReportCallbackCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TILE_SHADING_PROPERTIES_QCOM:
+            { MarshalVkPhysicalDeviceTileShadingPropertiesQCOM owned; owned.s = *(VkPhysicalDeviceTileShadingPropertiesQCOM*)pNext; }
             delete (VkPhysicalDeviceTileShadingPropertiesQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_2_FEATURES_NV:
+            { MarshalVkPhysicalDeviceCooperativeMatrix2FeaturesNV owned; owned.s = *(VkPhysicalDeviceCooperativeMatrix2FeaturesNV*)pNext; }
             delete (VkPhysicalDeviceCooperativeMatrix2FeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TOOL_PROPERTIES:
+            { MarshalVkPhysicalDeviceToolProperties owned; owned.s = *(VkPhysicalDeviceToolProperties*)pNext; }
             delete (VkPhysicalDeviceToolProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CONSERVATIVE_RASTERIZATION_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceConservativeRasterizationPropertiesEXT owned; owned.s = *(VkPhysicalDeviceConservativeRasterizationPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceConservativeRasterizationPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_SPARSE_MEMORY_REQUIREMENTS_INFO_2:
+            { MarshalVkImageSparseMemoryRequirementsInfo2 owned; owned.s = *(VkImageSparseMemoryRequirementsInfo2*)pNext; }
             delete (VkImageSparseMemoryRequirementsInfo2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET:
+            { MarshalVkWriteDescriptorSet owned; owned.s = *(VkWriteDescriptorSet*)pNext; }
             delete (VkWriteDescriptorSet*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ATTACHMENT_FEEDBACK_LOOP_INFO_EXT:
+            { MarshalVkAttachmentFeedbackLoopInfoEXT owned; owned.s = *(VkAttachmentFeedbackLoopInfoEXT*)pNext; }
             delete (VkAttachmentFeedbackLoopInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_PROPERTIES:
+            { MarshalVkPhysicalDeviceTimelineSemaphoreProperties owned; owned.s = *(VkPhysicalDeviceTimelineSemaphoreProperties*)pNext; }
             delete (VkPhysicalDeviceTimelineSemaphoreProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PER_STAGE_DESCRIPTOR_SET_FEATURES_NV:
+            { MarshalVkPhysicalDevicePerStageDescriptorSetFeaturesNV owned; owned.s = *(VkPhysicalDevicePerStageDescriptorSetFeaturesNV*)pNext; }
             delete (VkPhysicalDevicePerStageDescriptorSetFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO:
+            { MarshalVkRenderPassCreateInfo owned; owned.s = *(VkRenderPassCreateInfo*)pNext; }
             delete (VkRenderPassCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H265_QUALITY_LEVEL_PROPERTIES_KHR:
+            { MarshalVkVideoEncodeH265QualityLevelPropertiesKHR owned; owned.s = *(VkVideoEncodeH265QualityLevelPropertiesKHR*)pNext; }
             delete (VkVideoEncodeH265QualityLevelPropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_ENUMS_PROPERTIES_NV:
+            { MarshalVkPhysicalDeviceFragmentShadingRateEnumsPropertiesNV owned; owned.s = *(VkPhysicalDeviceFragmentShadingRateEnumsPropertiesNV*)pNext; }
             delete (VkPhysicalDeviceFragmentShadingRateEnumsPropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FMA_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceShaderFmaFeaturesKHR owned; owned.s = *(VkPhysicalDeviceShaderFmaFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceShaderFmaFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RENDER_PASS_STRIPED_PROPERTIES_ARM:
+            { MarshalVkPhysicalDeviceRenderPassStripedPropertiesARM owned; owned.s = *(VkPhysicalDeviceRenderPassStripedPropertiesARM*)pNext; }
             delete (VkPhysicalDeviceRenderPassStripedPropertiesARM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEDICATED_ALLOCATION_IMAGE_CREATE_INFO_NV:
+            { MarshalVkDedicatedAllocationImageCreateInfoNV owned; owned.s = *(VkDedicatedAllocationImageCreateInfoNV*)pNext; }
             delete (VkDedicatedAllocationImageCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CREATE_INFO_NV:
+            { MarshalVkAccelerationStructureCreateInfoNV owned; owned.s = *(VkAccelerationStructureCreateInfoNV*)pNext; }
             delete (VkAccelerationStructureCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEPTH_CLAMP_CONTROL_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceDepthClampControlFeaturesEXT owned; owned.s = *(VkPhysicalDeviceDepthClampControlFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceDepthClampControlFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MEMORY_BARRIER:
+            { MarshalVkMemoryBarrier owned; owned.s = *(VkMemoryBarrier*)pNext; }
             delete (VkMemoryBarrier*)pNext;
             break;
         case VK_STRUCTURE_TYPE_FRAME_BOUNDARY_EXT:
+            { MarshalVkFrameBoundaryEXT owned; owned.s = *(VkFrameBoundaryEXT*)pNext; }
             delete (VkFrameBoundaryEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BIND_IMAGE_PLANE_MEMORY_INFO:
+            { MarshalVkBindImagePlaneMemoryInfo owned; owned.s = *(VkBindImagePlaneMemoryInfo*)pNext; }
             delete (VkBindImagePlaneMemoryInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SURFACE_PRESENT_MODE_COMPATIBILITY_KHR:
+            { MarshalVkSurfacePresentModeCompatibilityKHR owned; owned.s = *(VkSurfacePresentModeCompatibilityKHR*)pNext; }
             delete (VkSurfacePresentModeCompatibilityKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COLOR_WRITE_ENABLE_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceColorWriteEnableFeaturesEXT owned; owned.s = *(VkPhysicalDeviceColorWriteEnableFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceColorWriteEnableFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_REQUIRED_SUBGROUP_SIZE_CREATE_INFO:
+            { MarshalVkPipelineShaderStageRequiredSubgroupSizeCreateInfo owned; owned.s = *(VkPipelineShaderStageRequiredSubgroupSizeCreateInfo*)pNext; }
             delete (VkPipelineShaderStageRequiredSubgroupSizeCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PUSH_CONSTANTS_INFO:
+            { MarshalVkPushConstantsInfo owned; owned.s = *(VkPushConstantsInfo*)pNext; }
             delete (VkPushConstantsInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO:
+            { MarshalVkCommandBufferSubmitInfo owned; owned.s = *(VkCommandBufferSubmitInfo*)pNext; }
             delete (VkCommandBufferSubmitInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_WRITE_INDIRECT_EXECUTION_SET_PIPELINE_EXT:
+            { MarshalVkWriteIndirectExecutionSetPipelineEXT owned; owned.s = *(VkWriteIndirectExecutionSetPipelineEXT*)pNext; }
             delete (VkWriteIndirectExecutionSetPipelineEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COPY_MEMORY_TO_MICROMAP_INFO_EXT:
+            { MarshalVkCopyMemoryToMicromapInfoEXT owned; owned.s = *(VkCopyMemoryToMicromapInfoEXT*)pNext; }
             delete (VkCopyMemoryToMicromapInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_H264_PROFILE_INFO_KHR:
+            { MarshalVkVideoDecodeH264ProfileInfoKHR owned; owned.s = *(VkVideoDecodeH264ProfileInfoKHR*)pNext; }
             delete (VkVideoDecodeH264ProfileInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ATTRIBUTE_DIVISOR_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceVertexAttributeDivisorPropertiesEXT owned; owned.s = *(VkPhysicalDeviceVertexAttributeDivisorPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceVertexAttributeDivisorPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_STREAM_CREATE_INFO_EXT:
+            { MarshalVkPipelineRasterizationStateStreamCreateInfoEXT owned; owned.s = *(VkPipelineRasterizationStateStreamCreateInfoEXT*)pNext; }
             delete (VkPipelineRasterizationStateStreamCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_IMAGE_ATOMIC_INT64_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceShaderImageAtomicInt64FeaturesEXT owned; owned.s = *(VkPhysicalDeviceShaderImageAtomicInt64FeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceShaderImageAtomicInt64FeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_NV:
+            { MarshalVkPhysicalDeviceCooperativeVectorFeaturesNV owned; owned.s = *(VkPhysicalDeviceCooperativeVectorFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceCooperativeVectorFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVES_GENERATED_QUERY_FEATURES_EXT:
+            { MarshalVkPhysicalDevicePrimitivesGeneratedQueryFeaturesEXT owned; owned.s = *(VkPhysicalDevicePrimitivesGeneratedQueryFeaturesEXT*)pNext; }
             delete (VkPhysicalDevicePrimitivesGeneratedQueryFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ANTI_LAG_FEATURES_AMD:
+            { MarshalVkPhysicalDeviceAntiLagFeaturesAMD owned; owned.s = *(VkPhysicalDeviceAntiLagFeaturesAMD*)pNext; }
             delete (VkPhysicalDeviceAntiLagFeaturesAMD*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_COVERAGE_MODULATION_STATE_CREATE_INFO_NV:
+            { MarshalVkPipelineCoverageModulationStateCreateInfoNV owned; owned.s = *(VkPipelineCoverageModulationStateCreateInfoNV*)pNext; }
             delete (VkPipelineCoverageModulationStateCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SWAPCHAIN_LATENCY_CREATE_INFO_NV:
+            { MarshalVkSwapchainLatencyCreateInfoNV owned; owned.s = *(VkSwapchainLatencyCreateInfoNV*)pNext; }
             delete (VkSwapchainLatencyCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEBUG_MARKER_MARKER_INFO_EXT:
+            { MarshalVkDebugMarkerMarkerInfoEXT owned; owned.s = *(VkDebugMarkerMarkerInfoEXT*)pNext; }
             delete (VkDebugMarkerMarkerInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BIND_DESCRIPTOR_BUFFER_EMBEDDED_SAMPLERS_INFO_EXT:
+            { MarshalVkBindDescriptorBufferEmbeddedSamplersInfoEXT owned; owned.s = *(VkBindDescriptorBufferEmbeddedSamplersInfoEXT*)pNext; }
             delete (VkBindDescriptorBufferEmbeddedSamplersInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PUSH_DESCRIPTOR_SET_INFO:
+            { MarshalVkPushDescriptorSetInfo owned; owned.s = *(VkPushDescriptorSetInfo*)pNext; }
             delete (VkPushDescriptorSetInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROTECTED_MEMORY_FEATURES:
+            { MarshalVkPhysicalDeviceProtectedMemoryFeatures owned; owned.s = *(VkPhysicalDeviceProtectedMemoryFeatures*)pNext; }
             delete (VkPhysicalDeviceProtectedMemoryFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2:
+            { MarshalVkPhysicalDeviceMemoryProperties2 owned; owned.s = *(VkPhysicalDeviceMemoryProperties2*)pNext; }
             delete (VkPhysicalDeviceMemoryProperties2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MEMORY_BARRIER_ACCESS_FLAGS_3_KHR:
+            { MarshalVkMemoryBarrierAccessFlags3KHR owned; owned.s = *(VkMemoryBarrierAccessFlags3KHR*)pNext; }
             delete (VkMemoryBarrierAccessFlags3KHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MODULE_IDENTIFIER_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceShaderModuleIdentifierFeaturesEXT owned; owned.s = *(VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_BUFFER_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceDescriptorBufferPropertiesEXT owned; owned.s = *(VkPhysicalDeviceDescriptorBufferPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceDescriptorBufferPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTIVIEW_FEATURES:
+            { MarshalVkPhysicalDeviceMultiviewFeatures owned; owned.s = *(VkPhysicalDeviceMultiviewFeatures*)pNext; }
             delete (VkPhysicalDeviceMultiviewFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H265_DPB_SLOT_INFO_KHR:
+            { MarshalVkVideoEncodeH265DpbSlotInfoKHR owned; owned.s = *(VkVideoEncodeH265DpbSlotInfoKHR*)pNext; }
             delete (VkVideoEncodeH265DpbSlotInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_PROFILE_INFO_KHR:
+            { MarshalVkVideoProfileInfoKHR owned; owned.s = *(VkVideoProfileInfoKHR*)pNext; }
             delete (VkVideoProfileInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PER_TILE_BEGIN_INFO_QCOM:
+            { MarshalVkPerTileBeginInfoQCOM owned; owned.s = *(VkPerTileBeginInfoQCOM*)pNext; }
             delete (VkPerTileBeginInfoQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_CAPABILITIES_KHR:
+            { MarshalVkVideoCapabilitiesKHR owned; owned.s = *(VkVideoCapabilitiesKHR*)pNext; }
             delete (VkVideoCapabilitiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ATTACHMENT_SAMPLE_COUNT_INFO_AMD:
+            { MarshalVkAttachmentSampleCountInfoAMD owned; owned.s = *(VkAttachmentSampleCountInfoAMD*)pNext; }
             delete (VkAttachmentSampleCountInfoAMD*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PRESENT_TIMING_INFO_EXT:
+            { MarshalVkPresentTimingInfoEXT owned; owned.s = *(VkPresentTimingInfoEXT*)pNext; }
             delete (VkPresentTimingInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV:
+            { MarshalVkConvertCooperativeVectorMatrixInfoNV owned; owned.s = *(VkConvertCooperativeVectorMatrixInfoNV*)pNext; }
             delete (VkConvertCooperativeVectorMatrixInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BUFFER_CAPTURE_DESCRIPTOR_DATA_INFO_EXT:
+            { MarshalVkBufferCaptureDescriptorDataInfoEXT owned; owned.s = *(VkBufferCaptureDescriptorDataInfoEXT*)pNext; }
             delete (VkBufferCaptureDescriptorDataInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXCLUSIVE_SCISSOR_FEATURES_NV:
+            { MarshalVkPhysicalDeviceExclusiveScissorFeaturesNV owned; owned.s = *(VkPhysicalDeviceExclusiveScissorFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceExclusiveScissorFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VERTEX_INPUT_ATTRIBUTE_DESCRIPTION_2_EXT:
+            { MarshalVkVertexInputAttributeDescription2EXT owned; owned.s = *(VkVertexInputAttributeDescription2EXT*)pNext; }
             delete (VkVertexInputAttributeDescription2EXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO:
+            { MarshalVkDescriptorSetAllocateInfo owned; owned.s = *(VkDescriptorSetAllocateInfo*)pNext; }
             delete (VkDescriptorSetAllocateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GRAPHICS_PIPELINE_LIBRARY_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT owned; owned.s = *(VkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_CREATE_INFO_KHR:
+            { MarshalVkPipelineCreateInfoKHR owned; owned.s = *(VkPipelineCreateInfoKHR*)pNext; }
             delete (VkPipelineCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO:
+            { MarshalVkImageCreateInfo owned; owned.s = *(VkImageCreateInfo*)pNext; }
             delete (VkImageCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SM_BUILTINS_PROPERTIES_NV:
+            { MarshalVkPhysicalDeviceShaderSMBuiltinsPropertiesNV owned; owned.s = *(VkPhysicalDeviceShaderSMBuiltinsPropertiesNV*)pNext; }
             delete (VkPhysicalDeviceShaderSMBuiltinsPropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CUBIC_WEIGHTS_FEATURES_QCOM:
+            { MarshalVkPhysicalDeviceCubicWeightsFeaturesQCOM owned; owned.s = *(VkPhysicalDeviceCubicWeightsFeaturesQCOM*)pNext; }
             delete (VkPhysicalDeviceCubicWeightsFeaturesQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TILE_MEMORY_HEAP_FEATURES_QCOM:
+            { MarshalVkPhysicalDeviceTileMemoryHeapFeaturesQCOM owned; owned.s = *(VkPhysicalDeviceTileMemoryHeapFeaturesQCOM*)pNext; }
             delete (VkPhysicalDeviceTileMemoryHeapFeaturesQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PCI_BUS_INFO_PROPERTIES_EXT:
+            { MarshalVkPhysicalDevicePCIBusInfoPropertiesEXT owned; owned.s = *(VkPhysicalDevicePCIBusInfoPropertiesEXT*)pNext; }
             delete (VkPhysicalDevicePCIBusInfoPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_PICTURE_RESOURCE_INFO_KHR:
+            { MarshalVkVideoPictureResourceInfoKHR owned; owned.s = *(VkVideoPictureResourceInfoKHR*)pNext; }
             delete (VkVideoPictureResourceInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_EXECUTABLE_PROPERTIES_KHR:
+            { MarshalVkPipelineExecutablePropertiesKHR owned; owned.s = *(VkPipelineExecutablePropertiesKHR*)pNext; }
             delete (VkPipelineExecutablePropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_GROUP_RENDER_PASS_BEGIN_INFO:
+            { MarshalVkDeviceGroupRenderPassBeginInfo owned; owned.s = *(VkDeviceGroupRenderPassBeginInfo*)pNext; }
             delete (VkDeviceGroupRenderPassBeginInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACQUIRE_PROFILING_LOCK_INFO_KHR:
+            { MarshalVkAcquireProfilingLockInfoKHR owned; owned.s = *(VkAcquireProfilingLockInfoKHR*)pNext; }
             delete (VkAcquireProfilingLockInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COPY_DESCRIPTOR_SET:
+            { MarshalVkCopyDescriptorSet owned; owned.s = *(VkCopyDescriptorSet*)pNext; }
             delete (VkCopyDescriptorSet*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CLUSTER_CULLING_SHADER_PROPERTIES_HUAWEI:
+            { MarshalVkPhysicalDeviceClusterCullingShaderPropertiesHUAWEI owned; owned.s = *(VkPhysicalDeviceClusterCullingShaderPropertiesHUAWEI*)pNext; }
             delete (VkPhysicalDeviceClusterCullingShaderPropertiesHUAWEI*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_RATE_CONTROL_LAYER_INFO_KHR:
+            { MarshalVkVideoEncodeRateControlLayerInfoKHR owned; owned.s = *(VkVideoEncodeRateControlLayerInfoKHR*)pNext; }
             delete (VkVideoEncodeRateControlLayerInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_PROPERTIES_KHR:
+            { MarshalVkPhysicalDeviceAccelerationStructurePropertiesKHR owned; owned.s = *(VkPhysicalDeviceAccelerationStructurePropertiesKHR*)pNext; }
             delete (VkPhysicalDeviceAccelerationStructurePropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_PROPERTIES_NV:
+            { MarshalVkPhysicalDeviceCooperativeMatrixPropertiesNV owned; owned.s = *(VkPhysicalDeviceCooperativeMatrixPropertiesNV*)pNext; }
             delete (VkPhysicalDeviceCooperativeMatrixPropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SAMPLER_REDUCTION_MODE_CREATE_INFO:
+            { MarshalVkSamplerReductionModeCreateInfo owned; owned.s = *(VkSamplerReductionModeCreateInfo*)pNext; }
             delete (VkSamplerReductionModeCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COPY_MEMORY_TO_ACCELERATION_STRUCTURE_INFO_KHR:
+            { MarshalVkCopyMemoryToAccelerationStructureInfoKHR owned; owned.s = *(VkCopyMemoryToAccelerationStructureInfoKHR*)pNext; }
             delete (VkCopyMemoryToAccelerationStructureInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DESCRIPTOR_SET_VARIABLE_DESCRIPTOR_COUNT_LAYOUT_SUPPORT:
+            { MarshalVkDescriptorSetVariableDescriptorCountLayoutSupport owned; owned.s = *(VkDescriptorSetVariableDescriptorCountLayoutSupport*)pNext; }
             delete (VkDescriptorSetVariableDescriptorCountLayoutSupport*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SAMPLER_BLOCK_MATCH_WINDOW_CREATE_INFO_QCOM:
+            { MarshalVkSamplerBlockMatchWindowCreateInfoQCOM owned; owned.s = *(VkSamplerBlockMatchWindowCreateInfoQCOM*)pNext; }
             delete (VkSamplerBlockMatchWindowCreateInfoQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PERFORMANCE_CONFIGURATION_ACQUIRE_INFO_INTEL:
+            { MarshalVkPerformanceConfigurationAcquireInfoINTEL owned; owned.s = *(VkPerformanceConfigurationAcquireInfoINTEL*)pNext; }
             delete (VkPerformanceConfigurationAcquireInfoINTEL*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER:
+            { MarshalVkImageMemoryBarrier owned; owned.s = *(VkImageMemoryBarrier*)pNext; }
             delete (VkImageMemoryBarrier*)pNext;
             break;
         case VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_BUFFER_CREATE_INFO:
+            { MarshalVkExternalMemoryBufferCreateInfo owned; owned.s = *(VkExternalMemoryBufferCreateInfo*)pNext; }
             delete (VkExternalMemoryBufferCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_UNIFIED_IMAGE_LAYOUTS_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceUnifiedImageLayoutsFeaturesKHR owned; owned.s = *(VkPhysicalDeviceUnifiedImageLayoutsFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceUnifiedImageLayoutsFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_INDIRECT_COMMANDS_LAYOUT_TOKEN_NV:
+            { MarshalVkIndirectCommandsLayoutTokenNV owned; owned.s = *(VkIndirectCommandsLayoutTokenNV*)pNext; }
             delete (VkIndirectCommandsLayoutTokenNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_QUEUE_FAMILY_CHECKPOINT_PROPERTIES_2_NV:
+            { MarshalVkQueueFamilyCheckpointProperties2NV owned; owned.s = *(VkQueueFamilyCheckpointProperties2NV*)pNext; }
             delete (VkQueueFamilyCheckpointProperties2NV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COMMAND_BUFFER_INHERITANCE_FEATURES_NV:
+            { MarshalVkPhysicalDeviceCommandBufferInheritanceFeaturesNV owned; owned.s = *(VkPhysicalDeviceCommandBufferInheritanceFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceCommandBufferInheritanceFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BIND_ACCELERATION_STRUCTURE_MEMORY_INFO_NV:
+            { MarshalVkBindAccelerationStructureMemoryInfoNV owned; owned.s = *(VkBindAccelerationStructureMemoryInfoNV*)pNext; }
             delete (VkBindAccelerationStructureMemoryInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_QUALITY_LEVEL_PROPERTIES_KHR:
+            { MarshalVkVideoEncodeH264QualityLevelPropertiesKHR owned; owned.s = *(VkVideoEncodeH264QualityLevelPropertiesKHR*)pNext; }
             delete (VkVideoEncodeH264QualityLevelPropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_4444_FORMATS_FEATURES_EXT:
+            { MarshalVkPhysicalDevice4444FormatsFeaturesEXT owned; owned.s = *(VkPhysicalDevice4444FormatsFeaturesEXT*)pNext; }
             delete (VkPhysicalDevice4444FormatsFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_CU_LAUNCH_INFO_NVX:
+            { MarshalVkCuLaunchInfoNVX owned; owned.s = *(VkCuLaunchInfoNVX*)pNext; }
             delete (VkCuLaunchInfoNVX*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PRESENT_REGIONS_KHR:
+            { MarshalVkPresentRegionsKHR owned; owned.s = *(VkPresentRegionsKHR*)pNext; }
             delete (VkPresentRegionsKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SHADER_CREATE_INFO_EXT:
+            { MarshalVkShaderCreateInfoEXT owned; owned.s = *(VkShaderCreateInfoEXT*)pNext; }
             delete (VkShaderCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_NON_SEAMLESS_CUBE_MAP_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceNonSeamlessCubeMapFeaturesEXT owned; owned.s = *(VkPhysicalDeviceNonSeamlessCubeMapFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceNonSeamlessCubeMapFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_OPTICAL_FLOW_SESSION_CREATE_INFO_NV:
+            { MarshalVkOpticalFlowSessionCreateInfoNV owned; owned.s = *(VkOpticalFlowSessionCreateInfoNV*)pNext; }
             delete (VkOpticalFlowSessionCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_COMPRESSION_CONTROL_EXT:
+            { MarshalVkImageCompressionControlEXT owned; owned.s = *(VkImageCompressionControlEXT*)pNext; }
             delete (VkImageCompressionControlEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_EXPORT_SEMAPHORE_CREATE_INFO:
+            { MarshalVkExportSemaphoreCreateInfo owned; owned.s = *(VkExportSemaphoreCreateInfo*)pNext; }
             delete (VkExportSemaphoreCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_DPB_SLOT_INFO_KHR:
+            { MarshalVkVideoEncodeAV1DpbSlotInfoKHR owned; owned.s = *(VkVideoEncodeAV1DpbSlotInfoKHR*)pNext; }
             delete (VkVideoEncodeAV1DpbSlotInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H265_SESSION_PARAMETERS_GET_INFO_KHR:
+            { MarshalVkVideoEncodeH265SessionParametersGetInfoKHR owned; owned.s = *(VkVideoEncodeH265SessionParametersGetInfoKHR*)pNext; }
             delete (VkVideoEncodeH265SessionParametersGetInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_QUANTIZATION_MAP_INFO_KHR:
+            { MarshalVkVideoEncodeQuantizationMapInfoKHR owned; owned.s = *(VkVideoEncodeQuantizationMapInfoKHR*)pNext; }
             delete (VkVideoEncodeQuantizationMapInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TEXTURE_COMPRESSION_ASTC_HDR_FEATURES:
+            { MarshalVkPhysicalDeviceTextureCompressionASTCHDRFeatures owned; owned.s = *(VkPhysicalDeviceTextureCompressionASTCHDRFeatures*)pNext; }
             delete (VkPhysicalDeviceTextureCompressionASTCHDRFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO:
+            { MarshalVkPipelineRasterizationStateCreateInfo owned; owned.s = *(VkPipelineRasterizationStateCreateInfo*)pNext; }
             delete (VkPipelineRasterizationStateCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDER_PASS_FRAGMENT_DENSITY_MAP_OFFSET_END_INFO_EXT:
+            { MarshalVkRenderPassFragmentDensityMapOffsetEndInfoEXT owned; owned.s = *(VkRenderPassFragmentDensityMapOffsetEndInfoEXT*)pNext; }
             delete (VkRenderPassFragmentDensityMapOffsetEndInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2:
+            { MarshalVkImageMemoryBarrier2 owned; owned.s = *(VkImageMemoryBarrier2*)pNext; }
             delete (VkImageMemoryBarrier2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_QUANTIZATION_MAP_SESSION_PARAMETERS_CREATE_INFO_KHR:
+            { MarshalVkVideoEncodeQuantizationMapSessionParametersCreateInfoKHR owned; owned.s = *(VkVideoEncodeQuantizationMapSessionParametersCreateInfoKHR*)pNext; }
             delete (VkVideoEncodeQuantizationMapSessionParametersCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_PROPERTIES_KHR:
+            { MarshalVkPhysicalDeviceCooperativeMatrixPropertiesKHR owned; owned.s = *(VkPhysicalDeviceCooperativeMatrixPropertiesKHR*)pNext; }
             delete (VkPhysicalDeviceCooperativeMatrixPropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SWAPCHAIN_COUNTER_CREATE_INFO_EXT:
+            { MarshalVkSwapchainCounterCreateInfoEXT owned; owned.s = *(VkSwapchainCounterCreateInfoEXT*)pNext; }
             delete (VkSwapchainCounterCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TILE_PROPERTIES_FEATURES_QCOM:
+            { MarshalVkPhysicalDeviceTilePropertiesFeaturesQCOM owned; owned.s = *(VkPhysicalDeviceTilePropertiesFeaturesQCOM*)pNext; }
             delete (VkPhysicalDeviceTilePropertiesFeaturesQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_TILE_IMAGE_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceShaderTileImagePropertiesEXT owned; owned.s = *(VkPhysicalDeviceShaderTileImagePropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceShaderTileImagePropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_CACHE_INCREMENTAL_MODE_FEATURES_SEC:
+            { MarshalVkPhysicalDevicePipelineCacheIncrementalModeFeaturesSEC owned; owned.s = *(VkPhysicalDevicePipelineCacheIncrementalModeFeaturesSEC*)pNext; }
             delete (VkPhysicalDevicePipelineCacheIncrementalModeFeaturesSEC*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_VIEW_SAMPLE_WEIGHT_CREATE_INFO_QCOM:
+            { MarshalVkImageViewSampleWeightCreateInfoQCOM owned; owned.s = *(VkImageViewSampleWeightCreateInfoQCOM*)pNext; }
             delete (VkImageViewSampleWeightCreateInfoQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MULTISAMPLE_PROPERTIES_EXT:
+            { MarshalVkMultisamplePropertiesEXT owned; owned.s = *(VkMultisamplePropertiesEXT*)pNext; }
             delete (VkMultisamplePropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_RATE_CONTROL_INFO_KHR:
+            { MarshalVkVideoEncodeAV1RateControlInfoKHR owned; owned.s = *(VkVideoEncodeAV1RateControlInfoKHR*)pNext; }
             delete (VkVideoEncodeAV1RateControlInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_PROCESSING_2_PROPERTIES_QCOM:
+            { MarshalVkPhysicalDeviceImageProcessing2PropertiesQCOM owned; owned.s = *(VkPhysicalDeviceImageProcessing2PropertiesQCOM*)pNext; }
             delete (VkPhysicalDeviceImageProcessing2PropertiesQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GRAPHICS_PIPELINE_LIBRARY_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT owned; owned.s = *(VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BUFFER_IMAGE_COPY_2:
+            { MarshalVkBufferImageCopy2 owned; owned.s = *(VkBufferImageCopy2*)pNext; }
             delete (VkBufferImageCopy2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MEMORY_PRIORITY_ALLOCATE_INFO_EXT:
+            { MarshalVkMemoryPriorityAllocateInfoEXT owned; owned.s = *(VkMemoryPriorityAllocateInfoEXT*)pNext; }
             delete (VkMemoryPriorityAllocateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SUBPASS_RESOLVE_PERFORMANCE_QUERY_EXT:
+            { MarshalVkSubpassResolvePerformanceQueryEXT owned; owned.s = *(VkSubpassResolvePerformanceQueryEXT*)pNext; }
             delete (VkSubpassResolvePerformanceQueryEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_EXTERNAL_COMPUTE_QUEUE_CREATE_INFO_NV:
+            { MarshalVkExternalComputeQueueCreateInfoNV owned; owned.s = *(VkExternalComputeQueueCreateInfoNV*)pNext; }
             delete (VkExternalComputeQueueCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO:
+            { MarshalVkCommandBufferBeginInfo owned; owned.s = *(VkCommandBufferBeginInfo*)pNext; }
             delete (VkCommandBufferBeginInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_DRAW_PARAMETERS_FEATURES:
+            { MarshalVkPhysicalDeviceShaderDrawParametersFeatures owned; owned.s = *(VkPhysicalDeviceShaderDrawParametersFeatures*)pNext; }
             delete (VkPhysicalDeviceShaderDrawParametersFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTIVIEW_PROPERTIES:
+            { MarshalVkPhysicalDeviceMultiviewProperties owned; owned.s = *(VkPhysicalDeviceMultiviewProperties*)pNext; }
             delete (VkPhysicalDeviceMultiviewProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LAYERED_DRIVER_PROPERTIES_MSFT:
+            { MarshalVkPhysicalDeviceLayeredDriverPropertiesMSFT owned; owned.s = *(VkPhysicalDeviceLayeredDriverPropertiesMSFT*)pNext; }
             delete (VkPhysicalDeviceLayeredDriverPropertiesMSFT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TEXEL_BUFFER_ALIGNMENT_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceTexelBufferAlignmentFeaturesEXT owned; owned.s = *(VkPhysicalDeviceTexelBufferAlignmentFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceTexelBufferAlignmentFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEPTH_CLIP_CONTROL_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceDepthClipControlFeaturesEXT owned; owned.s = *(VkPhysicalDeviceDepthClipControlFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceDepthClipControlFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RELEASE_SWAPCHAIN_IMAGES_INFO_KHR:
+            { MarshalVkReleaseSwapchainImagesInfoKHR owned; owned.s = *(VkReleaseSwapchainImagesInfoKHR*)pNext; }
             delete (VkReleaseSwapchainImagesInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_REPRESENTATIVE_FRAGMENT_TEST_STATE_CREATE_INFO_NV:
+            { MarshalVkPipelineRepresentativeFragmentTestStateCreateInfoNV owned; owned.s = *(VkPipelineRepresentativeFragmentTestStateCreateInfoNV*)pNext; }
             delete (VkPipelineRepresentativeFragmentTestStateCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_INTRA_REFRESH_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceVideoEncodeIntraRefreshFeaturesKHR owned; owned.s = *(VkPhysicalDeviceVideoEncodeIntraRefreshFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceVideoEncodeIntraRefreshFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_LIBRARY_GROUP_HANDLES_FEATURES_EXT:
+            { MarshalVkPhysicalDevicePipelineLibraryGroupHandlesFeaturesEXT owned; owned.s = *(VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesEXT*)pNext; }
             delete (VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SAMPLER_FILTER_MINMAX_PROPERTIES:
+            { MarshalVkPhysicalDeviceSamplerFilterMinmaxProperties owned; owned.s = *(VkPhysicalDeviceSamplerFilterMinmaxProperties*)pNext; }
             delete (VkPhysicalDeviceSamplerFilterMinmaxProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_BARRIER_FEATURES_NV:
+            { MarshalVkPhysicalDevicePresentBarrierFeaturesNV owned; owned.s = *(VkPhysicalDevicePresentBarrierFeaturesNV*)pNext; }
             delete (VkPhysicalDevicePresentBarrierFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SWAPCHAIN_PRESENT_BARRIER_CREATE_INFO_NV:
+            { MarshalVkSwapchainPresentBarrierCreateInfoNV owned; owned.s = *(VkSwapchainPresentBarrierCreateInfoNV*)pNext; }
             delete (VkSwapchainPresentBarrierCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_CAPABILITIES_KHR:
+            { MarshalVkVideoEncodeH264CapabilitiesKHR owned; owned.s = *(VkVideoEncodeH264CapabilitiesKHR*)pNext; }
             delete (VkVideoEncodeH264CapabilitiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_FORMAT_PROPERTIES_2:
+            { MarshalVkImageFormatProperties2 owned; owned.s = *(VkImageFormatProperties2*)pNext; }
             delete (VkImageFormatProperties2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_BUFFER_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceDescriptorBufferFeaturesEXT owned; owned.s = *(VkPhysicalDeviceDescriptorBufferFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceDescriptorBufferFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_OPTICAL_FLOW_FEATURES_NV:
+            { MarshalVkPhysicalDeviceOpticalFlowFeaturesNV owned; owned.s = *(VkPhysicalDeviceOpticalFlowFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceOpticalFlowFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV:
+            { MarshalVkPhysicalDeviceCooperativeVectorPropertiesNV owned; owned.s = *(VkPhysicalDeviceCooperativeVectorPropertiesNV*)pNext; }
             delete (VkPhysicalDeviceCooperativeVectorPropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CUSTOM_BORDER_COLOR_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceCustomBorderColorFeaturesEXT owned; owned.s = *(VkPhysicalDeviceCustomBorderColorFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceCustomBorderColorFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_AV1_DPB_SLOT_INFO_KHR:
+            { MarshalVkVideoDecodeAV1DpbSlotInfoKHR owned; owned.s = *(VkVideoDecodeAV1DpbSlotInfoKHR*)pNext; }
             delete (VkVideoDecodeAV1DpbSlotInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TILE_MEMORY_HEAP_PROPERTIES_QCOM:
+            { MarshalVkPhysicalDeviceTileMemoryHeapPropertiesQCOM owned; owned.s = *(VkPhysicalDeviceTileMemoryHeapPropertiesQCOM*)pNext; }
             delete (VkPhysicalDeviceTileMemoryHeapPropertiesQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_VIEW_USAGE_CREATE_INFO:
+            { MarshalVkImageViewUsageCreateInfo owned; owned.s = *(VkImageViewUsageCreateInfo*)pNext; }
             delete (VkImageViewUsageCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEVICE_GENERATED_COMMANDS_PROPERTIES_NV:
+            { MarshalVkPhysicalDeviceDeviceGeneratedCommandsPropertiesNV owned; owned.s = *(VkPhysicalDeviceDeviceGeneratedCommandsPropertiesNV*)pNext; }
             delete (VkPhysicalDeviceDeviceGeneratedCommandsPropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_COMPRESSION_CONTROL_SWAPCHAIN_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceImageCompressionControlSwapchainFeaturesEXT owned; owned.s = *(VkPhysicalDeviceImageCompressionControlSwapchainFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceImageCompressionControlSwapchainFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTIVIEW_PER_VIEW_VIEWPORTS_FEATURES_QCOM:
+            { MarshalVkPhysicalDeviceMultiviewPerViewViewportsFeaturesQCOM owned; owned.s = *(VkPhysicalDeviceMultiviewPerViewViewportsFeaturesQCOM*)pNext; }
             delete (VkPhysicalDeviceMultiviewPerViewViewportsFeaturesQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DESCRIPTOR_SET_VARIABLE_DESCRIPTOR_COUNT_ALLOCATE_INFO:
+            { MarshalVkDescriptorSetVariableDescriptorCountAllocateInfo owned; owned.s = *(VkDescriptorSetVariableDescriptorCountAllocateInfo*)pNext; }
             delete (VkDescriptorSetVariableDescriptorCountAllocateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_MOTION_INFO_NV:
+            { MarshalVkAccelerationStructureMotionInfoNV owned; owned.s = *(VkAccelerationStructureMotionInfoNV*)pNext; }
             delete (VkAccelerationStructureMotionInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_LINEAR_SWEPT_SPHERES_DATA_NV:
+            { MarshalVkAccelerationStructureGeometryLinearSweptSpheresDataNV owned; owned.s = *(VkAccelerationStructureGeometryLinearSweptSpheresDataNV*)pNext; }
             delete (VkAccelerationStructureGeometryLinearSweptSpheresDataNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_BINARY_CREATE_INFO_KHR:
+            { MarshalVkPipelineBinaryCreateInfoKHR owned; owned.s = *(VkPipelineBinaryCreateInfoKHR*)pNext; }
             delete (VkPipelineBinaryCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SAMPLE_LOCATIONS_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceSampleLocationsPropertiesEXT owned; owned.s = *(VkPhysicalDeviceSampleLocationsPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceSampleLocationsPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_NESTED_COMMAND_BUFFER_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceNestedCommandBufferFeaturesEXT owned; owned.s = *(VkPhysicalDeviceNestedCommandBufferFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceNestedCommandBufferFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BUFFER_COPY_2:
+            { MarshalVkBufferCopy2 owned; owned.s = *(VkBufferCopy2*)pNext; }
             delete (VkBufferCopy2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_POOL_OVERALLOCATION_FEATURES_NV:
+            { MarshalVkPhysicalDeviceDescriptorPoolOverallocationFeaturesNV owned; owned.s = *(VkPhysicalDeviceDescriptorPoolOverallocationFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceDescriptorPoolOverallocationFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MESH_SHADER_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceMeshShaderFeaturesEXT owned; owned.s = *(VkPhysicalDeviceMeshShaderFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceMeshShaderFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO:
+            { MarshalVkDescriptorPoolCreateInfo owned; owned.s = *(VkDescriptorPoolCreateInfo*)pNext; }
             delete (VkDescriptorPoolCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_STENCIL_USAGE_CREATE_INFO:
+            { MarshalVkImageStencilUsageCreateInfo owned; owned.s = *(VkImageStencilUsageCreateInfo*)pNext; }
             delete (VkImageStencilUsageCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_VIEWPORT_SCISSOR_INFO_NV:
+            { MarshalVkCommandBufferInheritanceViewportScissorInfoNV owned; owned.s = *(VkCommandBufferInheritanceViewportScissorInfoNV*)pNext; }
             delete (VkCommandBufferInheritanceViewportScissorInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BLIT_IMAGE_CUBIC_WEIGHTS_INFO_QCOM:
+            { MarshalVkBlitImageCubicWeightsInfoQCOM owned; owned.s = *(VkBlitImageCubicWeightsInfoQCOM*)pNext; }
             delete (VkBlitImageCubicWeightsInfoQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PER_TILE_END_INFO_QCOM:
+            { MarshalVkPerTileEndInfoQCOM owned; owned.s = *(VkPerTileEndInfoQCOM*)pNext; }
             delete (VkPerTileEndInfoQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEBUG_UTILS_OBJECT_TAG_INFO_EXT:
+            { MarshalVkDebugUtilsObjectTagInfoEXT owned; owned.s = *(VkDebugUtilsObjectTagInfoEXT*)pNext; }
             delete (VkDebugUtilsObjectTagInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_H264_INLINE_SESSION_PARAMETERS_INFO_KHR:
+            { MarshalVkVideoDecodeH264InlineSessionParametersInfoKHR owned; owned.s = *(VkVideoDecodeH264InlineSessionParametersInfoKHR*)pNext; }
             delete (VkVideoDecodeH264InlineSessionParametersInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceMultisampledRenderToSingleSampledFeaturesEXT owned; owned.s = *(VkPhysicalDeviceMultisampledRenderToSingleSampledFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceMultisampledRenderToSingleSampledFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_EXECUTABLE_STATISTIC_KHR:
+            { MarshalVkPipelineExecutableStatisticKHR owned; owned.s = *(VkPipelineExecutableStatisticKHR*)pNext; }
             delete (VkPipelineExecutableStatisticKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_WAIT_FEATURES_KHR:
+            { MarshalVkPhysicalDevicePresentWaitFeaturesKHR owned; owned.s = *(VkPhysicalDevicePresentWaitFeaturesKHR*)pNext; }
             delete (VkPhysicalDevicePresentWaitFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_RGB_CONVERSION_FEATURES_VALVE:
+            { MarshalVkPhysicalDeviceVideoEncodeRgbConversionFeaturesVALVE owned; owned.s = *(VkPhysicalDeviceVideoEncodeRgbConversionFeaturesVALVE*)pNext; }
             delete (VkPhysicalDeviceVideoEncodeRgbConversionFeaturesVALVE*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADER_BARYCENTRIC_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceFragmentShaderBarycentricFeaturesKHR owned; owned.s = *(VkPhysicalDeviceFragmentShaderBarycentricFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceFragmentShaderBarycentricFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_2_EXT:
+            { MarshalVkSurfaceCapabilities2EXT owned; owned.s = *(VkSurfaceCapabilities2EXT*)pNext; }
             delete (VkSurfaceCapabilities2EXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MEMORY_HOST_POINTER_PROPERTIES_EXT:
+            { MarshalVkMemoryHostPointerPropertiesEXT owned; owned.s = *(VkMemoryHostPointerPropertiesEXT*)pNext; }
             delete (VkMemoryHostPointerPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_INLINE_QUERY_INFO_KHR:
+            { MarshalVkVideoInlineQueryInfoKHR owned; owned.s = *(VkVideoInlineQueryInfoKHR*)pNext; }
             delete (VkVideoInlineQueryInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PRESENT_ID_KHR:
+            { MarshalVkPresentIdKHR owned; owned.s = *(VkPresentIdKHR*)pNext; }
             delete (VkPresentIdKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_INTEGER_DOT_PRODUCT_FEATURES:
+            { MarshalVkPhysicalDeviceShaderIntegerDotProductFeatures owned; owned.s = *(VkPhysicalDeviceShaderIntegerDotProductFeatures*)pNext; }
             delete (VkPhysicalDeviceShaderIntegerDotProductFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MEMORY_BARRIER_2:
+            { MarshalVkMemoryBarrier2 owned; owned.s = *(VkMemoryBarrier2*)pNext; }
             delete (VkMemoryBarrier2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_SESSION_INTRA_REFRESH_CREATE_INFO_KHR:
+            { MarshalVkVideoEncodeSessionIntraRefreshCreateInfoKHR owned; owned.s = *(VkVideoEncodeSessionIntraRefreshCreateInfoKHR*)pNext; }
             delete (VkVideoEncodeSessionIntraRefreshCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_ID_FEATURES_KHR:
+            { MarshalVkPhysicalDevicePresentIdFeaturesKHR owned; owned.s = *(VkPhysicalDevicePresentIdFeaturesKHR*)pNext; }
             delete (VkPhysicalDevicePresentIdFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_QUALITY_LEVEL_INFO_KHR:
+            { MarshalVkVideoEncodeQualityLevelInfoKHR owned; owned.s = *(VkVideoEncodeQualityLevelInfoKHR*)pNext; }
             delete (VkVideoEncodeQualityLevelInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_ALIGNMENT_CONTROL_PROPERTIES_MESA:
+            { MarshalVkPhysicalDeviceImageAlignmentControlPropertiesMESA owned; owned.s = *(VkPhysicalDeviceImageAlignmentControlPropertiesMESA*)pNext; }
             delete (VkPhysicalDeviceImageAlignmentControlPropertiesMESA*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_EXECUTABLE_PROPERTIES_FEATURES_KHR:
+            { MarshalVkPhysicalDevicePipelineExecutablePropertiesFeaturesKHR owned; owned.s = *(VkPhysicalDevicePipelineExecutablePropertiesFeaturesKHR*)pNext; }
             delete (VkPhysicalDevicePipelineExecutablePropertiesFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_QUEUE_FAMILY_OWNERSHIP_TRANSFER_PROPERTIES_KHR:
+            { MarshalVkQueueFamilyOwnershipTransferPropertiesKHR owned; owned.s = *(VkQueueFamilyOwnershipTransferPropertiesKHR*)pNext; }
             delete (VkQueueFamilyOwnershipTransferPropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_REFERENCE_SLOT_INFO_KHR:
+            { MarshalVkVideoReferenceSlotInfoKHR owned; owned.s = *(VkVideoReferenceSlotInfoKHR*)pNext; }
             delete (VkVideoReferenceSlotInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H265_NALU_SLICE_SEGMENT_INFO_KHR:
+            { MarshalVkVideoEncodeH265NaluSliceSegmentInfoKHR owned; owned.s = *(VkVideoEncodeH265NaluSliceSegmentInfoKHR*)pNext; }
             delete (VkVideoEncodeH265NaluSliceSegmentInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CORE_BUILTINS_PROPERTIES_ARM:
+            { MarshalVkPhysicalDeviceShaderCoreBuiltinsPropertiesARM owned; owned.s = *(VkPhysicalDeviceShaderCoreBuiltinsPropertiesARM*)pNext; }
             delete (VkPhysicalDeviceShaderCoreBuiltinsPropertiesARM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BORDER_COLOR_SWIZZLE_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceBorderColorSwizzleFeaturesEXT owned; owned.s = *(VkPhysicalDeviceBorderColorSwizzleFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceBorderColorSwizzleFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_EXCLUSIVE_SCISSOR_STATE_CREATE_INFO_NV:
+            { MarshalVkPipelineViewportExclusiveScissorStateCreateInfoNV owned; owned.s = *(VkPipelineViewportExclusiveScissorStateCreateInfoNV*)pNext; }
             delete (VkPipelineViewportExclusiveScissorStateCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_H264_CAPABILITIES_KHR:
+            { MarshalVkVideoDecodeH264CapabilitiesKHR owned; owned.s = *(VkVideoDecodeH264CapabilitiesKHR*)pNext; }
             delete (VkVideoDecodeH264CapabilitiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SWAPCHAIN_PRESENT_SCALING_CREATE_INFO_KHR:
+            { MarshalVkSwapchainPresentScalingCreateInfoKHR owned; owned.s = *(VkSwapchainPresentScalingCreateInfoKHR*)pNext; }
             delete (VkSwapchainPresentScalingCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SUBPASS_SHADING_PIPELINE_CREATE_INFO_HUAWEI:
+            { MarshalVkSubpassShadingPipelineCreateInfoHUAWEI owned; owned.s = *(VkSubpassShadingPipelineCreateInfoHUAWEI*)pNext; }
             delete (VkSubpassShadingPipelineCreateInfoHUAWEI*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_RENDER_PASS_TRANSFORM_INFO_QCOM:
+            { MarshalVkCommandBufferInheritanceRenderPassTransformInfoQCOM owned; owned.s = *(VkCommandBufferInheritanceRenderPassTransformInfoQCOM*)pNext; }
             delete (VkCommandBufferInheritanceRenderPassTransformInfoQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO:
+            { MarshalVkCommandPoolCreateInfo owned; owned.s = *(VkCommandPoolCreateInfo*)pNext; }
             delete (VkCommandPoolCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_BINARY_INFO_KHR:
+            { MarshalVkPipelineBinaryInfoKHR owned; owned.s = *(VkPipelineBinaryInfoKHR*)pNext; }
             delete (VkPipelineBinaryInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO:
+            { MarshalVkGraphicsPipelineCreateInfo owned; owned.s = *(VkGraphicsPipelineCreateInfo*)pNext; }
             delete (VkGraphicsPipelineCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_KHR:
+            { MarshalVkPhysicalDeviceFragmentShadingRateKHR owned; owned.s = *(VkPhysicalDeviceFragmentShadingRateKHR*)pNext; }
             delete (VkPhysicalDeviceFragmentShadingRateKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO:
+            { MarshalVkMemoryDedicatedAllocateInfo owned; owned.s = *(VkMemoryDedicatedAllocateInfo*)pNext; }
             delete (VkMemoryDedicatedAllocateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ATTACHMENT_REFERENCE_STENCIL_LAYOUT:
+            { MarshalVkAttachmentReferenceStencilLayout owned; owned.s = *(VkAttachmentReferenceStencilLayout*)pNext; }
             delete (VkAttachmentReferenceStencilLayout*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_RELAXED_EXTENDED_INSTRUCTION_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceShaderRelaxedExtendedInstructionFeaturesKHR owned; owned.s = *(VkPhysicalDeviceShaderRelaxedExtendedInstructionFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceShaderRelaxedExtendedInstructionFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDER_PASS_SAMPLE_LOCATIONS_BEGIN_INFO_EXT:
+            { MarshalVkRenderPassSampleLocationsBeginInfoEXT owned; owned.s = *(VkRenderPassSampleLocationsBeginInfoEXT*)pNext; }
             delete (VkRenderPassSampleLocationsBeginInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_IMAGE_CREATE_INFO:
+            { MarshalVkExternalMemoryImageCreateInfo owned; owned.s = *(VkExternalMemoryImageCreateInfo*)pNext; }
             delete (VkExternalMemoryImageCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_SAMPLE_LOCATIONS_STATE_CREATE_INFO_EXT:
+            { MarshalVkPipelineSampleLocationsStateCreateInfoEXT owned; owned.s = *(VkPipelineSampleLocationsStateCreateInfoEXT*)pNext; }
             delete (VkPipelineSampleLocationsStateCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RGBA10X6_FORMATS_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceRGBA10X6FormatsFeaturesEXT owned; owned.s = *(VkPhysicalDeviceRGBA10X6FormatsFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceRGBA10X6FormatsFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PERFORMANCE_COUNTERS_BY_REGION_PROPERTIES_ARM:
+            { MarshalVkPhysicalDevicePerformanceCountersByRegionPropertiesARM owned; owned.s = *(VkPhysicalDevicePerformanceCountersByRegionPropertiesARM*)pNext; }
             delete (VkPhysicalDevicePerformanceCountersByRegionPropertiesARM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_CONDITIONAL_RENDERING_INFO_EXT:
+            { MarshalVkCommandBufferInheritanceConditionalRenderingInfoEXT owned; owned.s = *(VkCommandBufferInheritanceConditionalRenderingInfoEXT*)pNext; }
             delete (VkCommandBufferInheritanceConditionalRenderingInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_RATE_CONTROL_INFO_KHR:
+            { MarshalVkVideoEncodeRateControlInfoKHR owned; owned.s = *(VkVideoEncodeRateControlInfoKHR*)pNext; }
             delete (VkVideoEncodeRateControlInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_EXPORT_MEMORY_ALLOCATE_INFO_NV:
+            { MarshalVkExportMemoryAllocateInfoNV owned; owned.s = *(VkExportMemoryAllocateInfoNV*)pNext; }
             delete (VkExportMemoryAllocateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTIVIEW_PER_VIEW_ATTRIBUTES_PROPERTIES_NVX:
+            { MarshalVkPhysicalDeviceMultiviewPerViewAttributesPropertiesNVX owned; owned.s = *(VkPhysicalDeviceMultiviewPerViewAttributesPropertiesNVX*)pNext; }
             delete (VkPhysicalDeviceMultiviewPerViewAttributesPropertiesNVX*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BUILD_PARTITIONED_ACCELERATION_STRUCTURE_INFO_NV:
+            { MarshalVkBuildPartitionedAccelerationStructureInfoNV owned; owned.s = *(VkBuildPartitionedAccelerationStructureInfoNV*)pNext; }
             delete (VkBuildPartitionedAccelerationStructureInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_LINEAR_SWEPT_SPHERES_FEATURES_NV:
+            { MarshalVkPhysicalDeviceRayTracingLinearSweptSpheresFeaturesNV owned; owned.s = *(VkPhysicalDeviceRayTracingLinearSweptSpheresFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceRayTracingLinearSweptSpheresFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_CONSERVATIVE_STATE_CREATE_INFO_EXT:
+            { MarshalVkPipelineRasterizationConservativeStateCreateInfoEXT owned; owned.s = *(VkPipelineRasterizationConservativeStateCreateInfoEXT*)pNext; }
             delete (VkPipelineRasterizationConservativeStateCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDER_PASS_TILE_SHADING_CREATE_INFO_QCOM:
+            { MarshalVkRenderPassTileShadingCreateInfoQCOM owned; owned.s = *(VkRenderPassTileShadingCreateInfoQCOM*)pNext; }
             delete (VkRenderPassTileShadingCreateInfoQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAP_MEMORY_PLACED_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceMapMemoryPlacedFeaturesEXT owned; owned.s = *(VkPhysicalDeviceMapMemoryPlacedFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceMapMemoryPlacedFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADING_RATE_IMAGE_FEATURES_NV:
+            { MarshalVkPhysicalDeviceShadingRateImageFeaturesNV owned; owned.s = *(VkPhysicalDeviceShadingRateImageFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceShadingRateImageFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DIAGNOSTICS_CONFIG_FEATURES_NV:
+            { MarshalVkPhysicalDeviceDiagnosticsConfigFeaturesNV owned; owned.s = *(VkPhysicalDeviceDiagnosticsConfigFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceDiagnosticsConfigFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_QUEUE_FAMILY_PROPERTIES_2:
+            { MarshalVkQueueFamilyProperties2 owned; owned.s = *(VkQueueFamilyProperties2*)pNext; }
             delete (VkQueueFamilyProperties2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGELESS_FRAMEBUFFER_FEATURES:
+            { MarshalVkPhysicalDeviceImagelessFramebufferFeatures owned; owned.s = *(VkPhysicalDeviceImagelessFramebufferFeatures*)pNext; }
             delete (VkPhysicalDeviceImagelessFramebufferFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_INFO_KHR:
+            { MarshalVkVideoDecodeInfoKHR owned; owned.s = *(VkVideoDecodeInfoKHR*)pNext; }
             delete (VkVideoDecodeInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_MODE_FIFO_LATEST_READY_FEATURES_KHR:
+            { MarshalVkPhysicalDevicePresentModeFifoLatestReadyFeaturesKHR owned; owned.s = *(VkPhysicalDevicePresentModeFifoLatestReadyFeaturesKHR*)pNext; }
             delete (VkPhysicalDevicePresentModeFifoLatestReadyFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VERTEX_INPUT_BINDING_DESCRIPTION_2_EXT:
+            { MarshalVkVertexInputBindingDescription2EXT owned; owned.s = *(VkVertexInputBindingDescription2EXT*)pNext; }
             delete (VkVertexInputBindingDescription2EXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COPY_ACCELERATION_STRUCTURE_INFO_KHR:
+            { MarshalVkCopyAccelerationStructureInfoKHR owned; owned.s = *(VkCopyAccelerationStructureInfoKHR*)pNext; }
             delete (VkCopyAccelerationStructureInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DATA_GRAPH_MODEL_FEATURES_QCOM:
+            { MarshalVkPhysicalDeviceDataGraphModelFeaturesQCOM owned; owned.s = *(VkPhysicalDeviceDataGraphModelFeaturesQCOM*)pNext; }
             delete (VkPhysicalDeviceDataGraphModelFeaturesQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEBUG_UTILS_OBJECT_NAME_INFO_EXT:
+            { MarshalVkDebugUtilsObjectNameInfoEXT owned; owned.s = *(VkDebugUtilsObjectNameInfoEXT*)pNext; }
             delete (VkDebugUtilsObjectNameInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_DENSITY_MAP_2_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceFragmentDensityMap2PropertiesEXT owned; owned.s = *(VkPhysicalDeviceFragmentDensityMap2PropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceFragmentDensityMap2PropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_MOTION_BLUR_FEATURES_NV:
+            { MarshalVkPhysicalDeviceRayTracingMotionBlurFeaturesNV owned; owned.s = *(VkPhysicalDeviceRayTracingMotionBlurFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceRayTracingMotionBlurFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADER_INTERLOCK_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceFragmentShaderInterlockFeaturesEXT owned; owned.s = *(VkPhysicalDeviceFragmentShaderInterlockFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceFragmentShaderInterlockFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SCALAR_BLOCK_LAYOUT_FEATURES:
+            { MarshalVkPhysicalDeviceScalarBlockLayoutFeatures owned; owned.s = *(VkPhysicalDeviceScalarBlockLayoutFeatures*)pNext; }
             delete (VkPhysicalDeviceScalarBlockLayoutFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDERING_INPUT_ATTACHMENT_INDEX_INFO:
+            { MarshalVkRenderingInputAttachmentIndexInfo owned; owned.s = *(VkRenderingInputAttachmentIndexInfo*)pNext; }
             delete (VkRenderingInputAttachmentIndexInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MEMORY_OPAQUE_CAPTURE_ADDRESS_ALLOCATE_INFO:
+            { MarshalVkMemoryOpaqueCaptureAddressAllocateInfo owned; owned.s = *(VkMemoryOpaqueCaptureAddressAllocateInfo*)pNext; }
             delete (VkMemoryOpaqueCaptureAddressAllocateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_PROFILE_RGB_CONVERSION_INFO_VALVE:
+            { MarshalVkVideoEncodeProfileRgbConversionInfoVALVE owned; owned.s = *(VkVideoEncodeProfileRgbConversionInfoVALVE*)pNext; }
             delete (VkVideoEncodeProfileRgbConversionInfoVALVE*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_VIEW_ASTC_DECODE_MODE_EXT:
+            { MarshalVkImageViewASTCDecodeModeEXT owned; owned.s = *(VkImageViewASTCDecodeModeEXT*)pNext; }
             delete (VkImageViewASTCDecodeModeEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_FEATURES_NV:
+            { MarshalVkPhysicalDeviceCooperativeMatrixFeaturesNV owned; owned.s = *(VkPhysicalDeviceCooperativeMatrixFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceCooperativeMatrixFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_QUEUE_GLOBAL_PRIORITY_CREATE_INFO:
+            { MarshalVkDeviceQueueGlobalPriorityCreateInfo owned; owned.s = *(VkDeviceQueueGlobalPriorityCreateInfo*)pNext; }
             delete (VkDeviceQueueGlobalPriorityCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEVICE_GENERATED_COMMANDS_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceDeviceGeneratedCommandsPropertiesEXT owned; owned.s = *(VkPhysicalDeviceDeviceGeneratedCommandsPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceDeviceGeneratedCommandsPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_BLIT_2:
+            { MarshalVkImageBlit2 owned; owned.s = *(VkImageBlit2*)pNext; }
             delete (VkImageBlit2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PARTITIONED_ACCELERATION_STRUCTURE_PROPERTIES_NV:
+            { MarshalVkPhysicalDevicePartitionedAccelerationStructurePropertiesNV owned; owned.s = *(VkPhysicalDevicePartitionedAccelerationStructurePropertiesNV*)pNext; }
             delete (VkPhysicalDevicePartitionedAccelerationStructurePropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO:
+            { MarshalVkPipelineDynamicStateCreateInfo owned; owned.s = *(VkPipelineDynamicStateCreateInfo*)pNext; }
             delete (VkPipelineDynamicStateCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PROTECTED_SUBMIT_INFO:
+            { MarshalVkProtectedSubmitInfo owned; owned.s = *(VkProtectedSubmitInfo*)pNext; }
             delete (VkProtectedSubmitInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_BINARY_KEY_KHR:
+            { MarshalVkPipelineBinaryKeyKHR owned; owned.s = *(VkPipelineBinaryKeyKHR*)pNext; }
             delete (VkPipelineBinaryKeyKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BIND_MEMORY_STATUS:
+            { MarshalVkBindMemoryStatus owned; owned.s = *(VkBindMemoryStatus*)pNext; }
             delete (VkBindMemoryStatus*)pNext;
             break;
         case VK_STRUCTURE_TYPE_GRAPHICS_SHADER_GROUP_CREATE_INFO_NV:
+            { MarshalVkGraphicsShaderGroupCreateInfoNV owned; owned.s = *(VkGraphicsShaderGroupCreateInfoNV*)pNext; }
             delete (VkGraphicsShaderGroupCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_DENSITY_MAP_OFFSET_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceFragmentDensityMapOffsetPropertiesEXT owned; owned.s = *(VkPhysicalDeviceFragmentDensityMapOffsetPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceFragmentDensityMapOffsetPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_PROFILE_INFO_KHR:
+            { MarshalVkVideoEncodeAV1ProfileInfoKHR owned; owned.s = *(VkVideoEncodeAV1ProfileInfoKHR*)pNext; }
             delete (VkVideoEncodeAV1ProfileInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_CODING_CONTROL_INFO_KHR:
+            { MarshalVkVideoCodingControlInfoKHR owned; owned.s = *(VkVideoCodingControlInfoKHR*)pNext; }
             delete (VkVideoCodingControlInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_CAPABILITIES_KHR:
+            { MarshalVkVideoEncodeAV1CapabilitiesKHR owned; owned.s = *(VkVideoEncodeAV1CapabilitiesKHR*)pNext; }
             delete (VkVideoEncodeAV1CapabilitiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_H264_SESSION_PARAMETERS_CREATE_INFO_KHR:
+            { MarshalVkVideoDecodeH264SessionParametersCreateInfoKHR owned; owned.s = *(VkVideoDecodeH264SessionParametersCreateInfoKHR*)pNext; }
             delete (VkVideoDecodeH264SessionParametersCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_COVERAGE_TO_COLOR_STATE_CREATE_INFO_NV:
+            { MarshalVkPipelineCoverageToColorStateCreateInfoNV owned; owned.s = *(VkPipelineCoverageToColorStateCreateInfoNV*)pNext; }
             delete (VkPipelineCoverageToColorStateCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_FORMAT_INFO_KHR:
+            { MarshalVkPhysicalDeviceVideoFormatInfoKHR owned; owned.s = *(VkPhysicalDeviceVideoFormatInfoKHR*)pNext; }
             delete (VkPhysicalDeviceVideoFormatInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDER_PASS_MULTIVIEW_CREATE_INFO:
+            { MarshalVkRenderPassMultiviewCreateInfo owned; owned.s = *(VkRenderPassMultiviewCreateInfo*)pNext; }
             delete (VkRenderPassMultiviewCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_DEPTH_CLIP_CONTROL_CREATE_INFO_EXT:
+            { MarshalVkPipelineViewportDepthClipControlCreateInfoEXT owned; owned.s = *(VkPipelineViewportDepthClipControlCreateInfoEXT*)pNext; }
             delete (VkPipelineViewportDepthClipControlCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_BINDING_FLAGS_CREATE_INFO:
+            { MarshalVkDescriptorSetLayoutBindingFlagsCreateInfo owned; owned.s = *(VkDescriptorSetLayoutBindingFlagsCreateInfo*)pNext; }
             delete (VkDescriptorSetLayoutBindingFlagsCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_OPACITY_MICROMAP_FEATURES_ARM:
+            { MarshalVkPhysicalDevicePipelineOpacityMicromapFeaturesARM owned; owned.s = *(VkPhysicalDevicePipelineOpacityMicromapFeaturesARM*)pNext; }
             delete (VkPhysicalDevicePipelineOpacityMicromapFeaturesARM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BLEND_OPERATION_ADVANCED_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceBlendOperationAdvancedPropertiesEXT owned; owned.s = *(VkPhysicalDeviceBlendOperationAdvancedPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceBlendOperationAdvancedPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COPY_MEMORY_TO_IMAGE_INDIRECT_INFO_KHR:
+            { MarshalVkCopyMemoryToImageIndirectInfoKHR owned; owned.s = *(VkCopyMemoryToImageIndirectInfoKHR*)pNext; }
             delete (VkCopyMemoryToImageIndirectInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_DENSITY_MAP_LAYERED_PROPERTIES_VALVE:
+            { MarshalVkPhysicalDeviceFragmentDensityMapLayeredPropertiesVALVE owned; owned.s = *(VkPhysicalDeviceFragmentDensityMapLayeredPropertiesVALVE*)pNext; }
             delete (VkPhysicalDeviceFragmentDensityMapLayeredPropertiesVALVE*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SUBPASS_DESCRIPTION_DEPTH_STENCIL_RESOLVE:
+            { MarshalVkSubpassDescriptionDepthStencilResolve owned; owned.s = *(VkSubpassDescriptionDepthStencilResolve*)pNext; }
             delete (VkSubpassDescriptionDepthStencilResolve*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MULTIVIEW_PER_VIEW_RENDER_AREAS_RENDER_PASS_BEGIN_INFO_QCOM:
+            { MarshalVkMultiviewPerViewRenderAreasRenderPassBeginInfoQCOM owned; owned.s = *(VkMultiviewPerViewRenderAreasRenderPassBeginInfoQCOM*)pNext; }
             delete (VkMultiviewPerViewRenderAreasRenderPassBeginInfoQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_BINARY_FEATURES_KHR:
+            { MarshalVkPhysicalDevicePipelineBinaryFeaturesKHR owned; owned.s = *(VkPhysicalDevicePipelineBinaryFeaturesKHR*)pNext; }
             delete (VkPhysicalDevicePipelineBinaryFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_CU_MODULE_TEXTURING_MODE_CREATE_INFO_NVX:
+            { MarshalVkCuModuleTexturingModeCreateInfoNVX owned; owned.s = *(VkCuModuleTexturingModeCreateInfoNVX*)pNext; }
             delete (VkCuModuleTexturingModeCreateInfoNVX*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SCHEDULING_CONTROLS_FEATURES_ARM:
+            { MarshalVkPhysicalDeviceSchedulingControlsFeaturesARM owned; owned.s = *(VkPhysicalDeviceSchedulingControlsFeaturesARM*)pNext; }
             delete (VkPhysicalDeviceSchedulingControlsFeaturesARM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CORNER_SAMPLED_IMAGE_FEATURES_NV:
+            { MarshalVkPhysicalDeviceCornerSampledImageFeaturesNV owned; owned.s = *(VkPhysicalDeviceCornerSampledImageFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceCornerSampledImageFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_6_FEATURES:
+            { MarshalVkPhysicalDeviceMaintenance6Features owned; owned.s = *(VkPhysicalDeviceMaintenance6Features*)pNext; }
             delete (VkPhysicalDeviceMaintenance6Features*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_PRIVATE_DATA_CREATE_INFO:
+            { MarshalVkDevicePrivateDataCreateInfo owned; owned.s = *(VkDevicePrivateDataCreateInfo*)pNext; }
             delete (VkDevicePrivateDataCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEPTH_STENCIL_RESOLVE_PROPERTIES:
+            { MarshalVkPhysicalDeviceDepthStencilResolveProperties owned; owned.s = *(VkPhysicalDeviceDepthStencilResolveProperties*)pNext; }
             delete (VkPhysicalDeviceDepthStencilResolveProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO:
+            { MarshalVkBufferCreateInfo owned; owned.s = *(VkBufferCreateInfo*)pNext; }
             delete (VkBufferCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_INHERITED_VIEWPORT_SCISSOR_FEATURES_NV:
+            { MarshalVkPhysicalDeviceInheritedViewportScissorFeaturesNV owned; owned.s = *(VkPhysicalDeviceInheritedViewportScissorFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceInheritedViewportScissorFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_EXTERNAL_FENCE_PROPERTIES:
+            { MarshalVkExternalFenceProperties owned; owned.s = *(VkExternalFenceProperties*)pNext; }
             delete (VkExternalFenceProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_CAPTURE_DESCRIPTOR_DATA_INFO_EXT:
+            { MarshalVkImageCaptureDescriptorDataInfoEXT owned; owned.s = *(VkImageCaptureDescriptorDataInfoEXT*)pNext; }
             delete (VkImageCaptureDescriptorDataInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CLUSTER_CULLING_SHADER_VRS_FEATURES_HUAWEI:
+            { MarshalVkPhysicalDeviceClusterCullingShaderVrsFeaturesHUAWEI owned; owned.s = *(VkPhysicalDeviceClusterCullingShaderVrsFeaturesHUAWEI*)pNext; }
             delete (VkPhysicalDeviceClusterCullingShaderVrsFeaturesHUAWEI*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MICROMAP_VERSION_INFO_EXT:
+            { MarshalVkMicromapVersionInfoEXT owned; owned.s = *(VkMicromapVersionInfoEXT*)pNext; }
             delete (VkMicromapVersionInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_FORMAT_PROPERTIES_KHR:
+            { MarshalVkVideoFormatPropertiesKHR owned; owned.s = *(VkVideoFormatPropertiesKHR*)pNext; }
             delete (VkVideoFormatPropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_HOST_MAPPING_INFO_VALVE:
+            { MarshalVkDescriptorSetLayoutHostMappingInfoVALVE owned; owned.s = *(VkDescriptorSetLayoutHostMappingInfoVALVE*)pNext; }
             delete (VkDescriptorSetLayoutHostMappingInfoVALVE*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADING_RATE_IMAGE_PROPERTIES_NV:
+            { MarshalVkPhysicalDeviceShadingRateImagePropertiesNV owned; owned.s = *(VkPhysicalDeviceShadingRateImagePropertiesNV*)pNext; }
             delete (VkPhysicalDeviceShadingRateImagePropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT8_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceShaderFloat8FeaturesEXT owned; owned.s = *(VkPhysicalDeviceShaderFloat8FeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceShaderFloat8FeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CORE_BUILTINS_FEATURES_ARM:
+            { MarshalVkPhysicalDeviceShaderCoreBuiltinsFeaturesARM owned; owned.s = *(VkPhysicalDeviceShaderCoreBuiltinsFeaturesARM*)pNext; }
             delete (VkPhysicalDeviceShaderCoreBuiltinsFeaturesARM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_NESTED_COMMAND_BUFFER_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceNestedCommandBufferPropertiesEXT owned; owned.s = *(VkPhysicalDeviceNestedCommandBufferPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceNestedCommandBufferPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_SESSION_PARAMETERS_UPDATE_INFO_KHR:
+            { MarshalVkVideoSessionParametersUpdateInfoKHR owned; owned.s = *(VkVideoSessionParametersUpdateInfoKHR*)pNext; }
             delete (VkVideoSessionParametersUpdateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_LOCATION_INFO:
+            { MarshalVkRenderingAttachmentLocationInfo owned; owned.s = *(VkRenderingAttachmentLocationInfo*)pNext; }
             delete (VkRenderingAttachmentLocationInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEVICE_GENERATED_COMMANDS_COMPUTE_FEATURES_NV:
+            { MarshalVkPhysicalDeviceDeviceGeneratedCommandsComputeFeaturesNV owned; owned.s = *(VkPhysicalDeviceDeviceGeneratedCommandsComputeFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceDeviceGeneratedCommandsComputeFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_COMPRESSION_PROPERTIES_EXT:
+            { MarshalVkImageCompressionPropertiesEXT owned; owned.s = *(VkImageCompressionPropertiesEXT*)pNext; }
             delete (VkImageCompressionPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H265_SESSION_CREATE_INFO_KHR:
+            { MarshalVkVideoEncodeH265SessionCreateInfoKHR owned; owned.s = *(VkVideoEncodeH265SessionCreateInfoKHR*)pNext; }
             delete (VkVideoEncodeH265SessionCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_ROBUSTNESS_PROPERTIES:
+            { MarshalVkPhysicalDevicePipelineRobustnessProperties owned; owned.s = *(VkPhysicalDevicePipelineRobustnessProperties*)pNext; }
             delete (VkPhysicalDevicePipelineRobustnessProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MEMORY_MAP_INFO:
+            { MarshalVkMemoryMapInfo owned; owned.s = *(VkMemoryMapInfo*)pNext; }
             delete (VkMemoryMapInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LEGACY_VERTEX_ATTRIBUTES_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceLegacyVertexAttributesFeaturesEXT owned; owned.s = *(VkPhysicalDeviceLegacyVertexAttributesFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceLegacyVertexAttributesFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COPY_MEMORY_INDIRECT_PROPERTIES_KHR:
+            { MarshalVkPhysicalDeviceCopyMemoryIndirectPropertiesKHR owned; owned.s = *(VkPhysicalDeviceCopyMemoryIndirectPropertiesKHR*)pNext; }
             delete (VkPhysicalDeviceCopyMemoryIndirectPropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_SESSION_PARAMETERS_CREATE_INFO_KHR:
+            { MarshalVkVideoEncodeAV1SessionParametersCreateInfoKHR owned; owned.s = *(VkVideoEncodeAV1SessionParametersCreateInfoKHR*)pNext; }
             delete (VkVideoEncodeAV1SessionParametersCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PUSH_DESCRIPTOR_PROPERTIES:
+            { MarshalVkPhysicalDevicePushDescriptorProperties owned; owned.s = *(VkPhysicalDevicePushDescriptorProperties*)pNext; }
             delete (VkPhysicalDevicePushDescriptorProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO:
+            { MarshalVkSemaphoreSubmitInfo owned; owned.s = *(VkSemaphoreSubmitInfo*)pNext; }
             delete (VkSemaphoreSubmitInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_POSITION_FETCH_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceRayTracingPositionFetchFeaturesKHR owned; owned.s = *(VkPhysicalDeviceRayTracingPositionFetchFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceRayTracingPositionFetchFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_VERSION_INFO_KHR:
+            { MarshalVkAccelerationStructureVersionInfoKHR owned; owned.s = *(VkAccelerationStructureVersionInfoKHR*)pNext; }
             delete (VkAccelerationStructureVersionInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_SPHERES_DATA_NV:
+            { MarshalVkAccelerationStructureGeometrySpheresDataNV owned; owned.s = *(VkAccelerationStructureGeometrySpheresDataNV*)pNext; }
             delete (VkAccelerationStructureGeometrySpheresDataNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DISPLAY_PLANE_INFO_2_KHR:
+            { MarshalVkDisplayPlaneInfo2KHR owned; owned.s = *(VkDisplayPlaneInfo2KHR*)pNext; }
             delete (VkDisplayPlaneInfo2KHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDER_PASS_SUBPASS_FEEDBACK_CREATE_INFO_EXT:
+            { MarshalVkRenderPassSubpassFeedbackCreateInfoEXT owned; owned.s = *(VkRenderPassSubpassFeedbackCreateInfoEXT*)pNext; }
             delete (VkRenderPassSubpassFeedbackCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_H265_SESSION_PARAMETERS_ADD_INFO_KHR:
+            { MarshalVkVideoDecodeH265SessionParametersAddInfoKHR owned; owned.s = *(VkVideoDecodeH265SessionParametersAddInfoKHR*)pNext; }
             delete (VkVideoDecodeH265SessionParametersAddInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CALLBACK_DATA_EXT:
+            { MarshalVkDebugUtilsMessengerCallbackDataEXT owned; owned.s = *(VkDebugUtilsMessengerCallbackDataEXT*)pNext; }
             delete (VkDebugUtilsMessengerCallbackDataEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MEMORY_DEDICATED_REQUIREMENTS:
+            { MarshalVkMemoryDedicatedRequirements owned; owned.s = *(VkMemoryDedicatedRequirements*)pNext; }
             delete (VkMemoryDedicatedRequirements*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HOST_QUERY_RESET_FEATURES:
+            { MarshalVkPhysicalDeviceHostQueryResetFeatures owned; owned.s = *(VkPhysicalDeviceHostQueryResetFeatures*)pNext; }
             delete (VkPhysicalDeviceHostQueryResetFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES:
+            { MarshalVkPhysicalDeviceVulkan14Features owned; owned.s = *(VkPhysicalDeviceVulkan14Features*)pNext; }
             delete (VkPhysicalDeviceVulkan14Features*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SAMPLER_CAPTURE_DESCRIPTOR_DATA_INFO_EXT:
+            { MarshalVkSamplerCaptureDescriptorDataInfoEXT owned; owned.s = *(VkSamplerCaptureDescriptorDataInfoEXT*)pNext; }
             delete (VkSamplerCaptureDescriptorDataInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_IMAGE_CREATE_INFO_NV:
+            { MarshalVkExternalMemoryImageCreateInfoNV owned; owned.s = *(VkExternalMemoryImageCreateInfoNV*)pNext; }
             delete (VkExternalMemoryImageCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_TILE_IMAGE_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceShaderTileImageFeaturesEXT owned; owned.s = *(VkPhysicalDeviceShaderTileImageFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceShaderTileImageFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_ROBUSTNESS_FEATURES:
+            { MarshalVkPhysicalDeviceImageRobustnessFeatures owned; owned.s = *(VkPhysicalDeviceImageRobustnessFeatures*)pNext; }
             delete (VkPhysicalDeviceImageRobustnessFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_AV1_INLINE_SESSION_PARAMETERS_INFO_KHR:
+            { MarshalVkVideoDecodeAV1InlineSessionParametersInfoKHR owned; owned.s = *(VkVideoDecodeAV1InlineSessionParametersInfoKHR*)pNext; }
             delete (VkVideoDecodeAV1InlineSessionParametersInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DISPLAY_PLANE_PROPERTIES_2_KHR:
+            { MarshalVkDisplayPlaneProperties2KHR owned; owned.s = *(VkDisplayPlaneProperties2KHR*)pNext; }
             delete (VkDisplayPlaneProperties2KHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_VIEW_MIN_LOD_CREATE_INFO_EXT:
+            { MarshalVkImageViewMinLodCreateInfoEXT owned; owned.s = *(VkImageViewMinLodCreateInfoEXT*)pNext; }
             delete (VkImageViewMinLodCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BIND_BUFFER_MEMORY_INFO:
+            { MarshalVkBindBufferMemoryInfo owned; owned.s = *(VkBindBufferMemoryInfo*)pNext; }
             delete (VkBindBufferMemoryInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_MEMORY_OPAQUE_CAPTURE_ADDRESS_INFO:
+            { MarshalVkDeviceMemoryOpaqueCaptureAddressInfo owned; owned.s = *(VkDeviceMemoryOpaqueCaptureAddressInfo*)pNext; }
             delete (VkDeviceMemoryOpaqueCaptureAddressInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_APPLICATION_INFO:
+            { MarshalVkApplicationInfo owned; owned.s = *(VkApplicationInfo*)pNext; }
             delete (VkApplicationInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_2_PLANE_444_FORMATS_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceYcbcr2Plane444FormatsFeaturesEXT owned; owned.s = *(VkPhysicalDeviceYcbcr2Plane444FormatsFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceYcbcr2Plane444FormatsFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DECOMPRESS_MEMORY_INFO_EXT:
+            { MarshalVkDecompressMemoryInfoEXT owned; owned.s = *(VkDecompressMemoryInfoEXT*)pNext; }
             delete (VkDecompressMemoryInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceExtendedDynamicStateFeaturesEXT owned; owned.s = *(VkPhysicalDeviceExtendedDynamicStateFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceExtendedDynamicStateFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDER_PASS_TRANSFORM_BEGIN_INFO_QCOM:
+            { MarshalVkRenderPassTransformBeginInfoQCOM owned; owned.s = *(VkRenderPassTransformBeginInfoQCOM*)pNext; }
             delete (VkRenderPassTransformBeginInfoQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_CREATION_FEEDBACK_CREATE_INFO:
+            { MarshalVkPipelineCreationFeedbackCreateInfo owned; owned.s = *(VkPipelineCreationFeedbackCreateInfo*)pNext; }
             delete (VkPipelineCreationFeedbackCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO:
+            { MarshalVkPipelineMultisampleStateCreateInfo owned; owned.s = *(VkPipelineMultisampleStateCreateInfo*)pNext; }
             delete (VkPipelineMultisampleStateCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_QUEUE_SHADER_CORE_CONTROL_CREATE_INFO_ARM:
+            { MarshalVkDeviceQueueShaderCoreControlCreateInfoARM owned; owned.s = *(VkDeviceQueueShaderCoreControlCreateInfoARM*)pNext; }
             delete (VkDeviceQueueShaderCoreControlCreateInfoARM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_QUERY_POOL_PERFORMANCE_CREATE_INFO_KHR:
+            { MarshalVkQueryPoolPerformanceCreateInfoKHR owned; owned.s = *(VkQueryPoolPerformanceCreateInfoKHR*)pNext; }
             delete (VkQueryPoolPerformanceCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_TOPOLOGY_LIST_RESTART_FEATURES_EXT:
+            { MarshalVkPhysicalDevicePrimitiveTopologyListRestartFeaturesEXT owned; owned.s = *(VkPhysicalDevicePrimitiveTopologyListRestartFeaturesEXT*)pNext; }
             delete (VkPhysicalDevicePrimitiveTopologyListRestartFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES:
+            { MarshalVkPhysicalDeviceDriverProperties owned; owned.s = *(VkPhysicalDeviceDriverProperties*)pNext; }
             delete (VkPhysicalDeviceDriverProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_COLOR_WRITE_CREATE_INFO_EXT:
+            { MarshalVkPipelineColorWriteCreateInfoEXT owned; owned.s = *(VkPipelineColorWriteCreateInfoEXT*)pNext; }
             delete (VkPipelineColorWriteCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO_2:
+            { MarshalVkRenderPassCreateInfo2 owned; owned.s = *(VkRenderPassCreateInfo2*)pNext; }
             delete (VkRenderPassCreateInfo2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_EXTERNAL_BUFFER_PROPERTIES:
+            { MarshalVkExternalBufferProperties owned; owned.s = *(VkExternalBufferProperties*)pNext; }
             delete (VkExternalBufferProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SAMPLER_CUSTOM_BORDER_COLOR_CREATE_INFO_EXT:
+            { MarshalVkSamplerCustomBorderColorCreateInfoEXT owned; owned.s = *(VkSamplerCustomBorderColorCreateInfoEXT*)pNext; }
             delete (VkSamplerCustomBorderColorCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2:
+            { MarshalVkMemoryRequirements2 owned; owned.s = *(VkMemoryRequirements2*)pNext; }
             delete (VkMemoryRequirements2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_BUDGET_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceMemoryBudgetPropertiesEXT owned; owned.s = *(VkPhysicalDeviceMemoryBudgetPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceMemoryBudgetPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_BUILTIN_MODEL_CREATE_INFO_QCOM:
+            { MarshalVkDataGraphPipelineBuiltinModelCreateInfoQCOM owned; owned.s = *(VkDataGraphPipelineBuiltinModelCreateInfoQCOM*)pNext; }
             delete (VkDataGraphPipelineBuiltinModelCreateInfoQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DESCRIPTOR_ADDRESS_INFO_EXT:
+            { MarshalVkDescriptorAddressInfoEXT owned; owned.s = *(VkDescriptorAddressInfoEXT*)pNext; }
             delete (VkDescriptorAddressInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_INTEGER_DOT_PRODUCT_PROPERTIES:
+            { MarshalVkPhysicalDeviceShaderIntegerDotProductProperties owned; owned.s = *(VkPhysicalDeviceShaderIntegerDotProductProperties*)pNext; }
             delete (VkPhysicalDeviceShaderIntegerDotProductProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_BINARY_DATA_INFO_KHR:
+            { MarshalVkPipelineBinaryDataInfoKHR owned; owned.s = *(VkPipelineBinaryDataInfoKHR*)pNext; }
             delete (VkPipelineBinaryDataInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ATTRIBUTE_ROBUSTNESS_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceVertexAttributeRobustnessFeaturesEXT owned; owned.s = *(VkPhysicalDeviceVertexAttributeRobustnessFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceVertexAttributeRobustnessFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MUTABLE_DESCRIPTOR_TYPE_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceMutableDescriptorTypeFeaturesEXT owned; owned.s = *(VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DESCRIPTOR_GET_INFO_EXT:
+            { MarshalVkDescriptorGetInfoEXT owned; owned.s = *(VkDescriptorGetInfoEXT*)pNext; }
             delete (VkDescriptorGetInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_DEMOTE_TO_HELPER_INVOCATION_FEATURES:
+            { MarshalVkPhysicalDeviceShaderDemoteToHelperInvocationFeatures owned; owned.s = *(VkPhysicalDeviceShaderDemoteToHelperInvocationFeatures*)pNext; }
             delete (VkPhysicalDeviceShaderDemoteToHelperInvocationFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_SESSION_PARAMETERS_FEEDBACK_INFO_KHR:
+            { MarshalVkVideoEncodeH264SessionParametersFeedbackInfoKHR owned; owned.s = *(VkVideoEncodeH264SessionParametersFeedbackInfoKHR*)pNext; }
             delete (VkVideoEncodeH264SessionParametersFeedbackInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ATTRIBUTE_DIVISOR_FEATURES:
+            { MarshalVkPhysicalDeviceVertexAttributeDivisorFeatures owned; owned.s = *(VkPhysicalDeviceVertexAttributeDivisorFeatures*)pNext; }
             delete (VkPhysicalDeviceVertexAttributeDivisorFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDER_PASS_INPUT_ATTACHMENT_ASPECT_CREATE_INFO:
+            { MarshalVkRenderPassInputAttachmentAspectCreateInfo owned; owned.s = *(VkRenderPassInputAttachmentAspectCreateInfo*)pNext; }
             delete (VkRenderPassInputAttachmentAspectCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_DRAW_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceMultiDrawFeaturesEXT owned; owned.s = *(VkPhysicalDeviceMultiDrawFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceMultiDrawFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_CREATE_INFO_EXT:
+            { MarshalVkBufferDeviceAddressCreateInfoEXT owned; owned.s = *(VkBufferDeviceAddressCreateInfoEXT*)pNext; }
             delete (VkBufferDeviceAddressCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2:
+            { MarshalVkPhysicalDeviceProperties2 owned; owned.s = *(VkPhysicalDeviceProperties2*)pNext; }
             delete (VkPhysicalDeviceProperties2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SET_DESCRIPTOR_BUFFER_OFFSETS_INFO_EXT:
+            { MarshalVkSetDescriptorBufferOffsetsInfoEXT owned; owned.s = *(VkSetDescriptorBufferOffsetsInfoEXT*)pNext; }
             delete (VkSetDescriptorBufferOffsetsInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SUBRESOURCE_HOST_MEMCPY_SIZE:
+            { MarshalVkSubresourceHostMemcpySize owned; owned.s = *(VkSubresourceHostMemcpySize*)pNext; }
             delete (VkSubresourceHostMemcpySize*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDERING_FRAGMENT_SHADING_RATE_ATTACHMENT_INFO_KHR:
+            { MarshalVkRenderingFragmentShadingRateAttachmentInfoKHR owned; owned.s = *(VkRenderingFragmentShadingRateAttachmentInfoKHR*)pNext; }
             delete (VkRenderingFragmentShadingRateAttachmentInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_QUANTIZATION_MAP_CAPABILITIES_KHR:
+            { MarshalVkVideoEncodeH264QuantizationMapCapabilitiesKHR owned; owned.s = *(VkVideoEncodeH264QuantizationMapCapabilitiesKHR*)pNext; }
             delete (VkVideoEncodeH264QuantizationMapCapabilitiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_INDIRECT_EXECUTION_SET_SHADER_INFO_EXT:
+            { MarshalVkIndirectExecutionSetShaderInfoEXT owned; owned.s = *(VkIndirectExecutionSetShaderInfoEXT*)pNext; }
             delete (VkIndirectExecutionSetShaderInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PAGEABLE_DEVICE_LOCAL_MEMORY_FEATURES_EXT:
+            { MarshalVkPhysicalDevicePageableDeviceLocalMemoryFeaturesEXT owned; owned.s = *(VkPhysicalDevicePageableDeviceLocalMemoryFeaturesEXT*)pNext; }
             delete (VkPhysicalDevicePageableDeviceLocalMemoryFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_QUEUE_FAMILY_GLOBAL_PRIORITY_PROPERTIES:
+            { MarshalVkQueueFamilyGlobalPriorityProperties owned; owned.s = *(VkQueueFamilyGlobalPriorityProperties*)pNext; }
             delete (VkQueueFamilyGlobalPriorityProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_INVOCATION_REORDER_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceRayTracingInvocationReorderPropertiesEXT owned; owned.s = *(VkPhysicalDeviceRayTracingInvocationReorderPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceRayTracingInvocationReorderPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DISPLAY_MODE_PROPERTIES_2_KHR:
+            { MarshalVkDisplayModeProperties2KHR owned; owned.s = *(VkDisplayModeProperties2KHR*)pNext; }
             delete (VkDisplayModeProperties2KHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBGROUP_SIZE_CONTROL_PROPERTIES:
+            { MarshalVkPhysicalDeviceSubgroupSizeControlProperties owned; owned.s = *(VkPhysicalDeviceSubgroupSizeControlProperties*)pNext; }
             delete (VkPhysicalDeviceSubgroupSizeControlProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEPTH_BIAS_CONTROL_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceDepthBiasControlFeaturesEXT owned; owned.s = *(VkPhysicalDeviceDepthBiasControlFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceDepthBiasControlFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_FAULT_COUNTS_EXT:
+            { MarshalVkDeviceFaultCountsEXT owned; owned.s = *(VkDeviceFaultCountsEXT*)pNext; }
             delete (VkDeviceFaultCountsEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_VIEW_SLICED_CREATE_INFO_EXT:
+            { MarshalVkImageViewSlicedCreateInfoEXT owned; owned.s = *(VkImageViewSlicedCreateInfoEXT*)pNext; }
             delete (VkImageViewSlicedCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_DIVISOR_STATE_CREATE_INFO:
+            { MarshalVkPipelineVertexInputDivisorStateCreateInfo owned; owned.s = *(VkPipelineVertexInputDivisorStateCreateInfo*)pNext; }
             delete (VkPipelineVertexInputDivisorStateCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_TIMING_FEATURES_EXT:
+            { MarshalVkPhysicalDevicePresentTimingFeaturesEXT owned; owned.s = *(VkPhysicalDevicePresentTimingFeaturesEXT*)pNext; }
             delete (VkPhysicalDevicePresentTimingFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PERFORMANCE_COUNTER_KHR:
+            { MarshalVkPerformanceCounterKHR owned; owned.s = *(VkPerformanceCounterKHR*)pNext; }
             delete (VkPerformanceCounterKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SURFACE_PRESENT_SCALING_CAPABILITIES_KHR:
+            { MarshalVkSurfacePresentScalingCapabilitiesKHR owned; owned.s = *(VkSurfacePresentScalingCapabilitiesKHR*)pNext; }
             delete (VkSurfacePresentScalingCapabilitiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ATTACHMENT_FEEDBACK_LOOP_LAYOUT_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceAttachmentFeedbackLoopLayoutFeaturesEXT owned; owned.s = *(VkPhysicalDeviceAttachmentFeedbackLoopLayoutFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceAttachmentFeedbackLoopLayoutFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_AV1_PICTURE_INFO_KHR:
+            { MarshalVkVideoDecodeAV1PictureInfoKHR owned; owned.s = *(VkVideoDecodeAV1PictureInfoKHR*)pNext; }
             delete (VkVideoDecodeAV1PictureInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_POINT_CLIPPING_PROPERTIES:
+            { MarshalVkPhysicalDevicePointClippingProperties owned; owned.s = *(VkPhysicalDevicePointClippingProperties*)pNext; }
             delete (VkPhysicalDevicePointClippingProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_RESOLVE_2:
+            { MarshalVkImageResolve2 owned; owned.s = *(VkImageResolve2*)pNext; }
             delete (VkImageResolve2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_BFLOAT16_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceShaderBfloat16FeaturesKHR owned; owned.s = *(VkPhysicalDeviceShaderBfloat16FeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceShaderBfloat16FeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_BEGIN_CODING_INFO_KHR:
+            { MarshalVkVideoBeginCodingInfoKHR owned; owned.s = *(VkVideoBeginCodingInfoKHR*)pNext; }
             delete (VkVideoBeginCodingInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MUTABLE_DESCRIPTOR_TYPE_CREATE_INFO_EXT:
+            { MarshalVkMutableDescriptorTypeCreateInfoEXT owned; owned.s = *(VkMutableDescriptorTypeCreateInfoEXT*)pNext; }
             delete (VkMutableDescriptorTypeCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_INPUT_DYNAMIC_STATE_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceVertexInputDynamicStateFeaturesEXT owned; owned.s = *(VkPhysicalDeviceVertexInputDynamicStateFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceVertexInputDynamicStateFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_QUERY_POOL_VIDEO_ENCODE_FEEDBACK_CREATE_INFO_KHR:
+            { MarshalVkQueryPoolVideoEncodeFeedbackCreateInfoKHR owned; owned.s = *(VkQueryPoolVideoEncodeFeedbackCreateInfoKHR*)pNext; }
             delete (VkQueryPoolVideoEncodeFeedbackCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SM_BUILTINS_FEATURES_NV:
+            { MarshalVkPhysicalDeviceShaderSMBuiltinsFeaturesNV owned; owned.s = *(VkPhysicalDeviceShaderSMBuiltinsFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceShaderSMBuiltinsFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_FORMAT_LIST_CREATE_INFO:
+            { MarshalVkImageFormatListCreateInfo owned; owned.s = *(VkImageFormatListCreateInfo*)pNext; }
             delete (VkImageFormatListCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BLEND_OPERATION_ADVANCED_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceBlendOperationAdvancedFeaturesEXT owned; owned.s = *(VkPhysicalDeviceBlendOperationAdvancedFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceBlendOperationAdvancedFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_INTRA_REFRESH_INFO_KHR:
+            { MarshalVkVideoEncodeIntraRefreshInfoKHR owned; owned.s = *(VkVideoEncodeIntraRefreshInfoKHR*)pNext; }
             delete (VkVideoEncodeIntraRefreshInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEDICATED_ALLOCATION_MEMORY_ALLOCATE_INFO_NV:
+            { MarshalVkDedicatedAllocationMemoryAllocateInfoNV owned; owned.s = *(VkDedicatedAllocationMemoryAllocateInfoNV*)pNext; }
             delete (VkDedicatedAllocationMemoryAllocateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_16BIT_STORAGE_FEATURES:
+            { MarshalVkPhysicalDevice16BitStorageFeatures owned; owned.s = *(VkPhysicalDevice16BitStorageFeatures*)pNext; }
             delete (VkPhysicalDevice16BitStorageFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SUBMIT_INFO:
+            { MarshalVkSubmitInfo owned; owned.s = *(VkSubmitInfo*)pNext; }
             delete (VkSubmitInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_FORMAT_AV1_QUANTIZATION_MAP_PROPERTIES_KHR:
+            { MarshalVkVideoFormatAV1QuantizationMapPropertiesKHR owned; owned.s = *(VkVideoFormatAV1QuantizationMapPropertiesKHR*)pNext; }
             delete (VkVideoFormatAV1QuantizationMapPropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_AV1_SESSION_PARAMETERS_CREATE_INFO_KHR:
+            { MarshalVkVideoDecodeAV1SessionParametersCreateInfoKHR owned; owned.s = *(VkVideoDecodeAV1SessionParametersCreateInfoKHR*)pNext; }
             delete (VkVideoDecodeAV1SessionParametersCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_COMPRESSION_CONTROL_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceImageCompressionControlFeaturesEXT owned; owned.s = *(VkPhysicalDeviceImageCompressionControlFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceImageCompressionControlFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_GENERATED_COMMANDS_INFO_EXT:
+            { MarshalVkGeneratedCommandsInfoEXT owned; owned.s = *(VkGeneratedCommandsInfoEXT*)pNext; }
             delete (VkGeneratedCommandsInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_H264_DPB_SLOT_INFO_KHR:
+            { MarshalVkVideoDecodeH264DpbSlotInfoKHR owned; owned.s = *(VkVideoDecodeH264DpbSlotInfoKHR*)pNext; }
             delete (VkVideoDecodeH264DpbSlotInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SUBPASS_DEPENDENCY_2:
+            { MarshalVkSubpassDependency2 owned; owned.s = *(VkSubpassDependency2*)pNext; }
             delete (VkSubpassDependency2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT:
+            { MarshalVkDebugUtilsMessengerCreateInfoEXT owned; owned.s = *(VkDebugUtilsMessengerCreateInfoEXT*)pNext; }
             delete (VkDebugUtilsMessengerCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COPY_IMAGE_TO_BUFFER_INFO_2:
+            { MarshalVkCopyImageToBufferInfo2 owned; owned.s = *(VkCopyImageToBufferInfo2*)pNext; }
             delete (VkCopyImageToBufferInfo2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_TEXTURE_LOD_GATHER_FORMAT_PROPERTIES_AMD:
+            { MarshalVkTextureLODGatherFormatPropertiesAMD owned; owned.s = *(VkTextureLODGatherFormatPropertiesAMD*)pNext; }
             delete (VkTextureLODGatherFormatPropertiesAMD*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_FORMAT_H265_QUANTIZATION_MAP_PROPERTIES_KHR:
+            { MarshalVkVideoFormatH265QuantizationMapPropertiesKHR owned; owned.s = *(VkVideoFormatH265QuantizationMapPropertiesKHR*)pNext; }
             delete (VkVideoFormatH265QuantizationMapPropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RELAXED_LINE_RASTERIZATION_FEATURES_IMG:
+            { MarshalVkPhysicalDeviceRelaxedLineRasterizationFeaturesIMG owned; owned.s = *(VkPhysicalDeviceRelaxedLineRasterizationFeaturesIMG*)pNext; }
             delete (VkPhysicalDeviceRelaxedLineRasterizationFeaturesIMG*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_EVENT_INFO_EXT:
+            { MarshalVkDeviceEventInfoEXT owned; owned.s = *(VkDeviceEventInfoEXT*)pNext; }
             delete (VkDeviceEventInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAW_ACCESS_CHAINS_FEATURES_NV:
+            { MarshalVkPhysicalDeviceRawAccessChainsFeaturesNV owned; owned.s = *(VkPhysicalDeviceRawAccessChainsFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceRawAccessChainsFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_H265_INLINE_SESSION_PARAMETERS_INFO_KHR:
+            { MarshalVkVideoDecodeH265InlineSessionParametersInfoKHR owned; owned.s = *(VkVideoDecodeH265InlineSessionParametersInfoKHR*)pNext; }
             delete (VkVideoDecodeH265InlineSessionParametersInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_AV1_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceVideoEncodeAV1FeaturesKHR owned; owned.s = *(VkPhysicalDeviceVideoEncodeAV1FeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceVideoEncodeAV1FeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDER_PASS_FRAGMENT_DENSITY_MAP_CREATE_INFO_EXT:
+            { MarshalVkRenderPassFragmentDensityMapCreateInfoEXT owned; owned.s = *(VkRenderPassFragmentDensityMapCreateInfoEXT*)pNext; }
             delete (VkRenderPassFragmentDensityMapCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DISPLAY_EVENT_INFO_EXT:
+            { MarshalVkDisplayEventInfoEXT owned; owned.s = *(VkDisplayEventInfoEXT*)pNext; }
             delete (VkDisplayEventInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SHADER_MODULE_VALIDATION_CACHE_CREATE_INFO_EXT:
+            { MarshalVkShaderModuleValidationCacheCreateInfoEXT owned; owned.s = *(VkShaderModuleValidationCacheCreateInfoEXT*)pNext; }
             delete (VkShaderModuleValidationCacheCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_INFO_KHR:
+            { MarshalVkPipelineInfoKHR owned; owned.s = *(VkPipelineInfoKHR*)pNext; }
             delete (VkPipelineInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SUBPASS_BEGIN_INFO:
+            { MarshalVkSubpassBeginInfo owned; owned.s = *(VkSubpassBeginInfo*)pNext; }
             delete (VkSubpassBeginInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_FRAGMENT_SHADING_RATE_ENUM_STATE_CREATE_INFO_NV:
+            { MarshalVkPipelineFragmentShadingRateEnumStateCreateInfoNV owned; owned.s = *(VkPipelineFragmentShadingRateEnumStateCreateInfoNV*)pNext; }
             delete (VkPipelineFragmentShadingRateEnumStateCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_GENERATED_COMMANDS_MEMORY_REQUIREMENTS_INFO_EXT:
+            { MarshalVkGeneratedCommandsMemoryRequirementsInfoEXT owned; owned.s = *(VkGeneratedCommandsMemoryRequirementsInfoEXT*)pNext; }
             delete (VkGeneratedCommandsMemoryRequirementsInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CUSTOM_RESOLVE_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceCustomResolveFeaturesEXT owned; owned.s = *(VkPhysicalDeviceCustomResolveFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceCustomResolveFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_SESSION_PARAMETERS_GET_INFO_KHR:
+            { MarshalVkVideoEncodeH264SessionParametersGetInfoKHR owned; owned.s = *(VkVideoEncodeH264SessionParametersGetInfoKHR*)pNext; }
             delete (VkVideoEncodeH264SessionParametersGetInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_CHECKPOINT_DATA_NV:
+            { MarshalVkCheckpointDataNV owned; owned.s = *(VkCheckpointDataNV*)pNext; }
             delete (VkCheckpointDataNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ATTACHMENT_DESCRIPTION_2:
+            { MarshalVkAttachmentDescription2 owned; owned.s = *(VkAttachmentDescription2*)pNext; }
             delete (VkAttachmentDescription2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_PRESENT_ID_2_KHR:
+            { MarshalVkSurfaceCapabilitiesPresentId2KHR owned; owned.s = *(VkSurfaceCapabilitiesPresentId2KHR*)pNext; }
             delete (VkSurfaceCapabilitiesPresentId2KHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_COPY_2:
+            { MarshalVkImageCopy2 owned; owned.s = *(VkImageCopy2*)pNext; }
             delete (VkImageCopy2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_DENSITY_MAP_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceFragmentDensityMapPropertiesEXT owned; owned.s = *(VkPhysicalDeviceFragmentDensityMapPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceFragmentDensityMapPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_DENSITY_MAP_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceFragmentDensityMapFeaturesEXT owned; owned.s = *(VkPhysicalDeviceFragmentDensityMapFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceFragmentDensityMapFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ATOMIC_INT64_FEATURES:
+            { MarshalVkPhysicalDeviceShaderAtomicInt64Features owned; owned.s = *(VkPhysicalDeviceShaderAtomicInt64Features*)pNext; }
             delete (VkPhysicalDeviceShaderAtomicInt64Features*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_QUALITY_LEVEL_PROPERTIES_KHR:
+            { MarshalVkVideoEncodeQualityLevelPropertiesKHR owned; owned.s = *(VkVideoEncodeQualityLevelPropertiesKHR*)pNext; }
             delete (VkVideoEncodeQualityLevelPropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER:
+            { MarshalVkBufferMemoryBarrier owned; owned.s = *(VkBufferMemoryBarrier*)pNext; }
             delete (VkBufferMemoryBarrier*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PERFORMANCE_COUNTER_ARM:
+            { MarshalVkPerformanceCounterARM owned; owned.s = *(VkPerformanceCounterARM*)pNext; }
             delete (VkPerformanceCounterARM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SET_LATENCY_MARKER_INFO_NV:
+            { MarshalVkSetLatencyMarkerInfoNV owned; owned.s = *(VkSetLatencyMarkerInfoNV*)pNext; }
             delete (VkSetLatencyMarkerInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_EXTERNAL_COMPUTE_QUEUE_DATA_PARAMS_NV:
+            { MarshalVkExternalComputeQueueDataParamsNV owned; owned.s = *(VkExternalComputeQueueDataParamsNV*)pNext; }
             delete (VkExternalComputeQueueDataParamsNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TILE_SHADING_FEATURES_QCOM:
+            { MarshalVkPhysicalDeviceTileShadingFeaturesQCOM owned; owned.s = *(VkPhysicalDeviceTileShadingFeaturesQCOM*)pNext; }
             delete (VkPhysicalDeviceTileShadingFeaturesQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEPTH_CLIP_ENABLE_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceDepthClipEnableFeaturesEXT owned; owned.s = *(VkPhysicalDeviceDepthClipEnableFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceDepthClipEnableFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CONDITIONAL_RENDERING_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceConditionalRenderingFeaturesEXT owned; owned.s = *(VkPhysicalDeviceConditionalRenderingFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceConditionalRenderingFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_2D_VIEW_OF_3D_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceImage2DViewOf3DFeaturesEXT owned; owned.s = *(VkPhysicalDeviceImage2DViewOf3DFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceImage2DViewOf3DFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PRESENT_TIMINGS_INFO_EXT:
+            { MarshalVkPresentTimingsInfoEXT owned; owned.s = *(VkPresentTimingsInfoEXT*)pNext; }
             delete (VkPresentTimingsInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO:
+            { MarshalVkBufferDeviceAddressInfo owned; owned.s = *(VkBufferDeviceAddressInfo*)pNext; }
             delete (VkBufferDeviceAddressInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_IMAGE_FOOTPRINT_FEATURES_NV:
+            { MarshalVkPhysicalDeviceShaderImageFootprintFeaturesNV owned; owned.s = *(VkPhysicalDeviceShaderImageFootprintFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceShaderImageFootprintFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_LAYER_SETTINGS_CREATE_INFO_EXT:
+            { MarshalVkLayerSettingsCreateInfoEXT owned; owned.s = *(VkLayerSettingsCreateInfoEXT*)pNext; }
             delete (VkLayerSettingsCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H265_RATE_CONTROL_INFO_KHR:
+            { MarshalVkVideoEncodeH265RateControlInfoKHR owned; owned.s = *(VkVideoEncodeH265RateControlInfoKHR*)pNext; }
             delete (VkVideoEncodeH265RateControlInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SAMPLE_LOCATIONS_INFO_EXT:
+            { MarshalVkSampleLocationsInfoEXT owned; owned.s = *(VkSampleLocationsInfoEXT*)pNext; }
             delete (VkSampleLocationsInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAME_BOUNDARY_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceFrameBoundaryFeaturesEXT owned; owned.s = *(VkPhysicalDeviceFrameBoundaryFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceFrameBoundaryFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_5_FEATURES:
+            { MarshalVkPhysicalDeviceMaintenance5Features owned; owned.s = *(VkPhysicalDeviceMaintenance5Features*)pNext; }
             delete (VkPhysicalDeviceMaintenance5Features*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DISPLAY_PRESENT_INFO_KHR:
+            { MarshalVkDisplayPresentInfoKHR owned; owned.s = *(VkDisplayPresentInfoKHR*)pNext; }
             delete (VkDisplayPresentInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_KHR:
+            { MarshalVkAccelerationStructureGeometryKHR owned; owned.s = *(VkAccelerationStructureGeometryKHR*)pNext; }
             delete (VkAccelerationStructureGeometryKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_DEPTH_CLIP_STATE_CREATE_INFO_EXT:
+            { MarshalVkPipelineRasterizationDepthClipStateCreateInfoEXT owned; owned.s = *(VkPipelineRasterizationDepthClipStateCreateInfoEXT*)pNext; }
             delete (VkPipelineRasterizationDepthClipStateCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_SESSION_CREATE_INFO_KHR:
+            { MarshalVkVideoSessionCreateInfoKHR owned; owned.s = *(VkVideoSessionCreateInfoKHR*)pNext; }
             delete (VkVideoSessionCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CORE_PROPERTIES_ARM:
+            { MarshalVkPhysicalDeviceShaderCorePropertiesARM owned; owned.s = *(VkPhysicalDeviceShaderCorePropertiesARM*)pNext; }
             delete (VkPhysicalDeviceShaderCorePropertiesARM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_AABBS_DATA_KHR:
+            { MarshalVkAccelerationStructureGeometryAabbsDataKHR owned; owned.s = *(VkAccelerationStructureGeometryAabbsDataKHR*)pNext; }
             delete (VkAccelerationStructureGeometryAabbsDataKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PRIVATE_DATA_SLOT_CREATE_INFO:
+            { MarshalVkPrivateDataSlotCreateInfo owned; owned.s = *(VkPrivateDataSlotCreateInfo*)pNext; }
             delete (VkPrivateDataSlotCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DISPLAY_SURFACE_STEREO_CREATE_INFO_NV:
+            { MarshalVkDisplaySurfaceStereoCreateInfoNV owned; owned.s = *(VkDisplaySurfaceStereoCreateInfoNV*)pNext; }
             delete (VkDisplaySurfaceStereoCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_OPTICAL_FLOW_EXECUTE_INFO_NV:
+            { MarshalVkOpticalFlowExecuteInfoNV owned; owned.s = *(VkOpticalFlowExecuteInfoNV*)pNext; }
             delete (VkOpticalFlowExecuteInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MESH_SHADER_FEATURES_NV:
+            { MarshalVkPhysicalDeviceMeshShaderFeaturesNV owned; owned.s = *(VkPhysicalDeviceMeshShaderFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceMeshShaderFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_CU_FUNCTION_CREATE_INFO_NVX:
+            { MarshalVkCuFunctionCreateInfoNVX owned; owned.s = *(VkCuFunctionCreateInfoNVX*)pNext; }
             delete (VkCuFunctionCreateInfoNVX*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_PIPELINE_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceRayTracingPipelineFeaturesKHR owned; owned.s = *(VkPhysicalDeviceRayTracingPipelineFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceRayTracingPipelineFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_INVOCATION_REORDER_FEATURES_NV:
+            { MarshalVkPhysicalDeviceRayTracingInvocationReorderFeaturesNV owned; owned.s = *(VkPhysicalDeviceRayTracingInvocationReorderFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceRayTracingInvocationReorderFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COOPERATIVE_MATRIX_PROPERTIES_KHR:
+            { MarshalVkCooperativeMatrixPropertiesKHR owned; owned.s = *(VkCooperativeMatrixPropertiesKHR*)pNext; }
             delete (VkCooperativeMatrixPropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BUFFER_VIEW_CREATE_INFO:
+            { MarshalVkBufferViewCreateInfo owned; owned.s = *(VkBufferViewCreateInfo*)pNext; }
             delete (VkBufferViewCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SAMPLER_YCBCR_CONVERSION_INFO:
+            { MarshalVkSamplerYcbcrConversionInfo owned; owned.s = *(VkSamplerYcbcrConversionInfo*)pNext; }
             delete (VkSamplerYcbcrConversionInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBPASS_SHADING_FEATURES_HUAWEI:
+            { MarshalVkPhysicalDeviceSubpassShadingFeaturesHUAWEI owned; owned.s = *(VkPhysicalDeviceSubpassShadingFeaturesHUAWEI*)pNext; }
             delete (VkPhysicalDeviceSubpassShadingFeaturesHUAWEI*)pNext;
             break;
         case VK_STRUCTURE_TYPE_INDIRECT_COMMANDS_LAYOUT_CREATE_INFO_NV:
+            { MarshalVkIndirectCommandsLayoutCreateInfoNV owned; owned.s = *(VkIndirectCommandsLayoutCreateInfoNV*)pNext; }
             delete (VkIndirectCommandsLayoutCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_FAULT_INFO_EXT:
+            { MarshalVkDeviceFaultInfoEXT owned; owned.s = *(VkDeviceFaultInfoEXT*)pNext; }
             delete (VkDeviceFaultInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_INFO_EXT:
+            { MarshalVkMultisampledRenderToSingleSampledInfoEXT owned; owned.s = *(VkMultisampledRenderToSingleSampledInfoEXT*)pNext; }
             delete (VkMultisampledRenderToSingleSampledInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RESOLVE_IMAGE_MODE_INFO_KHR:
+            { MarshalVkResolveImageModeInfoKHR owned; owned.s = *(VkResolveImageModeInfoKHR*)pNext; }
             delete (VkResolveImageModeInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SYNCHRONIZATION_2_FEATURES:
+            { MarshalVkPhysicalDeviceSynchronization2Features owned; owned.s = *(VkPhysicalDeviceSynchronization2Features*)pNext; }
             delete (VkPhysicalDeviceSynchronization2Features*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BIND_DESCRIPTOR_SETS_INFO:
+            { MarshalVkBindDescriptorSetsInfo owned; owned.s = *(VkBindDescriptorSetsInfo*)pNext; }
             delete (VkBindDescriptorSetsInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_ARRAYS_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceYcbcrImageArraysFeaturesEXT owned; owned.s = *(VkPhysicalDeviceYcbcrImageArraysFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceYcbcrImageArraysFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES:
+            { MarshalVkPhysicalDeviceVulkan13Features owned; owned.s = *(VkPhysicalDeviceVulkan13Features*)pNext; }
             delete (VkPhysicalDeviceVulkan13Features*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FORMAT_PACK_FEATURES_ARM:
+            { MarshalVkPhysicalDeviceFormatPackFeaturesARM owned; owned.s = *(VkPhysicalDeviceFormatPackFeaturesARM*)pNext; }
             delete (VkPhysicalDeviceFormatPackFeaturesARM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROTECTED_MEMORY_PROPERTIES:
+            { MarshalVkPhysicalDeviceProtectedMemoryProperties owned; owned.s = *(VkPhysicalDeviceProtectedMemoryProperties*)pNext; }
             delete (VkPhysicalDeviceProtectedMemoryProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MESH_SHADER_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceMeshShaderPropertiesEXT owned; owned.s = *(VkPhysicalDeviceMeshShaderPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceMeshShaderPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_SPARSE_ADDRESS_SPACE_PROPERTIES_NV:
+            { MarshalVkPhysicalDeviceExtendedSparseAddressSpacePropertiesNV owned; owned.s = *(VkPhysicalDeviceExtendedSparseAddressSpacePropertiesNV*)pNext; }
             delete (VkPhysicalDeviceExtendedSparseAddressSpacePropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SEMAPHORE_TYPE_CREATE_INFO:
+            { MarshalVkSemaphoreTypeCreateInfo owned; owned.s = *(VkSemaphoreTypeCreateInfo*)pNext; }
             delete (VkSemaphoreTypeCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEDICATED_ALLOCATION_IMAGE_ALIASING_FEATURES_NV:
+            { MarshalVkPhysicalDeviceDedicatedAllocationImageAliasingFeaturesNV owned; owned.s = *(VkPhysicalDeviceDedicatedAllocationImageAliasingFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceDedicatedAllocationImageAliasingFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_8BIT_STORAGE_FEATURES:
+            { MarshalVkPhysicalDevice8BitStorageFeatures owned; owned.s = *(VkPhysicalDevice8BitStorageFeatures*)pNext; }
             delete (VkPhysicalDevice8BitStorageFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_TILE_MEMORY_BIND_INFO_QCOM:
+            { MarshalVkTileMemoryBindInfoQCOM owned; owned.s = *(VkTileMemoryBindInfoQCOM*)pNext; }
             delete (VkTileMemoryBindInfoQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_SESSION_RGB_CONVERSION_CREATE_INFO_VALVE:
+            { MarshalVkVideoEncodeSessionRgbConversionCreateInfoVALVE owned; owned.s = *(VkVideoEncodeSessionRgbConversionCreateInfoVALVE*)pNext; }
             delete (VkVideoEncodeSessionRgbConversionCreateInfoVALVE*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_LINE_STATE_CREATE_INFO:
+            { MarshalVkPipelineRasterizationLineStateCreateInfo owned; owned.s = *(VkPipelineRasterizationLineStateCreateInfo*)pNext; }
             delete (VkPipelineRasterizationLineStateCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_PROCESSING_2_FEATURES_QCOM:
+            { MarshalVkPhysicalDeviceImageProcessing2FeaturesQCOM owned; owned.s = *(VkPhysicalDeviceImageProcessing2FeaturesQCOM*)pNext; }
             delete (VkPhysicalDeviceImageProcessing2FeaturesQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SWAPCHAIN_TIMING_PROPERTIES_EXT:
+            { MarshalVkSwapchainTimingPropertiesEXT owned; owned.s = *(VkSwapchainTimingPropertiesEXT*)pNext; }
             delete (VkSwapchainTimingPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEVICE_GENERATED_COMMANDS_FEATURES_NV:
+            { MarshalVkPhysicalDeviceDeviceGeneratedCommandsFeaturesNV owned; owned.s = *(VkPhysicalDeviceDeviceGeneratedCommandsFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceDeviceGeneratedCommandsFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MICROMAP_CREATE_INFO_EXT:
+            { MarshalVkMicromapCreateInfoEXT owned; owned.s = *(VkMicromapCreateInfoEXT*)pNext; }
             delete (VkMicromapCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PERFORMANCE_QUERY_PROPERTIES_KHR:
+            { MarshalVkPhysicalDevicePerformanceQueryPropertiesKHR owned; owned.s = *(VkPhysicalDevicePerformanceQueryPropertiesKHR*)pNext; }
             delete (VkPhysicalDevicePerformanceQueryPropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SUBPASS_END_INFO:
+            { MarshalVkSubpassEndInfo owned; owned.s = *(VkSubpassEndInfo*)pNext; }
             delete (VkSubpassEndInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H265_RATE_CONTROL_LAYER_INFO_KHR:
+            { MarshalVkVideoEncodeH265RateControlLayerInfoKHR owned; owned.s = *(VkVideoEncodeH265RateControlLayerInfoKHR*)pNext; }
             delete (VkVideoEncodeH265RateControlLayerInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PERFORMANCE_COUNTER_DESCRIPTION_KHR:
+            { MarshalVkPerformanceCounterDescriptionKHR owned; owned.s = *(VkPerformanceCounterDescriptionKHR*)pNext; }
             delete (VkPerformanceCounterDescriptionKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SWAPCHAIN_PRESENT_FENCE_INFO_KHR:
+            { MarshalVkSwapchainPresentFenceInfoKHR owned; owned.s = *(VkSwapchainPresentFenceInfoKHR*)pNext; }
             delete (VkSwapchainPresentFenceInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COPY_MEMORY_INDIRECT_FEATURES_NV:
+            { MarshalVkPhysicalDeviceCopyMemoryIndirectFeaturesNV owned; owned.s = *(VkPhysicalDeviceCopyMemoryIndirectFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceCopyMemoryIndirectFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO:
+            { MarshalVkPipelineLayoutCreateInfo owned; owned.s = *(VkPipelineLayoutCreateInfo*)pNext; }
             delete (VkPipelineLayoutCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MULTIVIEW_PER_VIEW_ATTRIBUTES_INFO_NVX:
+            { MarshalVkMultiviewPerViewAttributesInfoNVX owned; owned.s = *(VkMultiviewPerViewAttributesInfoNVX*)pNext; }
             delete (VkMultiviewPerViewAttributesInfoNVX*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COVERAGE_REDUCTION_MODE_FEATURES_NV:
+            { MarshalVkPhysicalDeviceCoverageReductionModeFeaturesNV owned; owned.s = *(VkPhysicalDeviceCoverageReductionModeFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceCoverageReductionModeFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_H265_SESSION_PARAMETERS_CREATE_INFO_KHR:
+            { MarshalVkVideoDecodeH265SessionParametersCreateInfoKHR owned; owned.s = *(VkVideoDecodeH265SessionParametersCreateInfoKHR*)pNext; }
             delete (VkVideoDecodeH265SessionParametersCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_INLINE_UNIFORM_BLOCK_PROPERTIES:
+            { MarshalVkPhysicalDeviceInlineUniformBlockProperties owned; owned.s = *(VkPhysicalDeviceInlineUniformBlockProperties*)pNext; }
             delete (VkPhysicalDeviceInlineUniformBlockProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_PROPERTIES:
+            { MarshalVkPhysicalDeviceDescriptorIndexingProperties owned; owned.s = *(VkPhysicalDeviceDescriptorIndexingProperties*)pNext; }
             delete (VkPhysicalDeviceDescriptorIndexingProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CUBIC_CLAMP_FEATURES_QCOM:
+            { MarshalVkPhysicalDeviceCubicClampFeaturesQCOM owned; owned.s = *(VkPhysicalDeviceCubicClampFeaturesQCOM*)pNext; }
             delete (VkPhysicalDeviceCubicClampFeaturesQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO:
+            { MarshalVkInstanceCreateInfo owned; owned.s = *(VkInstanceCreateInfo*)pNext; }
             delete (VkInstanceCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HOST_IMAGE_COPY_PROPERTIES:
+            { MarshalVkPhysicalDeviceHostImageCopyProperties owned; owned.s = *(VkPhysicalDeviceHostImageCopyProperties*)pNext; }
             delete (VkPhysicalDeviceHostImageCopyProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_QUALITY_LEVEL_INFO_KHR:
+            { MarshalVkPhysicalDeviceVideoEncodeQualityLevelInfoKHR owned; owned.s = *(VkPhysicalDeviceVideoEncodeQualityLevelInfoKHR*)pNext; }
             delete (VkPhysicalDeviceVideoEncodeQualityLevelInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_GENERATED_COMMANDS_SHADER_INFO_EXT:
+            { MarshalVkGeneratedCommandsShaderInfoEXT owned; owned.s = *(VkGeneratedCommandsShaderInfoEXT*)pNext; }
             delete (VkGeneratedCommandsShaderInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO:
+            { MarshalVkDeviceCreateInfo owned; owned.s = *(VkDeviceCreateInfo*)pNext; }
             delete (VkDeviceCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_INVOCATION_MASK_FEATURES_HUAWEI:
+            { MarshalVkPhysicalDeviceInvocationMaskFeaturesHUAWEI owned; owned.s = *(VkPhysicalDeviceInvocationMaskFeaturesHUAWEI*)pNext; }
             delete (VkPhysicalDeviceInvocationMaskFeaturesHUAWEI*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ANTI_LAG_PRESENTATION_INFO_AMD:
+            { MarshalVkAntiLagPresentationInfoAMD owned; owned.s = *(VkAntiLagPresentationInfoAMD*)pNext; }
             delete (VkAntiLagPresentationInfoAMD*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BIND_BUFFER_MEMORY_DEVICE_GROUP_INFO:
+            { MarshalVkBindBufferMemoryDeviceGroupInfo owned; owned.s = *(VkBindBufferMemoryDeviceGroupInfo*)pNext; }
             delete (VkBindBufferMemoryDeviceGroupInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_MEMORY_HOST_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceExternalMemoryHostPropertiesEXT owned; owned.s = *(VkPhysicalDeviceExternalMemoryHostPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceExternalMemoryHostPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ATTACHMENT_REFERENCE_2:
+            { MarshalVkAttachmentReference2 owned; owned.s = *(VkAttachmentReference2*)pNext; }
             delete (VkAttachmentReference2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_HOST_IMAGE_LAYOUT_TRANSITION_INFO:
+            { MarshalVkHostImageLayoutTransitionInfo owned; owned.s = *(VkHostImageLayoutTransitionInfo*)pNext; }
             delete (VkHostImageLayoutTransitionInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_END_CODING_INFO_KHR:
+            { MarshalVkVideoEndCodingInfoKHR owned; owned.s = *(VkVideoEndCodingInfoKHR*)pNext; }
             delete (VkVideoEndCodingInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_DPB_SLOT_INFO_KHR:
+            { MarshalVkVideoEncodeH264DpbSlotInfoKHR owned; owned.s = *(VkVideoEncodeH264DpbSlotInfoKHR*)pNext; }
             delete (VkVideoEncodeH264DpbSlotInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_INVOCATION_REORDER_PROPERTIES_NV:
+            { MarshalVkPhysicalDeviceRayTracingInvocationReorderPropertiesNV owned; owned.s = *(VkPhysicalDeviceRayTracingInvocationReorderPropertiesNV*)pNext; }
             delete (VkPhysicalDeviceRayTracingInvocationReorderPropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_MODULE_IDENTIFIER_CREATE_INFO_EXT:
+            { MarshalVkPipelineShaderStageModuleIdentifierCreateInfoEXT owned; owned.s = *(VkPipelineShaderStageModuleIdentifierCreateInfoEXT*)pNext; }
             delete (VkPipelineShaderStageModuleIdentifierCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_MEMORY_OVERALLOCATION_CREATE_INFO_AMD:
+            { MarshalVkDeviceMemoryOverallocationCreateInfoAMD owned; owned.s = *(VkDeviceMemoryOverallocationCreateInfoAMD*)pNext; }
             delete (VkDeviceMemoryOverallocationCreateInfoAMD*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PAST_PRESENTATION_TIMING_PROPERTIES_EXT:
+            { MarshalVkPastPresentationTimingPropertiesEXT owned; owned.s = *(VkPastPresentationTimingPropertiesEXT*)pNext; }
             delete (VkPastPresentationTimingPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDER_PASS_STRIPE_INFO_ARM:
+            { MarshalVkRenderPassStripeInfoARM owned; owned.s = *(VkRenderPassStripeInfoARM*)pNext; }
             delete (VkRenderPassStripeInfoARM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_PICTURE_INFO_KHR:
+            { MarshalVkVideoEncodeH264PictureInfoKHR owned; owned.s = *(VkVideoEncodeH264PictureInfoKHR*)pNext; }
             delete (VkVideoEncodeH264PictureInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_FILTER_CUBIC_IMAGE_VIEW_IMAGE_FORMAT_PROPERTIES_EXT:
+            { MarshalVkFilterCubicImageViewImageFormatPropertiesEXT owned; owned.s = *(VkFilterCubicImageViewImageFormatPropertiesEXT*)pNext; }
             delete (VkFilterCubicImageViewImageFormatPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_ADVANCED_STATE_CREATE_INFO_EXT:
+            { MarshalVkPipelineColorBlendAdvancedStateCreateInfoEXT owned; owned.s = *(VkPipelineColorBlendAdvancedStateCreateInfoEXT*)pNext; }
             delete (VkPipelineColorBlendAdvancedStateCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H265_PROFILE_INFO_KHR:
+            { MarshalVkVideoEncodeH265ProfileInfoKHR owned; owned.s = *(VkVideoEncodeH265ProfileInfoKHR*)pNext; }
             delete (VkVideoEncodeH265ProfileInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_OBJECT_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceShaderObjectPropertiesEXT owned; owned.s = *(VkPhysicalDeviceShaderObjectPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceShaderObjectPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDER_PASS_CREATION_FEEDBACK_CREATE_INFO_EXT:
+            { MarshalVkRenderPassCreationFeedbackCreateInfoEXT owned; owned.s = *(VkRenderPassCreationFeedbackCreateInfoEXT*)pNext; }
             delete (VkRenderPassCreationFeedbackCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DYNAMIC_RENDERING_FEATURES:
+            { MarshalVkPhysicalDeviceDynamicRenderingFeatures owned; owned.s = *(VkPhysicalDeviceDynamicRenderingFeatures*)pNext; }
             delete (VkPhysicalDeviceDynamicRenderingFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_WORKGROUP_MEMORY_EXPLICIT_LAYOUT_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceWorkgroupMemoryExplicitLayoutFeaturesKHR owned; owned.s = *(VkPhysicalDeviceWorkgroupMemoryExplicitLayoutFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceWorkgroupMemoryExplicitLayoutFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H265_CAPABILITIES_KHR:
+            { MarshalVkVideoEncodeH265CapabilitiesKHR owned; owned.s = *(VkVideoEncodeH265CapabilitiesKHR*)pNext; }
             delete (VkVideoEncodeH265CapabilitiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_LATENCY_SLEEP_MODE_INFO_NV:
+            { MarshalVkLatencySleepModeInfoNV owned; owned.s = *(VkLatencySleepModeInfoNV*)pNext; }
             delete (VkLatencySleepModeInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceCooperativeMatrixFeaturesKHR owned; owned.s = *(VkPhysicalDeviceCooperativeMatrixFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceCooperativeMatrixFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_BUFFER_MEMORY_REQUIREMENTS:
+            { MarshalVkDeviceBufferMemoryRequirements owned; owned.s = *(VkDeviceBufferMemoryRequirements*)pNext; }
             delete (VkDeviceBufferMemoryRequirements*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COPY_COMMAND_TRANSFORM_INFO_QCOM:
+            { MarshalVkCopyCommandTransformInfoQCOM owned; owned.s = *(VkCopyCommandTransformInfoQCOM*)pNext; }
             delete (VkCopyCommandTransformInfoQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_TESSELLATION_STATE_CREATE_INFO:
+            { MarshalVkPipelineTessellationStateCreateInfo owned; owned.s = *(VkPipelineTessellationStateCreateInfo*)pNext; }
             delete (VkPipelineTessellationStateCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_LATENCY_SUBMISSION_PRESENT_ID_NV:
+            { MarshalVkLatencySubmissionPresentIdNV owned; owned.s = *(VkLatencySubmissionPresentIdNV*)pNext; }
             delete (VkLatencySubmissionPresentIdNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_GROUP_SUBMIT_INFO:
+            { MarshalVkDeviceGroupSubmitInfo owned; owned.s = *(VkDeviceGroupSubmitInfo*)pNext; }
             delete (VkDeviceGroupSubmitInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_AMD:
+            { MarshalVkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesAMD owned; owned.s = *(VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesAMD*)pNext; }
             delete (VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesAMD*)pNext;
             break;
         case VK_STRUCTURE_TYPE_INDIRECT_EXECUTION_SET_SHADER_LAYOUT_INFO_EXT:
+            { MarshalVkIndirectExecutionSetShaderLayoutInfoEXT owned; owned.s = *(VkIndirectExecutionSetShaderLayoutInfoEXT*)pNext; }
             delete (VkIndirectExecutionSetShaderLayoutInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SAMPLER_YCBCR_CONVERSION_CREATE_INFO:
+            { MarshalVkSamplerYcbcrConversionCreateInfo owned; owned.s = *(VkSamplerYcbcrConversionCreateInfo*)pNext; }
             delete (VkSamplerYcbcrConversionCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_HDR_VIVID_DYNAMIC_METADATA_HUAWEI:
+            { MarshalVkHdrVividDynamicMetadataHUAWEI owned; owned.s = *(VkHdrVividDynamicMetadataHUAWEI*)pNext; }
             delete (VkHdrVividDynamicMetadataHUAWEI*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H265_SESSION_PARAMETERS_FEEDBACK_INFO_KHR:
+            { MarshalVkVideoEncodeH265SessionParametersFeedbackInfoKHR owned; owned.s = *(VkVideoEncodeH265SessionParametersFeedbackInfoKHR*)pNext; }
             delete (VkVideoEncodeH265SessionParametersFeedbackInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ZERO_INITIALIZE_DEVICE_MEMORY_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceZeroInitializeDeviceMemoryFeaturesEXT owned; owned.s = *(VkPhysicalDeviceZeroInitializeDeviceMemoryFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceZeroInitializeDeviceMemoryFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_RATE_CONTROL_LAYER_INFO_KHR:
+            { MarshalVkVideoEncodeH264RateControlLayerInfoKHR owned; owned.s = *(VkVideoEncodeH264RateControlLayerInfoKHR*)pNext; }
             delete (VkVideoEncodeH264RateControlLayerInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_REPLICATED_COMPOSITES_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceShaderReplicatedCompositesFeaturesEXT owned; owned.s = *(VkPhysicalDeviceShaderReplicatedCompositesFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceShaderReplicatedCompositesFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_SWIZZLE_STATE_CREATE_INFO_NV:
+            { MarshalVkPipelineViewportSwizzleStateCreateInfoNV owned; owned.s = *(VkPipelineViewportSwizzleStateCreateInfoNV*)pNext; }
             delete (VkPipelineViewportSwizzleStateCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ATTACHMENT_FEEDBACK_LOOP_DYNAMIC_STATE_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceAttachmentFeedbackLoopDynamicStateFeaturesEXT owned; owned.s = *(VkPhysicalDeviceAttachmentFeedbackLoopDynamicStateFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceAttachmentFeedbackLoopDynamicStateFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_BINARY_HANDLES_INFO_KHR:
+            { MarshalVkPipelineBinaryHandlesInfoKHR owned; owned.s = *(VkPipelineBinaryHandlesInfoKHR*)pNext; }
             delete (VkPipelineBinaryHandlesInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_DRAW_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceMultiDrawPropertiesEXT owned; owned.s = *(VkPhysicalDeviceMultiDrawPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceMultiDrawPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CORE_PROPERTIES_2_AMD:
+            { MarshalVkPhysicalDeviceShaderCoreProperties2AMD owned; owned.s = *(VkPhysicalDeviceShaderCoreProperties2AMD*)pNext; }
             delete (VkPhysicalDeviceShaderCoreProperties2AMD*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_VIEW_CAPTURE_DESCRIPTOR_DATA_INFO_EXT:
+            { MarshalVkImageViewCaptureDescriptorDataInfoEXT owned; owned.s = *(VkImageViewCaptureDescriptorDataInfoEXT*)pNext; }
             delete (VkImageViewCaptureDescriptorDataInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PERFORMANCE_COUNTER_DESCRIPTION_ARM:
+            { MarshalVkPerformanceCounterDescriptionARM owned; owned.s = *(VkPerformanceCounterDescriptionARM*)pNext; }
             delete (VkPerformanceCounterDescriptionARM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_GET_LATENCY_MARKER_INFO_NV:
+            { MarshalVkGetLatencyMarkerInfoNV owned; owned.s = *(VkGetLatencyMarkerInfoNV*)pNext; }
             delete (VkGetLatencyMarkerInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDER_PASS_ATTACHMENT_BEGIN_INFO:
+            { MarshalVkRenderPassAttachmentBeginInfo owned; owned.s = *(VkRenderPassAttachmentBeginInfo*)pNext; }
             delete (VkRenderPassAttachmentBeginInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SURFACE_INFO_2_KHR:
+            { MarshalVkPhysicalDeviceSurfaceInfo2KHR owned; owned.s = *(VkPhysicalDeviceSurfaceInfo2KHR*)pNext; }
             delete (VkPhysicalDeviceSurfaceInfo2KHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CORE_PROPERTIES_AMD:
+            { MarshalVkPhysicalDeviceShaderCorePropertiesAMD owned; owned.s = *(VkPhysicalDeviceShaderCorePropertiesAMD*)pNext; }
             delete (VkPhysicalDeviceShaderCorePropertiesAMD*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEVICE_GENERATED_COMMANDS_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceDeviceGeneratedCommandsFeaturesEXT owned; owned.s = *(VkPhysicalDeviceDeviceGeneratedCommandsFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceDeviceGeneratedCommandsFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_USAGE_INFO_KHR:
+            { MarshalVkVideoEncodeUsageInfoKHR owned; owned.s = *(VkVideoEncodeUsageInfoKHR*)pNext; }
             delete (VkVideoEncodeUsageInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PRESENT_TIMING_SURFACE_CAPABILITIES_EXT:
+            { MarshalVkPresentTimingSurfaceCapabilitiesEXT owned; owned.s = *(VkPresentTimingSurfaceCapabilitiesEXT*)pNext; }
             delete (VkPresentTimingSurfaceCapabilitiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COPY_ACCELERATION_STRUCTURE_TO_MEMORY_INFO_KHR:
+            { MarshalVkCopyAccelerationStructureToMemoryInfoKHR owned; owned.s = *(VkCopyAccelerationStructureToMemoryInfoKHR*)pNext; }
             delete (VkCopyAccelerationStructureToMemoryInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_EXECUTABLE_INTERNAL_REPRESENTATION_KHR:
+            { MarshalVkPipelineExecutableInternalRepresentationKHR owned; owned.s = *(VkPipelineExecutableInternalRepresentationKHR*)pNext; }
             delete (VkPipelineExecutableInternalRepresentationKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PARTITIONED_ACCELERATION_STRUCTURE_FEATURES_NV:
+            { MarshalVkPhysicalDevicePartitionedAccelerationStructureFeaturesNV owned; owned.s = *(VkPhysicalDevicePartitionedAccelerationStructureFeaturesNV*)pNext; }
             delete (VkPhysicalDevicePartitionedAccelerationStructureFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_QUERY_LOW_LATENCY_SUPPORT_NV:
+            { MarshalVkQueryLowLatencySupportNV owned; owned.s = *(VkQueryLowLatencySupportNV*)pNext; }
             delete (VkQueryLowLatencySupportNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SUBMIT_INFO_2:
+            { MarshalVkSubmitInfo2 owned; owned.s = *(VkSubmitInfo2*)pNext; }
             delete (VkSubmitInfo2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H265_QUANTIZATION_MAP_CAPABILITIES_KHR:
+            { MarshalVkVideoEncodeH265QuantizationMapCapabilitiesKHR owned; owned.s = *(VkVideoEncodeH265QuantizationMapCapabilitiesKHR*)pNext; }
             delete (VkVideoEncodeH265QuantizationMapCapabilitiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SWAPCHAIN_PRESENT_MODES_CREATE_INFO_KHR:
+            { MarshalVkSwapchainPresentModesCreateInfoKHR owned; owned.s = *(VkSwapchainPresentModesCreateInfoKHR*)pNext; }
             delete (VkSwapchainPresentModesCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_H264_PICTURE_INFO_KHR:
+            { MarshalVkVideoDecodeH264PictureInfoKHR owned; owned.s = *(VkVideoDecodeH264PictureInfoKHR*)pNext; }
             delete (VkVideoDecodeH264PictureInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_H265_PROFILE_INFO_KHR:
+            { MarshalVkVideoDecodeH265ProfileInfoKHR owned; owned.s = *(VkVideoDecodeH265ProfileInfoKHR*)pNext; }
             delete (VkVideoDecodeH265ProfileInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_INDIRECT_COMMANDS_LAYOUT_TOKEN_EXT:
+            { MarshalVkIndirectCommandsLayoutTokenEXT owned; owned.s = *(VkIndirectCommandsLayoutTokenEXT*)pNext; }
             delete (VkIndirectCommandsLayoutTokenEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DISPLAY_POWER_INFO_EXT:
+            { MarshalVkDisplayPowerInfoEXT owned; owned.s = *(VkDisplayPowerInfoEXT*)pNext; }
             delete (VkDisplayPowerInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBPASS_MERGE_FEEDBACK_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceSubpassMergeFeedbackFeaturesEXT owned; owned.s = *(VkPhysicalDeviceSubpassMergeFeedbackFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceSubpassMergeFeedbackFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_H265_CAPABILITIES_KHR:
+            { MarshalVkVideoDecodeH265CapabilitiesKHR owned; owned.s = *(VkVideoDecodeH265CapabilitiesKHR*)pNext; }
             delete (VkVideoDecodeH265CapabilitiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_9_PROPERTIES_KHR:
+            { MarshalVkPhysicalDeviceMaintenance9PropertiesKHR owned; owned.s = *(VkPhysicalDeviceMaintenance9PropertiesKHR*)pNext; }
             delete (VkPhysicalDeviceMaintenance9PropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_VIEW_ADDRESS_PROPERTIES_NVX:
+            { MarshalVkImageViewAddressPropertiesNVX owned; owned.s = *(VkImageViewAddressPropertiesNVX*)pNext; }
             delete (VkImageViewAddressPropertiesNVX*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LEGACY_VERTEX_ATTRIBUTES_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceLegacyVertexAttributesPropertiesEXT owned; owned.s = *(VkPhysicalDeviceLegacyVertexAttributesPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceLegacyVertexAttributesPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_CU_MODULE_CREATE_INFO_NVX:
+            { MarshalVkCuModuleCreateInfoNVX owned; owned.s = *(VkCuModuleCreateInfoNVX*)pNext; }
             delete (VkCuModuleCreateInfoNVX*)pNext;
             break;
         case VK_STRUCTURE_TYPE_EXPORT_MEMORY_ALLOCATE_INFO:
+            { MarshalVkExportMemoryAllocateInfo owned; owned.s = *(VkExportMemoryAllocateInfo*)pNext; }
             delete (VkExportMemoryAllocateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_GEOMETRY_TRIANGLES_NV:
+            { MarshalVkGeometryTrianglesNV owned; owned.s = *(VkGeometryTrianglesNV*)pNext; }
             delete (VkGeometryTrianglesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_INTEGER_FUNCTIONS_2_FEATURES_INTEL:
+            { MarshalVkPhysicalDeviceShaderIntegerFunctions2FeaturesINTEL owned; owned.s = *(VkPhysicalDeviceShaderIntegerFunctions2FeaturesINTEL*)pNext; }
             delete (VkPhysicalDeviceShaderIntegerFunctions2FeaturesINTEL*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BUFFER_USAGE_FLAGS_2_CREATE_INFO:
+            { MarshalVkBufferUsageFlags2CreateInfo owned; owned.s = *(VkBufferUsageFlags2CreateInfo*)pNext; }
             delete (VkBufferUsageFlags2CreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SWAPCHAIN_PRESENT_MODE_INFO_KHR:
+            { MarshalVkSwapchainPresentModeInfoKHR owned; owned.s = *(VkSwapchainPresentModeInfoKHR*)pNext; }
             delete (VkSwapchainPresentModeInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_INLINE_UNIFORM_BLOCK_CREATE_INFO:
+            { MarshalVkDescriptorPoolInlineUniformBlockCreateInfo owned; owned.s = *(VkDescriptorPoolInlineUniformBlockCreateInfo*)pNext; }
             delete (VkDescriptorPoolInlineUniformBlockCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEPTH_BIAS_INFO_EXT:
+            { MarshalVkDepthBiasInfoEXT owned; owned.s = *(VkDepthBiasInfoEXT*)pNext; }
             delete (VkDepthBiasInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_INVOCATION_REORDER_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceRayTracingInvocationReorderFeaturesEXT owned; owned.s = *(VkPhysicalDeviceRayTracingInvocationReorderFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceRayTracingInvocationReorderFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CLOCK_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceShaderClockFeaturesKHR owned; owned.s = *(VkPhysicalDeviceShaderClockFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceShaderClockFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_SESSION_CREATE_INFO_KHR:
+            { MarshalVkVideoEncodeH264SessionCreateInfoKHR owned; owned.s = *(VkVideoEncodeH264SessionCreateInfoKHR*)pNext; }
             delete (VkVideoEncodeH264SessionCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_PROCESSING_FEATURES_QCOM:
+            { MarshalVkPhysicalDeviceImageProcessingFeaturesQCOM owned; owned.s = *(VkPhysicalDeviceImageProcessingFeaturesQCOM*)pNext; }
             delete (VkPhysicalDeviceImageProcessingFeaturesQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO:
+            { MarshalVkPipelineCacheCreateInfo owned; owned.s = *(VkPipelineCacheCreateInfo*)pNext; }
             delete (VkPipelineCacheCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RESOLVE_IMAGE_INFO_2:
+            { MarshalVkResolveImageInfo2 owned; owned.s = *(VkResolveImageInfo2*)pNext; }
             delete (VkResolveImageInfo2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_TILE_PROPERTIES_QCOM:
+            { MarshalVkTilePropertiesQCOM owned; owned.s = *(VkTilePropertiesQCOM*)pNext; }
             delete (VkTilePropertiesQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_SHADER_GROUPS_CREATE_INFO_NV:
+            { MarshalVkGraphicsPipelineShaderGroupsCreateInfoNV owned; owned.s = *(VkGraphicsPipelineShaderGroupsCreateInfoNV*)pNext; }
             delete (VkGraphicsPipelineShaderGroupsCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEPENDENCY_INFO:
+            { MarshalVkDependencyInfo owned; owned.s = *(VkDependencyInfo*)pNext; }
             delete (VkDependencyInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_ALIGNMENT_CONTROL_FEATURES_MESA:
+            { MarshalVkPhysicalDeviceImageAlignmentControlFeaturesMESA owned; owned.s = *(VkPhysicalDeviceImageAlignmentControlFeaturesMESA*)pNext; }
             delete (VkPhysicalDeviceImageAlignmentControlFeaturesMESA*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PRESENT_INFO_KHR:
+            { MarshalVkPresentInfoKHR owned; owned.s = *(VkPresentInfoKHR*)pNext; }
             delete (VkPresentInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ROBUSTNESS_2_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceRobustness2FeaturesKHR owned; owned.s = *(VkPhysicalDeviceRobustness2FeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceRobustness2FeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_GOP_REMAINING_FRAME_INFO_KHR:
+            { MarshalVkVideoEncodeAV1GopRemainingFrameInfoKHR owned; owned.s = *(VkVideoEncodeAV1GopRemainingFrameInfoKHR*)pNext; }
             delete (VkVideoEncodeAV1GopRemainingFrameInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_SWAPCHAIN_CREATE_INFO_KHR:
+            { MarshalVkImageSwapchainCreateInfoKHR owned; owned.s = *(VkImageSwapchainCreateInfoKHR*)pNext; }
             delete (VkImageSwapchainCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO:
+            { MarshalVkSamplerCreateInfo owned; owned.s = *(VkSamplerCreateInfo*)pNext; }
             delete (VkSamplerCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_8_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceMaintenance8FeaturesKHR owned; owned.s = *(VkPhysicalDeviceMaintenance8FeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceMaintenance8FeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DESCRIPTOR_BUFFER_BINDING_PUSH_DESCRIPTOR_BUFFER_HANDLE_EXT:
+            { MarshalVkDescriptorBufferBindingPushDescriptorBufferHandleEXT owned; owned.s = *(VkDescriptorBufferBindingPushDescriptorBufferHandleEXT*)pNext; }
             delete (VkDescriptorBufferBindingPushDescriptorBufferHandleEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_BINARY_PROPERTIES_KHR:
+            { MarshalVkPhysicalDevicePipelineBinaryPropertiesKHR owned; owned.s = *(VkPhysicalDevicePipelineBinaryPropertiesKHR*)pNext; }
             delete (VkPhysicalDevicePipelineBinaryPropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDER_PASS_PERFORMANCE_COUNTERS_BY_REGION_BEGIN_INFO_ARM:
+            { MarshalVkRenderPassPerformanceCountersByRegionBeginInfoARM owned; owned.s = *(VkRenderPassPerformanceCountersByRegionBeginInfoARM*)pNext; }
             delete (VkRenderPassPerformanceCountersByRegionBeginInfoARM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MEMORY_MAP_PLACED_INFO_EXT:
+            { MarshalVkMemoryMapPlacedInfoEXT owned; owned.s = *(VkMemoryMapPlacedInfoEXT*)pNext; }
             delete (VkMemoryMapPlacedInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_ROBUSTNESS_FEATURES:
+            { MarshalVkPhysicalDevicePipelineRobustnessFeatures owned; owned.s = *(VkPhysicalDevicePipelineRobustnessFeatures*)pNext; }
             delete (VkPhysicalDevicePipelineRobustnessFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_OBJECT_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceShaderObjectFeaturesEXT owned; owned.s = *(VkPhysicalDeviceShaderObjectFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceShaderObjectFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_PROTECTED_ACCESS_FEATURES:
+            { MarshalVkPhysicalDevicePipelineProtectedAccessFeatures owned; owned.s = *(VkPhysicalDevicePipelineProtectedAccessFeatures*)pNext; }
             delete (VkPhysicalDevicePipelineProtectedAccessFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_FRAMEBUFFER_ATTACHMENTS_CREATE_INFO:
+            { MarshalVkFramebufferAttachmentsCreateInfo owned; owned.s = *(VkFramebufferAttachmentsCreateInfo*)pNext; }
             delete (VkFramebufferAttachmentsCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_HDR_METADATA_EXT:
+            { MarshalVkHdrMetadataEXT owned; owned.s = *(VkHdrMetadataEXT*)pNext; }
             delete (VkHdrMetadataEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_H264_SESSION_PARAMETERS_ADD_INFO_KHR:
+            { MarshalVkVideoDecodeH264SessionParametersAddInfoKHR owned; owned.s = *(VkVideoDecodeH264SessionParametersAddInfoKHR*)pNext; }
             delete (VkVideoDecodeH264SessionParametersAddInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BEGIN_CUSTOM_RESOLVE_INFO_EXT:
+            { MarshalVkBeginCustomResolveInfoEXT owned; owned.s = *(VkBeginCustomResolveInfoEXT*)pNext; }
             delete (VkBeginCustomResolveInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_TRIANGLES_DATA_KHR:
+            { MarshalVkAccelerationStructureGeometryTrianglesDataKHR owned; owned.s = *(VkAccelerationStructureGeometryTrianglesDataKHR*)pNext; }
             delete (VkAccelerationStructureGeometryTrianglesDataKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_PLANE_MEMORY_REQUIREMENTS_INFO:
+            { MarshalVkImagePlaneMemoryRequirementsInfo owned; owned.s = *(VkImagePlaneMemoryRequirementsInfo*)pNext; }
             delete (VkImagePlaneMemoryRequirementsInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_4_FEATURES:
+            { MarshalVkPhysicalDeviceMaintenance4Features owned; owned.s = *(VkPhysicalDeviceMaintenance4Features*)pNext; }
             delete (VkPhysicalDeviceMaintenance4Features*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SEMAPHORE_SIGNAL_INFO:
+            { MarshalVkSemaphoreSignalInfo owned; owned.s = *(VkSemaphoreSignalInfo*)pNext; }
             delete (VkSemaphoreSignalInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDERING_END_INFO_KHR:
+            { MarshalVkRenderingEndInfoKHR owned; owned.s = *(VkRenderingEndInfoKHR*)pNext; }
             delete (VkRenderingEndInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_MAINTENANCE_1_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceVideoMaintenance1FeaturesKHR owned; owned.s = *(VkPhysicalDeviceVideoMaintenance1FeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceVideoMaintenance1FeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RAY_TRACING_PIPELINE_CREATE_INFO_NV:
+            { MarshalVkRayTracingPipelineCreateInfoNV owned; owned.s = *(VkRayTracingPipelineCreateInfoNV*)pNext; }
             delete (VkRayTracingPipelineCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MICROMAP_BUILD_INFO_EXT:
+            { MarshalVkMicromapBuildInfoEXT owned; owned.s = *(VkMicromapBuildInfoEXT*)pNext; }
             delete (VkMicromapBuildInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_PIPELINE_PROPERTIES_KHR:
+            { MarshalVkPhysicalDeviceRayTracingPipelinePropertiesKHR owned; owned.s = *(VkPhysicalDeviceRayTracingPipelinePropertiesKHR*)pNext; }
             delete (VkPhysicalDeviceRayTracingPipelinePropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO:
+            { MarshalVkRenderingAttachmentInfo owned; owned.s = *(VkRenderingAttachmentInfo*)pNext; }
             delete (VkRenderingAttachmentInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_QUEUE_FAMILY_CHECKPOINT_PROPERTIES_NV:
+            { MarshalVkQueueFamilyCheckpointPropertiesNV owned; owned.s = *(VkQueueFamilyCheckpointPropertiesNV*)pNext; }
             delete (VkQueueFamilyCheckpointPropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_RGB_CONVERSION_CAPABILITIES_VALVE:
+            { MarshalVkVideoEncodeRgbConversionCapabilitiesVALVE owned; owned.s = *(VkVideoEncodeRgbConversionCapabilitiesVALVE*)pNext; }
             delete (VkVideoEncodeRgbConversionCapabilitiesVALVE*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDERING_INFO:
+            { MarshalVkRenderingInfo owned; owned.s = *(VkRenderingInfo*)pNext; }
             delete (VkRenderingInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_2_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceExtendedDynamicState2FeaturesEXT owned; owned.s = *(VkPhysicalDeviceExtendedDynamicState2FeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceExtendedDynamicState2FeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COPY_MEMORY_INDIRECT_INFO_KHR:
+            { MarshalVkCopyMemoryIndirectInfoKHR owned; owned.s = *(VkCopyMemoryIndirectInfoKHR*)pNext; }
             delete (VkCopyMemoryIndirectInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_SESSION_PARAMETERS_FEEDBACK_INFO_KHR:
+            { MarshalVkVideoEncodeSessionParametersFeedbackInfoKHR owned; owned.s = *(VkVideoEncodeSessionParametersFeedbackInfoKHR*)pNext; }
             delete (VkVideoEncodeSessionParametersFeedbackInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ATOMIC_FLOAT_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceShaderAtomicFloatFeaturesEXT owned; owned.s = *(VkPhysicalDeviceShaderAtomicFloatFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceShaderAtomicFloatFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROVOKING_VERTEX_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceProvokingVertexFeaturesEXT owned; owned.s = *(VkPhysicalDeviceProvokingVertexFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceProvokingVertexFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_INTRA_REFRESH_CAPABILITIES_KHR:
+            { MarshalVkVideoEncodeIntraRefreshCapabilitiesKHR owned; owned.s = *(VkVideoEncodeIntraRefreshCapabilitiesKHR*)pNext; }
             delete (VkVideoEncodeIntraRefreshCapabilitiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_PICTURE_INFO_KHR:
+            { MarshalVkVideoEncodeAV1PictureInfoKHR owned; owned.s = *(VkVideoEncodeAV1PictureInfoKHR*)pNext; }
             delete (VkVideoEncodeAV1PictureInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_OPACITY_MICROMAP_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceOpacityMicromapFeaturesEXT owned; owned.s = *(VkPhysicalDeviceOpacityMicromapFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceOpacityMicromapFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_SESSION_PARAMETERS_CREATE_INFO_KHR:
+            { MarshalVkVideoEncodeH264SessionParametersCreateInfoKHR owned; owned.s = *(VkVideoEncodeH264SessionParametersCreateInfoKHR*)pNext; }
             delete (VkVideoEncodeH264SessionParametersCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_PRESENT_WAIT_2_KHR:
+            { MarshalVkSurfaceCapabilitiesPresentWait2KHR owned; owned.s = *(VkSurfaceCapabilitiesPresentWait2KHR*)pNext; }
             delete (VkSurfaceCapabilitiesPresentWait2KHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DISPLAY_MODE_STEREO_PROPERTIES_NV:
+            { MarshalVkDisplayModeStereoPropertiesNV owned; owned.s = *(VkDisplayModeStereoPropertiesNV*)pNext; }
             delete (VkDisplayModeStereoPropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SCHEDULING_CONTROLS_PROPERTIES_ARM:
+            { MarshalVkPhysicalDeviceSchedulingControlsPropertiesARM owned; owned.s = *(VkPhysicalDeviceSchedulingControlsPropertiesARM*)pNext; }
             delete (VkPhysicalDeviceSchedulingControlsPropertiesARM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_INDIRECT_EXECUTION_SET_CREATE_INFO_EXT:
+            { MarshalVkIndirectExecutionSetCreateInfoEXT owned; owned.s = *(VkIndirectExecutionSetCreateInfoEXT*)pNext; }
             delete (VkIndirectExecutionSetCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_PRESENT_BARRIER_NV:
+            { MarshalVkSurfaceCapabilitiesPresentBarrierNV owned; owned.s = *(VkSurfaceCapabilitiesPresentBarrierNV*)pNext; }
             delete (VkSurfaceCapabilitiesPresentBarrierNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MEMORY_UNMAP_INFO:
+            { MarshalVkMemoryUnmapInfo owned; owned.s = *(VkMemoryUnmapInfo*)pNext; }
             delete (VkMemoryUnmapInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_SESSION_PARAMETERS_CREATE_INFO_KHR:
+            { MarshalVkVideoSessionParametersCreateInfoKHR owned; owned.s = *(VkVideoSessionParametersCreateInfoKHR*)pNext; }
             delete (VkVideoSessionParametersCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_DECOMPRESSION_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceMemoryDecompressionFeaturesEXT owned; owned.s = *(VkPhysicalDeviceMemoryDecompressionFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceMemoryDecompressionFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES:
+            { MarshalVkPhysicalDeviceVulkan12Features owned; owned.s = *(VkPhysicalDeviceVulkan12Features*)pNext; }
             delete (VkPhysicalDeviceVulkan12Features*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_WAIT_2_FEATURES_KHR:
+            { MarshalVkPhysicalDevicePresentWait2FeaturesKHR owned; owned.s = *(VkPhysicalDevicePresentWait2FeaturesKHR*)pNext; }
             delete (VkPhysicalDevicePresentWait2FeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceBufferDeviceAddressFeaturesEXT owned; owned.s = *(VkPhysicalDeviceBufferDeviceAddressFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceBufferDeviceAddressFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SUBGROUP_UNIFORM_CONTROL_FLOW_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceShaderSubgroupUniformControlFlowFeaturesKHR owned; owned.s = *(VkPhysicalDeviceShaderSubgroupUniformControlFlowFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceShaderSubgroupUniformControlFlowFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2:
+            { MarshalVkPhysicalDeviceFeatures2 owned; owned.s = *(VkPhysicalDeviceFeatures2*)pNext; }
             delete (VkPhysicalDeviceFeatures2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PARTITIONED_ACCELERATION_STRUCTURE_FLAGS_NV:
+            { MarshalVkPartitionedAccelerationStructureFlagsNV owned; owned.s = *(VkPartitionedAccelerationStructureFlagsNV*)pNext; }
             delete (VkPartitionedAccelerationStructureFlagsNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_PROPERTIES:
+            { MarshalVkPhysicalDeviceVulkan11Properties owned; owned.s = *(VkPhysicalDeviceVulkan11Properties*)pNext; }
             delete (VkPhysicalDeviceVulkan11Properties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_MAINTENANCE_1_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceRayTracingMaintenance1FeaturesKHR owned; owned.s = *(VkPhysicalDeviceRayTracingMaintenance1FeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceRayTracingMaintenance1FeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_W_SCALING_STATE_CREATE_INFO_NV:
+            { MarshalVkPipelineViewportWScalingStateCreateInfoNV owned; owned.s = *(VkPipelineViewportWScalingStateCreateInfoNV*)pNext; }
             delete (VkPipelineViewportWScalingStateCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_UNTYPED_POINTERS_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceShaderUntypedPointersFeaturesKHR owned; owned.s = *(VkPhysicalDeviceShaderUntypedPointersFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceShaderUntypedPointersFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT_CONTROLS_2_FEATURES:
+            { MarshalVkPhysicalDeviceShaderFloatControls2Features owned; owned.s = *(VkPhysicalDeviceShaderFloatControls2Features*)pNext; }
             delete (VkPhysicalDeviceShaderFloatControls2Features*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_64_BIT_INDEXING_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceShader64BitIndexingFeaturesEXT owned; owned.s = *(VkPhysicalDeviceShader64BitIndexingFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceShader64BitIndexingFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_SWAPCHAIN_INFO_KHR:
+            { MarshalVkBindImageMemorySwapchainInfoKHR owned; owned.s = *(VkBindImageMemorySwapchainInfoKHR*)pNext; }
             delete (VkBindImageMemorySwapchainInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDERING_AREA_INFO:
+            { MarshalVkRenderingAreaInfo owned; owned.s = *(VkRenderingAreaInfo*)pNext; }
             delete (VkRenderingAreaInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MICROMAP_BUILD_SIZES_INFO_EXT:
+            { MarshalVkMicromapBuildSizesInfoEXT owned; owned.s = *(VkMicromapBuildSizesInfoEXT*)pNext; }
             delete (VkMicromapBuildSizesInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PERFORMANCE_OVERRIDE_INFO_INTEL:
+            { MarshalVkPerformanceOverrideInfoINTEL owned; owned.s = *(VkPerformanceOverrideInfoINTEL*)pNext; }
             delete (VkPerformanceOverrideInfoINTEL*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_REPRESENTATIVE_FRAGMENT_TEST_FEATURES_NV:
+            { MarshalVkPhysicalDeviceRepresentativeFragmentTestFeaturesNV owned; owned.s = *(VkPhysicalDeviceRepresentativeFragmentTestFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceRepresentativeFragmentTestFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_QUANTIZATION_MAP_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceVideoEncodeQuantizationMapFeaturesKHR owned; owned.s = *(VkPhysicalDeviceVideoEncodeQuantizationMapFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceVideoEncodeQuantizationMapFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MAXIMAL_RECONVERGENCE_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceShaderMaximalReconvergenceFeaturesKHR owned; owned.s = *(VkPhysicalDeviceShaderMaximalReconvergenceFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceShaderMaximalReconvergenceFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEPTH_BIAS_REPRESENTATION_INFO_EXT:
+            { MarshalVkDepthBiasRepresentationInfoEXT owned; owned.s = *(VkDepthBiasRepresentationInfoEXT*)pNext; }
             delete (VkDepthBiasRepresentationInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_PROPERTIES_IDENTIFIER_EXT:
+            { MarshalVkPipelinePropertiesIdentifierEXT owned; owned.s = *(VkPipelinePropertiesIdentifierEXT*)pNext; }
             delete (VkPipelinePropertiesIdentifierEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO:
+            { MarshalVkPipelineInputAssemblyStateCreateInfo owned; owned.s = *(VkPipelineInputAssemblyStateCreateInfo*)pNext; }
             delete (VkPipelineInputAssemblyStateCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDER_PASS_STRIPE_SUBMIT_INFO_ARM:
+            { MarshalVkRenderPassStripeSubmitInfoARM owned; owned.s = *(VkRenderPassStripeSubmitInfoARM*)pNext; }
             delete (VkRenderPassStripeSubmitInfoARM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO:
+            { MarshalVkSemaphoreWaitInfo owned; owned.s = *(VkSemaphoreWaitInfo*)pNext; }
             delete (VkSemaphoreWaitInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_SUPPORT:
+            { MarshalVkDescriptorSetLayoutSupport owned; owned.s = *(VkDescriptorSetLayoutSupport*)pNext; }
             delete (VkDescriptorSetLayoutSupport*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H265_SESSION_PARAMETERS_ADD_INFO_KHR:
+            { MarshalVkVideoEncodeH265SessionParametersAddInfoKHR owned; owned.s = *(VkVideoEncodeH265SessionParametersAddInfoKHR*)pNext; }
             delete (VkVideoEncodeH265SessionParametersAddInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAP_MEMORY_PLACED_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceMapMemoryPlacedPropertiesEXT owned; owned.s = *(VkPhysicalDeviceMapMemoryPlacedPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceMapMemoryPlacedPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COPY_IMAGE_INFO_2:
+            { MarshalVkCopyImageInfo2 owned; owned.s = *(VkCopyImageInfo2*)pNext; }
             delete (VkCopyImageInfo2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ATTRIBUTE_DIVISOR_PROPERTIES:
+            { MarshalVkPhysicalDeviceVertexAttributeDivisorProperties owned; owned.s = *(VkPhysicalDeviceVertexAttributeDivisorProperties*)pNext; }
             delete (VkPhysicalDeviceVertexAttributeDivisorProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2:
+            { MarshalVkBufferMemoryBarrier2 owned; owned.s = *(VkBufferMemoryBarrier2*)pNext; }
             delete (VkBufferMemoryBarrier2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_SESSION_MEMORY_REQUIREMENTS_KHR:
+            { MarshalVkVideoSessionMemoryRequirementsKHR owned; owned.s = *(VkVideoSessionMemoryRequirementsKHR*)pNext; }
             delete (VkVideoSessionMemoryRequirementsKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COMPUTE_SHADER_DERIVATIVES_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceComputeShaderDerivativesFeaturesKHR owned; owned.s = *(VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H265_GOP_REMAINING_FRAME_INFO_KHR:
+            { MarshalVkVideoEncodeH265GopRemainingFrameInfoKHR owned; owned.s = *(VkVideoEncodeH265GopRemainingFrameInfoKHR*)pNext; }
             delete (VkVideoEncodeH265GopRemainingFrameInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_PROPERTIES:
+            { MarshalVkPhysicalDeviceVulkan12Properties owned; owned.s = *(VkPhysicalDeviceVulkan12Properties*)pNext; }
             delete (VkPhysicalDeviceVulkan12Properties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO:
+            { MarshalVkFramebufferCreateInfo owned; owned.s = *(VkFramebufferCreateInfo*)pNext; }
             delete (VkFramebufferCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_DIAGNOSTICS_CONFIG_CREATE_INFO_NV:
+            { MarshalVkDeviceDiagnosticsConfigCreateInfoNV owned; owned.s = *(VkDeviceDiagnosticsConfigCreateInfoNV*)pNext; }
             delete (VkDeviceDiagnosticsConfigCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COPY_MICROMAP_INFO_EXT:
+            { MarshalVkCopyMicromapInfoEXT owned; owned.s = *(VkCopyMicromapInfoEXT*)pNext; }
             delete (VkCopyMicromapInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_DENSITY_MAP_OFFSET_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceFragmentDensityMapOffsetFeaturesEXT owned; owned.s = *(VkPhysicalDeviceFragmentDensityMapOffsetFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceFragmentDensityMapOffsetFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DESCRIPTOR_SET_BINDING_REFERENCE_VALVE:
+            { MarshalVkDescriptorSetBindingReferenceVALVE owned; owned.s = *(VkDescriptorSetBindingReferenceVALVE*)pNext; }
             delete (VkDescriptorSetBindingReferenceVALVE*)pNext;
             break;
         case VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_LIBRARY_CREATE_INFO_EXT:
+            { MarshalVkGraphicsPipelineLibraryCreateInfoEXT owned; owned.s = *(VkGraphicsPipelineLibraryCreateInfoEXT*)pNext; }
             delete (VkGraphicsPipelineLibraryCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceRayQueryFeaturesKHR owned; owned.s = *(VkPhysicalDeviceRayQueryFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceRayQueryFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_HOST_IMAGE_COPY_DEVICE_PERFORMANCE_QUERY:
+            { MarshalVkHostImageCopyDevicePerformanceQuery owned; owned.s = *(VkHostImageCopyDevicePerformanceQuery*)pNext; }
             delete (VkHostImageCopyDevicePerformanceQuery*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RASTERIZATION_ORDER_ATTACHMENT_ACCESS_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceRasterizationOrderAttachmentAccessFeaturesEXT owned; owned.s = *(VkPhysicalDeviceRasterizationOrderAttachmentAccessFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceRasterizationOrderAttachmentAccessFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_PROPERTIES_KHR:
+            { MarshalVkPhysicalDeviceFragmentShadingRatePropertiesKHR owned; owned.s = *(VkPhysicalDeviceFragmentShadingRatePropertiesKHR*)pNext; }
             delete (VkPhysicalDeviceFragmentShadingRatePropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PERFORMANCE_COUNTERS_BY_REGION_FEATURES_ARM:
+            { MarshalVkPhysicalDevicePerformanceCountersByRegionFeaturesARM owned; owned.s = *(VkPhysicalDevicePerformanceCountersByRegionFeaturesARM*)pNext; }
             delete (VkPhysicalDevicePerformanceCountersByRegionFeaturesARM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_QUANTIZATION_MAP_CAPABILITIES_KHR:
+            { MarshalVkVideoEncodeQuantizationMapCapabilitiesKHR owned; owned.s = *(VkVideoEncodeQuantizationMapCapabilitiesKHR*)pNext; }
             delete (VkVideoEncodeQuantizationMapCapabilitiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_MOTION_TRIANGLES_DATA_NV:
+            { MarshalVkAccelerationStructureGeometryMotionTrianglesDataNV owned; owned.s = *(VkAccelerationStructureGeometryMotionTrianglesDataNV*)pNext; }
             delete (VkAccelerationStructureGeometryMotionTrianglesDataNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_SPARSE_ADDRESS_SPACE_FEATURES_NV:
+            { MarshalVkPhysicalDeviceExtendedSparseAddressSpaceFeaturesNV owned; owned.s = *(VkPhysicalDeviceExtendedSparseAddressSpaceFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceExtendedSparseAddressSpaceFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SURFACE_FORMAT_2_KHR:
+            { MarshalVkSurfaceFormat2KHR owned; owned.s = *(VkSurfaceFormat2KHR*)pNext; }
             delete (VkSurfaceFormat2KHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_QUAD_CONTROL_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceShaderQuadControlFeaturesKHR owned; owned.s = *(VkPhysicalDeviceShaderQuadControlFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceShaderQuadControlFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_PROCESSING_PROPERTIES_QCOM:
+            { MarshalVkPhysicalDeviceImageProcessingPropertiesQCOM owned; owned.s = *(VkPhysicalDeviceImageProcessingPropertiesQCOM*)pNext; }
             delete (VkPhysicalDeviceImageProcessingPropertiesQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COOPERATIVE_MATRIX_PROPERTIES_NV:
+            { MarshalVkCooperativeMatrixPropertiesNV owned; owned.s = *(VkCooperativeMatrixPropertiesNV*)pNext; }
             delete (VkCooperativeMatrixPropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO:
+            { MarshalVkComputePipelineCreateInfo owned; owned.s = *(VkComputePipelineCreateInfo*)pNext; }
             delete (VkComputePipelineCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_COVERAGE_REDUCTION_STATE_CREATE_INFO_NV:
+            { MarshalVkPipelineCoverageReductionStateCreateInfoNV owned; owned.s = *(VkPipelineCoverageReductionStateCreateInfoNV*)pNext; }
             delete (VkPipelineCoverageReductionStateCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_OPTICAL_FLOW_IMAGE_FORMAT_PROPERTIES_NV:
+            { MarshalVkOpticalFlowImageFormatPropertiesNV owned; owned.s = *(VkOpticalFlowImageFormatPropertiesNV*)pNext; }
             delete (VkOpticalFlowImageFormatPropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GROUP_PROPERTIES:
+            { MarshalVkPhysicalDeviceGroupProperties owned; owned.s = *(VkPhysicalDeviceGroupProperties*)pNext; }
             delete (VkPhysicalDeviceGroupProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_RASTERIZATION_ORDER_AMD:
+            { MarshalVkPipelineRasterizationStateRasterizationOrderAMD owned; owned.s = *(VkPipelineRasterizationStateRasterizationOrderAMD*)pNext; }
             delete (VkPipelineRasterizationStateRasterizationOrderAMD*)pNext;
             break;
         case VK_STRUCTURE_TYPE_CHECKPOINT_DATA_2_NV:
+            { MarshalVkCheckpointData2NV owned; owned.s = *(VkCheckpointData2NV*)pNext; }
             delete (VkCheckpointData2NV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_FLAGS_INFO:
+            { MarshalVkMemoryAllocateFlagsInfo owned; owned.s = *(VkMemoryAllocateFlagsInfo*)pNext; }
             delete (VkMemoryAllocateFlagsInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_PROPERTIES:
+            { MarshalVkPhysicalDeviceVulkan13Properties owned; owned.s = *(VkPhysicalDeviceVulkan13Properties*)pNext; }
             delete (VkPhysicalDeviceVulkan13Properties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_EXTERNAL_IMAGE_FORMAT_PROPERTIES:
+            { MarshalVkExternalImageFormatProperties owned; owned.s = *(VkExternalImageFormatProperties*)pNext; }
             delete (VkExternalImageFormatProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO:
+            { MarshalVkPipelineColorBlendStateCreateInfo owned; owned.s = *(VkPipelineColorBlendStateCreateInfo*)pNext; }
             delete (VkPipelineColorBlendStateCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COMPUTE_SHADER_DERIVATIVES_PROPERTIES_KHR:
+            { MarshalVkPhysicalDeviceComputeShaderDerivativesPropertiesKHR owned; owned.s = *(VkPhysicalDeviceComputeShaderDerivativesPropertiesKHR*)pNext; }
             delete (VkPhysicalDeviceComputeShaderDerivativesPropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO:
+            { MarshalVkTimelineSemaphoreSubmitInfo owned; owned.s = *(VkTimelineSemaphoreSubmitInfo*)pNext; }
             delete (VkTimelineSemaphoreSubmitInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_CREATION_CACHE_CONTROL_FEATURES:
+            { MarshalVkPhysicalDevicePipelineCreationCacheControlFeatures owned; owned.s = *(VkPhysicalDevicePipelineCreationCacheControlFeatures*)pNext; }
             delete (VkPhysicalDevicePipelineCreationCacheControlFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SAMPLER_YCBCR_CONVERSION_FEATURES:
+            { MarshalVkPhysicalDeviceSamplerYcbcrConversionFeatures owned; owned.s = *(VkPhysicalDeviceSamplerYcbcrConversionFeatures*)pNext; }
             delete (VkPhysicalDeviceSamplerYcbcrConversionFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_LATENCY_TIMINGS_FRAME_REPORT_NV:
+            { MarshalVkLatencyTimingsFrameReportNV owned; owned.s = *(VkLatencyTimingsFrameReportNV*)pNext; }
             delete (VkLatencyTimingsFrameReportNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_SLICED_VIEW_OF_3D_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceImageSlicedViewOf3DFeaturesEXT owned; owned.s = *(VkPhysicalDeviceImageSlicedViewOf3DFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceImageSlicedViewOf3DFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_PIPELINE_BINARY_INTERNAL_CACHE_CONTROL_KHR:
+            { MarshalVkDevicePipelineBinaryInternalCacheControlKHR owned; owned.s = *(VkDevicePipelineBinaryInternalCacheControlKHR*)pNext; }
             delete (VkDevicePipelineBinaryInternalCacheControlKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_GEOMETRY_INFO_KHR:
+            { MarshalVkAccelerationStructureBuildGeometryInfoKHR owned; owned.s = *(VkAccelerationStructureBuildGeometryInfoKHR*)pNext; }
             delete (VkAccelerationStructureBuildGeometryInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PAST_PRESENTATION_TIMING_EXT:
+            { MarshalVkPastPresentationTimingEXT owned; owned.s = *(VkPastPresentationTimingEXT*)pNext; }
             delete (VkPastPresentationTimingEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_GENERATED_COMMANDS_PIPELINE_INFO_EXT:
+            { MarshalVkGeneratedCommandsPipelineInfoEXT owned; owned.s = *(VkGeneratedCommandsPipelineInfoEXT*)pNext; }
             delete (VkGeneratedCommandsPipelineInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_FRAGMENT_SHADING_RATE_STATE_CREATE_INFO_KHR:
+            { MarshalVkPipelineFragmentShadingRateStateCreateInfoKHR owned; owned.s = *(VkPipelineFragmentShadingRateStateCreateInfoKHR*)pNext; }
             delete (VkPipelineFragmentShadingRateStateCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ANTI_LAG_DATA_AMD:
+            { MarshalVkAntiLagDataAMD owned; owned.s = *(VkAntiLagDataAMD*)pNext; }
             delete (VkAntiLagDataAMD*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ASTC_DECODE_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceASTCDecodeFeaturesEXT owned; owned.s = *(VkPhysicalDeviceASTCDecodeFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceASTCDecodeFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_PROPERTIES:
+            { MarshalVkPhysicalDeviceVulkan14Properties owned; owned.s = *(VkPhysicalDeviceVulkan14Properties*)pNext; }
             delete (VkPhysicalDeviceVulkan14Properties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_ID_2_FEATURES_KHR:
+            { MarshalVkPhysicalDevicePresentId2FeaturesKHR owned; owned.s = *(VkPhysicalDevicePresentId2FeaturesKHR*)pNext; }
             delete (VkPhysicalDevicePresentId2FeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_CONDITIONAL_RENDERING_BEGIN_INFO_EXT:
+            { MarshalVkConditionalRenderingBeginInfoEXT owned; owned.s = *(VkConditionalRenderingBeginInfoEXT*)pNext; }
             delete (VkConditionalRenderingBeginInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BLIT_IMAGE_INFO_2:
+            { MarshalVkBlitImageInfo2 owned; owned.s = *(VkBlitImageInfo2*)pNext; }
             delete (VkBlitImageInfo2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EXPECT_ASSUME_FEATURES:
+            { MarshalVkPhysicalDeviceShaderExpectAssumeFeatures owned; owned.s = *(VkPhysicalDeviceShaderExpectAssumeFeatures*)pNext; }
             delete (VkPhysicalDeviceShaderExpectAssumeFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_FEATURES:
+            { MarshalVkPhysicalDeviceDescriptorIndexingFeatures owned; owned.s = *(VkPhysicalDeviceDescriptorIndexingFeatures*)pNext; }
             delete (VkPhysicalDeviceDescriptorIndexingFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SWAPCHAIN_TIME_DOMAIN_PROPERTIES_EXT:
+            { MarshalVkSwapchainTimeDomainPropertiesEXT owned; owned.s = *(VkSwapchainTimeDomainPropertiesEXT*)pNext; }
             delete (VkSwapchainTimeDomainPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ID_PROPERTIES:
+            { MarshalVkPhysicalDeviceIDProperties owned; owned.s = *(VkPhysicalDeviceIDProperties*)pNext; }
             delete (VkPhysicalDeviceIDProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_SET_HOST_MAPPING_FEATURES_VALVE:
+            { MarshalVkPhysicalDeviceDescriptorSetHostMappingFeaturesVALVE owned; owned.s = *(VkPhysicalDeviceDescriptorSetHostMappingFeaturesVALVE*)pNext; }
             delete (VkPhysicalDeviceDescriptorSetHostMappingFeaturesVALVE*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RELEASE_CAPTURED_PIPELINE_DATA_INFO_KHR:
+            { MarshalVkReleaseCapturedPipelineDataInfoKHR owned; owned.s = *(VkReleaseCapturedPipelineDataInfoKHR*)pNext; }
             delete (VkReleaseCapturedPipelineDataInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TRANSFORM_FEEDBACK_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceTransformFeedbackPropertiesEXT owned; owned.s = *(VkPhysicalDeviceTransformFeedbackPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceTransformFeedbackPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_QUERY_POOL_PERFORMANCE_QUERY_CREATE_INFO_INTEL:
+            { MarshalVkQueryPoolPerformanceQueryCreateInfoINTEL owned; owned.s = *(VkQueryPoolPerformanceQueryCreateInfoINTEL*)pNext; }
             delete (VkQueryPoolPerformanceQueryCreateInfoINTEL*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MODULE_IDENTIFIER_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceShaderModuleIdentifierPropertiesEXT owned; owned.s = *(VkPhysicalDeviceShaderModuleIdentifierPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceShaderModuleIdentifierPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TEXEL_BUFFER_ALIGNMENT_PROPERTIES:
+            { MarshalVkPhysicalDeviceTexelBufferAlignmentProperties owned; owned.s = *(VkPhysicalDeviceTexelBufferAlignmentProperties*)pNext; }
             delete (VkPhysicalDeviceTexelBufferAlignmentProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_ROBUSTNESS_CREATE_INFO:
+            { MarshalVkPipelineRobustnessCreateInfo owned; owned.s = *(VkPipelineRobustnessCreateInfo*)pNext; }
             delete (VkPipelineRobustnessCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PAST_PRESENTATION_TIMING_INFO_EXT:
+            { MarshalVkPastPresentationTimingInfoEXT owned; owned.s = *(VkPastPresentationTimingInfoEXT*)pNext; }
             delete (VkPastPresentationTimingInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_WRITE_INDIRECT_EXECUTION_SET_SHADER_EXT:
+            { MarshalVkWriteIndirectExecutionSetShaderEXT owned; owned.s = *(VkWriteIndirectExecutionSetShaderEXT*)pNext; }
             delete (VkWriteIndirectExecutionSetShaderEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_TRIANGLES_OPACITY_MICROMAP_EXT:
+            { MarshalVkAccelerationStructureTrianglesOpacityMicromapEXT owned; owned.s = *(VkAccelerationStructureTrianglesOpacityMicromapEXT*)pNext; }
             delete (VkAccelerationStructureTrianglesOpacityMicromapEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_GROUP_SWAPCHAIN_CREATE_INFO_KHR:
+            { MarshalVkDeviceGroupSwapchainCreateInfoKHR owned; owned.s = *(VkDeviceGroupSwapchainCreateInfoKHR*)pNext; }
             delete (VkDeviceGroupSwapchainCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO:
+            { MarshalVkSemaphoreCreateInfo owned; owned.s = *(VkSemaphoreCreateInfo*)pNext; }
             delete (VkSemaphoreCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SPARSE_IMAGE_FORMAT_INFO_2:
+            { MarshalVkPhysicalDeviceSparseImageFormatInfo2 owned; owned.s = *(VkPhysicalDeviceSparseImageFormatInfo2*)pNext; }
             delete (VkPhysicalDeviceSparseImageFormatInfo2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ATOMIC_FLOAT16_VECTOR_FEATURES_NV:
+            { MarshalVkPhysicalDeviceShaderAtomicFloat16VectorFeaturesNV owned; owned.s = *(VkPhysicalDeviceShaderAtomicFloat16VectorFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceShaderAtomicFloat16VectorFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBGROUP_PROPERTIES:
+            { MarshalVkPhysicalDeviceSubgroupProperties owned; owned.s = *(VkPhysicalDeviceSubgroupProperties*)pNext; }
             delete (VkPhysicalDeviceSubgroupProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO:
+            { MarshalVkMemoryAllocateInfo owned; owned.s = *(VkMemoryAllocateInfo*)pNext; }
             delete (VkMemoryAllocateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_2_KHR:
+            { MarshalVkSurfaceCapabilities2KHR owned; owned.s = *(VkSurfaceCapabilities2KHR*)pNext; }
             delete (VkSurfaceCapabilities2KHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT16_INT8_FEATURES:
+            { MarshalVkPhysicalDeviceShaderFloat16Int8Features owned; owned.s = *(VkPhysicalDeviceShaderFloat16Int8Features*)pNext; }
             delete (VkPhysicalDeviceShaderFloat16Int8Features*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_GOP_REMAINING_FRAME_INFO_KHR:
+            { MarshalVkVideoEncodeH264GopRemainingFrameInfoKHR owned; owned.s = *(VkVideoEncodeH264GopRemainingFrameInfoKHR*)pNext; }
             delete (VkVideoEncodeH264GopRemainingFrameInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_USAGE_INFO_KHR:
+            { MarshalVkVideoDecodeUsageInfoKHR owned; owned.s = *(VkVideoDecodeUsageInfoKHR*)pNext; }
             delete (VkVideoDecodeUsageInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COOPERATIVE_MATRIX_FLEXIBLE_DIMENSIONS_PROPERTIES_NV:
+            { MarshalVkCooperativeMatrixFlexibleDimensionsPropertiesNV owned; owned.s = *(VkCooperativeMatrixFlexibleDimensionsPropertiesNV*)pNext; }
             delete (VkCooperativeMatrixFlexibleDimensionsPropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_GENERATED_COMMANDS_INFO_NV:
+            { MarshalVkGeneratedCommandsInfoNV owned; owned.s = *(VkGeneratedCommandsInfoNV*)pNext; }
             delete (VkGeneratedCommandsInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_FENCE_INFO:
+            { MarshalVkPhysicalDeviceExternalFenceInfo owned; owned.s = *(VkPhysicalDeviceExternalFenceInfo*)pNext; }
             delete (VkPhysicalDeviceExternalFenceInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO:
+            { MarshalVkCommandBufferAllocateInfo owned; owned.s = *(VkCommandBufferAllocateInfo*)pNext; }
             delete (VkCommandBufferAllocateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PRIORITY_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceMemoryPriorityFeaturesEXT owned; owned.s = *(VkPhysicalDeviceMemoryPriorityFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceMemoryPriorityFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_ACQUIRE_UNMODIFIED_EXT:
+            { MarshalVkExternalMemoryAcquireUnmodifiedEXT owned; owned.s = *(VkExternalMemoryAcquireUnmodifiedEXT*)pNext; }
             delete (VkExternalMemoryAcquireUnmodifiedEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DISPATCH_TILE_INFO_QCOM:
+            { MarshalVkDispatchTileInfoQCOM owned; owned.s = *(VkDispatchTileInfoQCOM*)pNext; }
             delete (VkDispatchTileInfoQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_EXTERNAL_COMPUTE_QUEUE_DEVICE_CREATE_INFO_NV:
+            { MarshalVkExternalComputeQueueDeviceCreateInfoNV owned; owned.s = *(VkExternalComputeQueueDeviceCreateInfoNV*)pNext; }
             delete (VkExternalComputeQueueDeviceCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_9_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceMaintenance9FeaturesKHR owned; owned.s = *(VkPhysicalDeviceMaintenance9FeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceMaintenance9FeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEBUG_UTILS_LABEL_EXT:
+            { MarshalVkDebugUtilsLabelEXT owned; owned.s = *(VkDebugUtilsLabelEXT*)pNext; }
             delete (VkDebugUtilsLabelEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE:
+            { MarshalVkMappedMemoryRange owned; owned.s = *(VkMappedMemoryRange*)pNext; }
             delete (VkMappedMemoryRange*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_INFO:
+            { MarshalVkCommandBufferInheritanceInfo owned; owned.s = *(VkCommandBufferInheritanceInfo*)pNext; }
             delete (VkCommandBufferInheritanceInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_QUANTIZATION_MAP_CAPABILITIES_KHR:
+            { MarshalVkVideoEncodeAV1QuantizationMapCapabilitiesKHR owned; owned.s = *(VkVideoEncodeAV1QuantizationMapCapabilitiesKHR*)pNext; }
             delete (VkVideoEncodeAV1QuantizationMapCapabilitiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMPORT_MEMORY_HOST_POINTER_INFO_EXT:
+            { MarshalVkImportMemoryHostPointerInfoEXT owned; owned.s = *(VkImportMemoryHostPointerInfoEXT*)pNext; }
             delete (VkImportMemoryHostPointerInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PUSH_DESCRIPTOR_SET_WITH_TEMPLATE_INFO:
+            { MarshalVkPushDescriptorSetWithTemplateInfo owned; owned.s = *(VkPushDescriptorSetWithTemplateInfo*)pNext; }
             delete (VkPushDescriptorSetWithTemplateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COPY_MEMORY_INDIRECT_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceCopyMemoryIndirectFeaturesKHR owned; owned.s = *(VkPhysicalDeviceCopyMemoryIndirectFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceCopyMemoryIndirectFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_NV:
+            { MarshalVkCooperativeVectorPropertiesNV owned; owned.s = *(VkCooperativeVectorPropertiesNV*)pNext; }
             delete (VkCooperativeVectorPropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COHERENT_MEMORY_FEATURES_AMD:
+            { MarshalVkPhysicalDeviceCoherentMemoryFeaturesAMD owned; owned.s = *(VkPhysicalDeviceCoherentMemoryFeaturesAMD*)pNext; }
             delete (VkPhysicalDeviceCoherentMemoryFeaturesAMD*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEDICATED_ALLOCATION_BUFFER_CREATE_INFO_NV:
+            { MarshalVkDedicatedAllocationBufferCreateInfoNV owned; owned.s = *(VkDedicatedAllocationBufferCreateInfoNV*)pNext; }
             delete (VkDedicatedAllocationBufferCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COPY_BUFFER_INFO_2:
+            { MarshalVkCopyBufferInfo2 owned; owned.s = *(VkCopyBufferInfo2*)pNext; }
             delete (VkCopyBufferInfo2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_LIBRARY_CREATE_INFO_KHR:
+            { MarshalVkPipelineLibraryCreateInfoKHR owned; owned.s = *(VkPipelineLibraryCreateInfoKHR*)pNext; }
             delete (VkPipelineLibraryCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO:
+            { MarshalVkShaderModuleCreateInfo owned; owned.s = *(VkShaderModuleCreateInfo*)pNext; }
             delete (VkShaderModuleCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_PROFILE_LIST_INFO_KHR:
+            { MarshalVkVideoProfileListInfoKHR owned; owned.s = *(VkVideoProfileListInfoKHR*)pNext; }
             delete (VkVideoProfileListInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_OPTICAL_FLOW_IMAGE_FORMAT_INFO_NV:
+            { MarshalVkOpticalFlowImageFormatInfoNV owned; owned.s = *(VkOpticalFlowImageFormatInfoNV*)pNext; }
             delete (VkOpticalFlowImageFormatInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_MAINTENANCE_2_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceVideoMaintenance2FeaturesKHR owned; owned.s = *(VkPhysicalDeviceVideoMaintenance2FeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceVideoMaintenance2FeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SAMPLER_BORDER_COLOR_COMPONENT_MAPPING_CREATE_INFO_EXT:
+            { MarshalVkSamplerBorderColorComponentMappingCreateInfoEXT owned; owned.s = *(VkSamplerBorderColorComponentMappingCreateInfoEXT*)pNext; }
             delete (VkSamplerBorderColorComponentMappingCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PERFORMANCE_QUERY_FEATURES_KHR:
+            { MarshalVkPhysicalDevicePerformanceQueryFeaturesKHR owned; owned.s = *(VkPhysicalDevicePerformanceQueryFeaturesKHR*)pNext; }
             delete (VkPhysicalDevicePerformanceQueryFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_EXECUTABLE_INFO_KHR:
+            { MarshalVkPipelineExecutableInfoKHR owned; owned.s = *(VkPipelineExecutableInfoKHR*)pNext; }
             delete (VkPipelineExecutableInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_2_PROPERTIES_NV:
+            { MarshalVkPhysicalDeviceCooperativeMatrix2PropertiesNV owned; owned.s = *(VkPhysicalDeviceCooperativeMatrix2PropertiesNV*)pNext; }
             delete (VkPhysicalDeviceCooperativeMatrix2PropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_RATE_CONTROL_INFO_KHR:
+            { MarshalVkVideoEncodeH264RateControlInfoKHR owned; owned.s = *(VkVideoEncodeH264RateControlInfoKHR*)pNext; }
             delete (VkVideoEncodeH264RateControlInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_LATENCY_SURFACE_CAPABILITIES_NV:
+            { MarshalVkLatencySurfaceCapabilitiesNV owned; owned.s = *(VkLatencySurfaceCapabilitiesNV*)pNext; }
             delete (VkLatencySurfaceCapabilitiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_3_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceExtendedDynamicState3FeaturesEXT owned; owned.s = *(VkPhysicalDeviceExtendedDynamicState3FeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceExtendedDynamicState3FeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SAMPLER_YCBCR_CONVERSION_IMAGE_FORMAT_PROPERTIES:
+            { MarshalVkSamplerYcbcrConversionImageFormatProperties owned; owned.s = *(VkSamplerYcbcrConversionImageFormatProperties*)pNext; }
             delete (VkSamplerYcbcrConversionImageFormatProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_QUEUE_FAMILY_QUERY_RESULT_STATUS_PROPERTIES_KHR:
+            { MarshalVkQueueFamilyQueryResultStatusPropertiesKHR owned; owned.s = *(VkQueueFamilyQueryResultStatusPropertiesKHR*)pNext; }
             delete (VkQueueFamilyQueryResultStatusPropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIVATE_DATA_FEATURES:
+            { MarshalVkPhysicalDevicePrivateDataFeatures owned; owned.s = *(VkPhysicalDevicePrivateDataFeatures*)pNext; }
             delete (VkPhysicalDevicePrivateDataFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DESCRIPTOR_BUFFER_BINDING_INFO_EXT:
+            { MarshalVkDescriptorBufferBindingInfoEXT owned; owned.s = *(VkDescriptorBufferBindingInfoEXT*)pNext; }
             delete (VkDescriptorBufferBindingInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BIND_SPARSE_INFO:
+            { MarshalVkBindSparseInfo owned; owned.s = *(VkBindSparseInfo*)pNext; }
             delete (VkBindSparseInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_DISCARD_RECTANGLE_STATE_CREATE_INFO_EXT:
+            { MarshalVkPipelineDiscardRectangleStateCreateInfoEXT owned; owned.s = *(VkPipelineDiscardRectangleStateCreateInfoEXT*)pNext; }
             delete (VkPipelineDiscardRectangleStateCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TRANSFORM_FEEDBACK_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceTransformFeedbackFeaturesEXT owned; owned.s = *(VkPhysicalDeviceTransformFeedbackFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceTransformFeedbackFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_INLINE_UNIFORM_BLOCK_FEATURES:
+            { MarshalVkPhysicalDeviceInlineUniformBlockFeatures owned; owned.s = *(VkPhysicalDeviceInlineUniformBlockFeatures*)pNext; }
             delete (VkPhysicalDeviceInlineUniformBlockFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_H265_DPB_SLOT_INFO_KHR:
+            { MarshalVkVideoDecodeH265DpbSlotInfoKHR owned; owned.s = *(VkVideoDecodeH265DpbSlotInfoKHR*)pNext; }
             delete (VkVideoDecodeH265DpbSlotInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO:
+            { MarshalVkDescriptorSetLayoutCreateInfo owned; owned.s = *(VkDescriptorSetLayoutCreateInfo*)pNext; }
             delete (VkDescriptorSetLayoutCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DESCRIPTOR_UPDATE_TEMPLATE_CREATE_INFO:
+            { MarshalVkDescriptorUpdateTemplateCreateInfo owned; owned.s = *(VkDescriptorUpdateTemplateCreateInfo*)pNext; }
             delete (VkDescriptorUpdateTemplateCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_INDIRECT_EXECUTION_SET_PIPELINE_INFO_EXT:
+            { MarshalVkIndirectExecutionSetPipelineInfoEXT owned; owned.s = *(VkIndirectExecutionSetPipelineInfoEXT*)pNext; }
             delete (VkIndirectExecutionSetPipelineInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_VIEW_HANDLE_INFO_NVX:
+            { MarshalVkImageViewHandleInfoNVX owned; owned.s = *(VkImageViewHandleInfoNVX*)pNext; }
             delete (VkImageViewHandleInfoNVX*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ATTACHMENT_DESCRIPTION_STENCIL_LAYOUT:
+            { MarshalVkAttachmentDescriptionStencilLayout owned; owned.s = *(VkAttachmentDescriptionStencilLayout*)pNext; }
             delete (VkAttachmentDescriptionStencilLayout*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_UNIFORM_BUFFER_UNSIZED_ARRAY_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceShaderUniformBufferUnsizedArrayFeaturesEXT owned; owned.s = *(VkPhysicalDeviceShaderUniformBufferUnsizedArrayFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceShaderUniformBufferUnsizedArrayFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_ENUMS_FEATURES_NV:
+            { MarshalVkPhysicalDeviceFragmentShadingRateEnumsFeaturesNV owned; owned.s = *(VkPhysicalDeviceFragmentShadingRateEnumsFeaturesNV*)pNext; }
             delete (VkPhysicalDeviceFragmentShadingRateEnumsFeaturesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADER_BARYCENTRIC_PROPERTIES_KHR:
+            { MarshalVkPhysicalDeviceFragmentShaderBarycentricPropertiesKHR owned; owned.s = *(VkPhysicalDeviceFragmentShaderBarycentricPropertiesKHR*)pNext; }
             delete (VkPhysicalDeviceFragmentShaderBarycentricPropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PRESENT_WAIT_2_INFO_KHR:
+            { MarshalVkPresentWait2InfoKHR owned; owned.s = *(VkPresentWait2InfoKHR*)pNext; }
             delete (VkPresentWait2InfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceAccelerationStructureFeaturesKHR owned; owned.s = *(VkPhysicalDeviceAccelerationStructureFeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceAccelerationStructureFeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_INLINE_UNIFORM_BLOCK:
+            { MarshalVkWriteDescriptorSetInlineUniformBlock owned; owned.s = *(VkWriteDescriptorSetInlineUniformBlock*)pNext; }
             delete (VkWriteDescriptorSetInlineUniformBlock*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_IMAGE_SUBRESOURCE_INFO:
+            { MarshalVkDeviceImageSubresourceInfo owned; owned.s = *(VkDeviceImageSubresourceInfo*)pNext; }
             delete (VkDeviceImageSubresourceInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_FLAGS_INFO_KHR:
+            { MarshalVkRenderingAttachmentFlagsInfoKHR owned; owned.s = *(VkRenderingAttachmentFlagsInfoKHR*)pNext; }
             delete (VkRenderingAttachmentFlagsInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VALIDATION_FLAGS_EXT:
+            { MarshalVkValidationFlagsEXT owned; owned.s = *(VkValidationFlagsEXT*)pNext; }
             delete (VkValidationFlagsEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SUBGROUP_EXTENDED_TYPES_FEATURES:
+            { MarshalVkPhysicalDeviceShaderSubgroupExtendedTypesFeatures owned; owned.s = *(VkPhysicalDeviceShaderSubgroupExtendedTypesFeatures*)pNext; }
             delete (VkPhysicalDeviceShaderSubgroupExtendedTypesFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_ADDRESS_BINDING_CALLBACK_DATA_EXT:
+            { MarshalVkDeviceAddressBindingCallbackDataEXT owned; owned.s = *(VkDeviceAddressBindingCallbackDataEXT*)pNext; }
             delete (VkDeviceAddressBindingCallbackDataEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_INFO:
+            { MarshalVkBindImageMemoryInfo owned; owned.s = *(VkBindImageMemoryInfo*)pNext; }
             delete (VkBindImageMemoryInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_ACCELERATION_STRUCTURE_NV:
+            { MarshalVkWriteDescriptorSetAccelerationStructureNV owned; owned.s = *(VkWriteDescriptorSetAccelerationStructureNV*)pNext; }
             delete (VkWriteDescriptorSetAccelerationStructureNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_EXTERNAL_SEMAPHORE_PROPERTIES:
+            { MarshalVkExternalSemaphoreProperties owned; owned.s = *(VkExternalSemaphoreProperties*)pNext; }
             delete (VkExternalSemaphoreProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_QUEUE_FAMILY_VIDEO_PROPERTIES_KHR:
+            { MarshalVkQueueFamilyVideoPropertiesKHR owned; owned.s = *(VkQueueFamilyVideoPropertiesKHR*)pNext; }
             delete (VkQueueFamilyVideoPropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_TERMINATE_INVOCATION_FEATURES:
+            { MarshalVkPhysicalDeviceShaderTerminateInvocationFeatures owned; owned.s = *(VkPhysicalDeviceShaderTerminateInvocationFeatures*)pNext; }
             delete (VkPhysicalDeviceShaderTerminateInvocationFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DYNAMIC_RENDERING_UNUSED_ATTACHMENTS_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceDynamicRenderingUnusedAttachmentsFeaturesEXT owned; owned.s = *(VkPhysicalDeviceDynamicRenderingUnusedAttachmentsFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceDynamicRenderingUnusedAttachmentsFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RAY_TRACING_PIPELINE_INTERFACE_CREATE_INFO_KHR:
+            { MarshalVkRayTracingPipelineInterfaceCreateInfoKHR owned; owned.s = *(VkRayTracingPipelineInterfaceCreateInfoKHR*)pNext; }
             delete (VkRayTracingPipelineInterfaceCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SURFACE_PRESENT_MODE_KHR:
+            { MarshalVkSurfacePresentModeKHR owned; owned.s = *(VkSurfacePresentModeKHR*)pNext; }
             delete (VkSurfacePresentModeKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_OPTICAL_FLOW_PROPERTIES_NV:
+            { MarshalVkPhysicalDeviceOpticalFlowPropertiesNV owned; owned.s = *(VkPhysicalDeviceOpticalFlowPropertiesNV*)pNext; }
             delete (VkPhysicalDeviceOpticalFlowPropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROVOKING_VERTEX_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceProvokingVertexPropertiesEXT owned; owned.s = *(VkPhysicalDeviceProvokingVertexPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceProvokingVertexPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO:
+            { MarshalVkPipelineViewportStateCreateInfo owned; owned.s = *(VkPipelineViewportStateCreateInfo*)pNext; }
             delete (VkPipelineViewportStateCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_GROUP_PRESENT_CAPABILITIES_KHR:
+            { MarshalVkDeviceGroupPresentCapabilitiesKHR owned; owned.s = *(VkDeviceGroupPresentCapabilitiesKHR*)pNext; }
             delete (VkDeviceGroupPresentCapabilitiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_VIEW_IMAGE_FORMAT_INFO_EXT:
+            { MarshalVkPhysicalDeviceImageViewImageFormatInfoEXT owned; owned.s = *(VkPhysicalDeviceImageViewImageFormatInfoEXT*)pNext; }
             delete (VkPhysicalDeviceImageViewImageFormatInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_PROPERTIES_NV:
+            { MarshalVkPhysicalDeviceRayTracingPropertiesNV owned; owned.s = *(VkPhysicalDeviceRayTracingPropertiesNV*)pNext; }
             delete (VkPhysicalDeviceRayTracingPropertiesNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBGROUP_SIZE_CONTROL_FEATURES:
+            { MarshalVkPhysicalDeviceSubgroupSizeControlFeatures owned; owned.s = *(VkPhysicalDeviceSubgroupSizeControlFeatures*)pNext; }
             delete (VkPhysicalDeviceSubgroupSizeControlFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BIND_VIDEO_SESSION_MEMORY_INFO_KHR:
+            { MarshalVkBindVideoSessionMemoryInfoKHR owned; owned.s = *(VkBindVideoSessionMemoryInfoKHR*)pNext; }
             delete (VkBindVideoSessionMemoryInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES:
+            { MarshalVkPhysicalDeviceVulkan11Features owned; owned.s = *(VkPhysicalDeviceVulkan11Features*)pNext; }
             delete (VkPhysicalDeviceVulkan11Features*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_MEMORY_MODEL_FEATURES:
+            { MarshalVkPhysicalDeviceVulkanMemoryModelFeatures owned; owned.s = *(VkPhysicalDeviceVulkanMemoryModelFeatures*)pNext; }
             delete (VkPhysicalDeviceVulkanMemoryModelFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_CUSTOM_RESOLVE_CREATE_INFO_EXT:
+            { MarshalVkCustomResolveCreateInfoEXT owned; owned.s = *(VkCustomResolveCreateInfoEXT*)pNext; }
             delete (VkCustomResolveCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SUBPASS_DESCRIPTION_2:
+            { MarshalVkSubpassDescription2 owned; owned.s = *(VkSubpassDescription2*)pNext; }
             delete (VkSubpassDescription2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LINE_RASTERIZATION_FEATURES:
+            { MarshalVkPhysicalDeviceLineRasterizationFeatures owned; owned.s = *(VkPhysicalDeviceLineRasterizationFeatures*)pNext; }
             delete (VkPhysicalDeviceLineRasterizationFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ADDRESS_BINDING_REPORT_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceAddressBindingReportFeaturesEXT owned; owned.s = *(VkPhysicalDeviceAddressBindingReportFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceAddressBindingReportFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_CAPABILITIES_KHR:
+            { MarshalVkVideoDecodeCapabilitiesKHR owned; owned.s = *(VkVideoDecodeCapabilitiesKHR*)pNext; }
             delete (VkVideoDecodeCapabilitiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_3_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceExtendedDynamicState3PropertiesEXT owned; owned.s = *(VkPhysicalDeviceExtendedDynamicState3PropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceExtendedDynamicState3PropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_ACCELERATION_STRUCTURE_KHR:
+            { MarshalVkWriteDescriptorSetAccelerationStructureKHR owned; owned.s = *(VkWriteDescriptorSetAccelerationStructureKHR*)pNext; }
             delete (VkWriteDescriptorSetAccelerationStructureKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_QUEUE_INFO_2:
+            { MarshalVkDeviceQueueInfo2 owned; owned.s = *(VkDeviceQueueInfo2*)pNext; }
             delete (VkDeviceQueueInfo2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PERFORMANCE_MARKER_INFO_INTEL:
+            { MarshalVkPerformanceMarkerInfoINTEL owned; owned.s = *(VkPerformanceMarkerInfoINTEL*)pNext; }
             delete (VkPerformanceMarkerInfoINTEL*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_TESSELLATION_DOMAIN_ORIGIN_STATE_CREATE_INFO:
+            { MarshalVkPipelineTessellationDomainOriginStateCreateInfo owned; owned.s = *(VkPipelineTessellationDomainOriginStateCreateInfo*)pNext; }
             delete (VkPipelineTessellationDomainOriginStateCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_DECODE_AV1_PROFILE_INFO_KHR:
+            { MarshalVkVideoDecodeAV1ProfileInfoKHR owned; owned.s = *(VkVideoDecodeAV1ProfileInfoKHR*)pNext; }
             delete (VkVideoDecodeAV1ProfileInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_INFO_NV:
+            { MarshalVkAccelerationStructureInfoNV owned; owned.s = *(VkAccelerationStructureInfoNV*)pNext; }
             delete (VkAccelerationStructureInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GLOBAL_PRIORITY_QUERY_FEATURES:
+            { MarshalVkPhysicalDeviceGlobalPriorityQueryFeatures owned; owned.s = *(VkPhysicalDeviceGlobalPriorityQueryFeatures*)pNext; }
             delete (VkPhysicalDeviceGlobalPriorityQueryFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SPARSE_IMAGE_FORMAT_PROPERTIES_2:
+            { MarshalVkSparseImageFormatProperties2 owned; owned.s = *(VkSparseImageFormatProperties2*)pNext; }
             delete (VkSparseImageFormatProperties2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_FENCE_CREATE_INFO:
+            { MarshalVkFenceCreateInfo owned; owned.s = *(VkFenceCreateInfo*)pNext; }
             delete (VkFenceCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FAULT_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceFaultFeaturesEXT owned; owned.s = *(VkPhysicalDeviceFaultFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceFaultFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COPY_BUFFER_TO_IMAGE_INFO_2:
+            { MarshalVkCopyBufferToImageInfo2 owned; owned.s = *(VkCopyBufferToImageInfo2*)pNext; }
             delete (VkCopyBufferToImageInfo2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SAMPLER_YCBCR_CONVERSION_YCBCR_DEGAMMA_CREATE_INFO_QCOM:
+            { MarshalVkSamplerYcbcrConversionYcbcrDegammaCreateInfoQCOM owned; owned.s = *(VkSamplerYcbcrConversionYcbcrDegammaCreateInfoQCOM*)pNext; }
             delete (VkSamplerYcbcrConversionYcbcrDegammaCreateInfoQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_VIVID_FEATURES_HUAWEI:
+            { MarshalVkPhysicalDeviceHdrVividFeaturesHUAWEI owned; owned.s = *(VkPhysicalDeviceHdrVividFeaturesHUAWEI*)pNext; }
             delete (VkPhysicalDeviceHdrVividFeaturesHUAWEI*)pNext;
             break;
         case VK_STRUCTURE_TYPE_CALIBRATED_TIMESTAMP_INFO_KHR:
+            { MarshalVkCalibratedTimestampInfoKHR owned; owned.s = *(VkCalibratedTimestampInfoKHR*)pNext; }
             delete (VkCalibratedTimestampInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_DENSITY_MAP_2_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceFragmentDensityMap2FeaturesEXT owned; owned.s = *(VkPhysicalDeviceFragmentDensityMap2FeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceFragmentDensityMap2FeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PARTITIONED_ACCELERATION_STRUCTURE_INSTANCES_INPUT_NV:
+            { MarshalVkPartitionedAccelerationStructureInstancesInputNV owned; owned.s = *(VkPartitionedAccelerationStructureInstancesInputNV*)pNext; }
             delete (VkPartitionedAccelerationStructureInstancesInputNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES:
+            { MarshalVkPhysicalDeviceTimelineSemaphoreFeatures owned; owned.s = *(VkPhysicalDeviceTimelineSemaphoreFeatures*)pNext; }
             delete (VkPhysicalDeviceTimelineSemaphoreFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_10_FEATURES_KHR:
+            { MarshalVkPhysicalDeviceMaintenance10FeaturesKHR owned; owned.s = *(VkPhysicalDeviceMaintenance10FeaturesKHR*)pNext; }
             delete (VkPhysicalDeviceMaintenance10FeaturesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_DEVICE_GROUP_INFO:
+            { MarshalVkBindImageMemoryDeviceGroupInfo owned; owned.s = *(VkBindImageMemoryDeviceGroupInfo*)pNext; }
             delete (VkBindImageMemoryDeviceGroupInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_SESSION_PARAMETERS_GET_INFO_KHR:
+            { MarshalVkVideoEncodeSessionParametersGetInfoKHR owned; owned.s = *(VkVideoEncodeSessionParametersGetInfoKHR*)pNext; }
             delete (VkVideoEncodeSessionParametersGetInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_ALIGNMENT_CONTROL_CREATE_INFO_MESA:
+            { MarshalVkImageAlignmentControlCreateInfoMESA owned; owned.s = *(VkImageAlignmentControlCreateInfoMESA*)pNext; }
             delete (VkImageAlignmentControlCreateInfoMESA*)pNext;
             break;
         case VK_STRUCTURE_TYPE_SWAPCHAIN_CALIBRATED_TIMESTAMP_INFO_EXT:
+            { MarshalVkSwapchainCalibratedTimestampInfoEXT owned; owned.s = *(VkSwapchainCalibratedTimestampInfoEXT*)pNext; }
             delete (VkSwapchainCalibratedTimestampInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LEGACY_DITHERING_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceLegacyDitheringFeaturesEXT owned; owned.s = *(VkPhysicalDeviceLegacyDitheringFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceLegacyDitheringFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_GENERATED_COMMANDS_MEMORY_REQUIREMENTS_INFO_NV:
+            { MarshalVkGeneratedCommandsMemoryRequirementsInfoNV owned; owned.s = *(VkGeneratedCommandsMemoryRequirementsInfoNV*)pNext; }
             delete (VkGeneratedCommandsMemoryRequirementsInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SEPARATE_DEPTH_STENCIL_LAYOUTS_FEATURES:
+            { MarshalVkPhysicalDeviceSeparateDepthStencilLayoutsFeatures owned; owned.s = *(VkPhysicalDeviceSeparateDepthStencilLayoutsFeatures*)pNext; }
             delete (VkPhysicalDeviceSeparateDepthStencilLayoutsFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_LATENCY_SLEEP_INFO_NV:
+            { MarshalVkLatencySleepInfoNV owned; owned.s = *(VkLatencySleepInfoNV*)pNext; }
             delete (VkLatencySleepInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_UNIFORM_BUFFER_STANDARD_LAYOUT_FEATURES:
+            { MarshalVkPhysicalDeviceUniformBufferStandardLayoutFeatures owned; owned.s = *(VkPhysicalDeviceUniformBufferStandardLayoutFeatures*)pNext; }
             delete (VkPhysicalDeviceUniformBufferStandardLayoutFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACQUIRE_NEXT_IMAGE_INFO_KHR:
+            { MarshalVkAcquireNextImageInfoKHR owned; owned.s = *(VkAcquireNextImageInfoKHR*)pNext; }
             delete (VkAcquireNextImageInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_COPY_MICROMAP_TO_MEMORY_INFO_EXT:
+            { MarshalVkCopyMicromapToMemoryInfoEXT owned; owned.s = *(VkCopyMicromapToMemoryInfoEXT*)pNext; }
             delete (VkCopyMicromapToMemoryInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTIVIEW_PER_VIEW_RENDER_AREAS_FEATURES_QCOM:
+            { MarshalVkPhysicalDeviceMultiviewPerViewRenderAreasFeaturesQCOM owned; owned.s = *(VkPhysicalDeviceMultiviewPerViewRenderAreasFeaturesQCOM*)pNext; }
             delete (VkPhysicalDeviceMultiviewPerViewRenderAreasFeaturesQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_CREATE_FLAGS_2_CREATE_INFO:
+            { MarshalVkPipelineCreateFlags2CreateInfo owned; owned.s = *(VkPipelineCreateFlags2CreateInfo*)pNext; }
             delete (VkPipelineCreateFlags2CreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_CAPABILITIES_KHR:
+            { MarshalVkVideoEncodeCapabilitiesKHR owned; owned.s = *(VkVideoEncodeCapabilitiesKHR*)pNext; }
             delete (VkVideoEncodeCapabilitiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_GROUP_PRESENT_INFO_KHR:
+            { MarshalVkDeviceGroupPresentInfoKHR owned; owned.s = *(VkDeviceGroupPresentInfoKHR*)pNext; }
             delete (VkDeviceGroupPresentInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CUSTOM_BORDER_COLOR_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceCustomBorderColorPropertiesEXT owned; owned.s = *(VkPhysicalDeviceCustomBorderColorPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceCustomBorderColorPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_VIEW_MIN_LOD_FEATURES_EXT:
+            { MarshalVkPhysicalDeviceImageViewMinLodFeaturesEXT owned; owned.s = *(VkPhysicalDeviceImageViewMinLodFeaturesEXT*)pNext; }
             delete (VkPhysicalDeviceImageViewMinLodFeaturesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_COARSE_SAMPLE_ORDER_STATE_CREATE_INFO_NV:
+            { MarshalVkPipelineViewportCoarseSampleOrderStateCreateInfoNV owned; owned.s = *(VkPipelineViewportCoarseSampleOrderStateCreateInfoNV*)pNext; }
             delete (VkPipelineViewportCoarseSampleOrderStateCreateInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_FRAMEBUFFER_MIXED_SAMPLES_COMBINATION_NV:
+            { MarshalVkFramebufferMixedSamplesCombinationNV owned; owned.s = *(VkFramebufferMixedSamplesCombinationNV*)pNext; }
             delete (VkFramebufferMixedSamplesCombinationNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_INFO_KHR:
+            { MarshalVkVideoEncodeInfoKHR owned; owned.s = *(VkVideoEncodeInfoKHR*)pNext; }
             delete (VkVideoEncodeInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_FEATURES:
+            { MarshalVkPhysicalDeviceBufferDeviceAddressFeatures owned; owned.s = *(VkPhysicalDeviceBufferDeviceAddressFeatures*)pNext; }
             delete (VkPhysicalDeviceBufferDeviceAddressFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_INFO:
+            { MarshalVkPhysicalDeviceExternalSemaphoreInfo owned; owned.s = *(VkPhysicalDeviceExternalSemaphoreInfo*)pNext; }
             delete (VkPhysicalDeviceExternalSemaphoreInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_RAY_TRACING_SHADER_GROUP_CREATE_INFO_KHR:
+            { MarshalVkRayTracingShaderGroupCreateInfoKHR owned; owned.s = *(VkRayTracingShaderGroupCreateInfoKHR*)pNext; }
             delete (VkRayTracingShaderGroupCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CAPTURE_DESCRIPTOR_DATA_INFO_EXT:
+            { MarshalVkAccelerationStructureCaptureDescriptorDataInfoEXT owned; owned.s = *(VkAccelerationStructureCaptureDescriptorDataInfoEXT*)pNext; }
             delete (VkAccelerationStructureCaptureDescriptorDataInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CLUSTER_CULLING_SHADER_FEATURES_HUAWEI:
+            { MarshalVkPhysicalDeviceClusterCullingShaderFeaturesHUAWEI owned; owned.s = *(VkPhysicalDeviceClusterCullingShaderFeaturesHUAWEI*)pNext; }
             delete (VkPhysicalDeviceClusterCullingShaderFeaturesHUAWEI*)pNext;
             break;
         case VK_STRUCTURE_TYPE_FRAMEBUFFER_ATTACHMENT_IMAGE_INFO:
+            { MarshalVkFramebufferAttachmentImageInfo owned; owned.s = *(VkFramebufferAttachmentImageInfo*)pNext; }
             delete (VkFramebufferAttachmentImageInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_BUFFER_MEMORY_REQUIREMENTS_INFO_2:
+            { MarshalVkBufferMemoryRequirementsInfo2 owned; owned.s = *(VkBufferMemoryRequirementsInfo2*)pNext; }
             delete (VkBufferMemoryRequirementsInfo2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HOST_IMAGE_COPY_FEATURES:
+            { MarshalVkPhysicalDeviceHostImageCopyFeatures owned; owned.s = *(VkPhysicalDeviceHostImageCopyFeatures*)pNext; }
             delete (VkPhysicalDeviceHostImageCopyFeatures*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H265_SESSION_PARAMETERS_CREATE_INFO_KHR:
+            { MarshalVkVideoEncodeH265SessionParametersCreateInfoKHR owned; owned.s = *(VkVideoEncodeH265SessionParametersCreateInfoKHR*)pNext; }
             delete (VkVideoEncodeH265SessionParametersCreateInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_PARTITIONED_ACCELERATION_STRUCTURE_NV:
+            { MarshalVkWriteDescriptorSetPartitionedAccelerationStructureNV owned; owned.s = *(VkWriteDescriptorSetPartitionedAccelerationStructureNV*)pNext; }
             delete (VkWriteDescriptorSetPartitionedAccelerationStructureNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_DENSITY_MAP_LAYERED_FEATURES_VALVE:
+            { MarshalVkPhysicalDeviceFragmentDensityMapLayeredFeaturesVALVE owned; owned.s = *(VkPhysicalDeviceFragmentDensityMapLayeredFeaturesVALVE*)pNext; }
             delete (VkPhysicalDeviceFragmentDensityMapLayeredFeaturesVALVE*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_NALU_SLICE_INFO_KHR:
+            { MarshalVkVideoEncodeH264NaluSliceInfoKHR owned; owned.s = *(VkVideoEncodeH264NaluSliceInfoKHR*)pNext; }
             delete (VkVideoEncodeH264NaluSliceInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ROBUSTNESS_2_PROPERTIES_KHR:
+            { MarshalVkPhysicalDeviceRobustness2PropertiesKHR owned; owned.s = *(VkPhysicalDeviceRobustness2PropertiesKHR*)pNext; }
             delete (VkPhysicalDeviceRobustness2PropertiesKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_INITIALIZE_PERFORMANCE_API_INFO_INTEL:
+            { MarshalVkInitializePerformanceApiInfoINTEL owned; owned.s = *(VkInitializePerformanceApiInfoINTEL*)pNext; }
             delete (VkInitializePerformanceApiInfoINTEL*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PERFORMANCE_QUERY_SUBMIT_INFO_KHR:
+            { MarshalVkPerformanceQuerySubmitInfoKHR owned; owned.s = *(VkPerformanceQuerySubmitInfoKHR*)pNext; }
             delete (VkPerformanceQuerySubmitInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_FORMAT_INFO_2:
+            { MarshalVkPhysicalDeviceImageFormatInfo2 owned; owned.s = *(VkPhysicalDeviceImageFormatInfo2*)pNext; }
             delete (VkPhysicalDeviceImageFormatInfo2*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_DEPTH_CLAMP_CONTROL_CREATE_INFO_EXT:
+            { MarshalVkPipelineViewportDepthClampControlCreateInfoEXT owned; owned.s = *(VkPipelineViewportDepthClampControlCreateInfoEXT*)pNext; }
             delete (VkPipelineViewportDepthClampControlCreateInfoEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_EXPORT_FENCE_CREATE_INFO:
+            { MarshalVkExportFenceCreateInfo owned; owned.s = *(VkExportFenceCreateInfo*)pNext; }
             delete (VkExportFenceCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DISCARD_RECTANGLE_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceDiscardRectanglePropertiesEXT owned; owned.s = *(VkPhysicalDeviceDiscardRectanglePropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceDiscardRectanglePropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_COMPILER_CONTROL_CREATE_INFO_AMD:
+            { MarshalVkPipelineCompilerControlCreateInfoAMD owned; owned.s = *(VkPipelineCompilerControlCreateInfoAMD*)pNext; }
             delete (VkPipelineCompilerControlCreateInfoAMD*)pNext;
             break;
         case VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO:
+            { MarshalVkImageViewCreateInfo owned; owned.s = *(VkImageViewCreateInfo*)pNext; }
             delete (VkImageViewCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO:
+            { MarshalVkPipelineShaderStageCreateInfo owned; owned.s = *(VkPipelineShaderStageCreateInfo*)pNext; }
             delete (VkPipelineShaderStageCreateInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_REFERENCE_INTRA_REFRESH_INFO_KHR:
+            { MarshalVkVideoReferenceIntraRefreshInfoKHR owned; owned.s = *(VkVideoReferenceIntraRefreshInfoKHR*)pNext; }
             delete (VkVideoReferenceIntraRefreshInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_TILE_MEMORY_REQUIREMENTS_QCOM:
+            { MarshalVkTileMemoryRequirementsQCOM owned; owned.s = *(VkTileMemoryRequirementsQCOM*)pNext; }
             delete (VkTileMemoryRequirementsQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_DEGAMMA_FEATURES_QCOM:
+            { MarshalVkPhysicalDeviceYcbcrDegammaFeaturesQCOM owned; owned.s = *(VkPhysicalDeviceYcbcrDegammaFeaturesQCOM*)pNext; }
             delete (VkPhysicalDeviceYcbcrDegammaFeaturesQCOM*)pNext;
             break;
         case VK_STRUCTURE_TYPE_DEVICE_GROUP_BIND_SPARSE_INFO:
+            { MarshalVkDeviceGroupBindSparseInfo owned; owned.s = *(VkDeviceGroupBindSparseInfo*)pNext; }
             delete (VkDeviceGroupBindSparseInfo*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PRESENT_ID_2_KHR:
+            { MarshalVkPresentId2KHR owned; owned.s = *(VkPresentId2KHR*)pNext; }
             delete (VkPresentId2KHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_FRAGMENT_SHADING_RATE_ATTACHMENT_INFO_KHR:
+            { MarshalVkFragmentShadingRateAttachmentInfoKHR owned; owned.s = *(VkFragmentShadingRateAttachmentInfoKHR*)pNext; }
             delete (VkFragmentShadingRateAttachmentInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_RATE_CONTROL_LAYER_INFO_KHR:
+            { MarshalVkVideoEncodeAV1RateControlLayerInfoKHR owned; owned.s = *(VkVideoEncodeAV1RateControlLayerInfoKHR*)pNext; }
             delete (VkVideoEncodeAV1RateControlLayerInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LINE_RASTERIZATION_PROPERTIES:
+            { MarshalVkPhysicalDeviceLineRasterizationProperties owned; owned.s = *(VkPhysicalDeviceLineRasterizationProperties*)pNext; }
             delete (VkPhysicalDeviceLineRasterizationProperties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR:
+            { MarshalVkAccelerationStructureDeviceAddressInfoKHR owned; owned.s = *(VkAccelerationStructureDeviceAddressInfoKHR*)pNext; }
             delete (VkAccelerationStructureDeviceAddressInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_3_PROPERTIES:
+            { MarshalVkPhysicalDeviceMaintenance3Properties owned; owned.s = *(VkPhysicalDeviceMaintenance3Properties*)pNext; }
             delete (VkPhysicalDeviceMaintenance3Properties*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_OPACITY_MICROMAP_PROPERTIES_EXT:
+            { MarshalVkPhysicalDeviceOpacityMicromapPropertiesEXT owned; owned.s = *(VkPhysicalDeviceOpacityMicromapPropertiesEXT*)pNext; }
             delete (VkPhysicalDeviceOpacityMicromapPropertiesEXT*)pNext;
             break;
         case VK_STRUCTURE_TYPE_PIPELINE_INDIRECT_DEVICE_ADDRESS_INFO_NV:
+            { MarshalVkPipelineIndirectDeviceAddressInfoNV owned; owned.s = *(VkPipelineIndirectDeviceAddressInfoNV*)pNext; }
             delete (VkPipelineIndirectDeviceAddressInfoNV*)pNext;
             break;
         case VK_STRUCTURE_TYPE_VIDEO_ENCODE_H265_PICTURE_INFO_KHR:
+            { MarshalVkVideoEncodeH265PictureInfoKHR owned; owned.s = *(VkVideoEncodeH265PictureInfoKHR*)pNext; }
             delete (VkVideoEncodeH265PictureInfoKHR*)pNext;
             break;
         case VK_STRUCTURE_TYPE_EVENT_CREATE_INFO:
+            { MarshalVkEventCreateInfo owned; owned.s = *(VkEventCreateInfo*)pNext; }
             delete (VkEventCreateInfo*)pNext;
             break;
        default:

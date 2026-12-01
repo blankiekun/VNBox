@@ -511,15 +511,22 @@ public class VkHost {
         part2.append("void vulkanDeleteNextPtr(const void* p) {\n");
         part2.append("    if (!p) return;\n");
         part2.append("    VkBaseOutStructure* pNext = (VkBaseOutStructure*)p;\n");
-        part2.append("    if (pNext->pNext) vulkanDeleteNextPtr(pNext->pNext);\n");
         part2.append("    switch (pNext->sType) {\n");
         for (String key : structTypes.keySet()) {
+            String name = structTypes.get(key);
+            VkType nextType = data.types.get(name);
             part2.append("        case ");
             part2.append(key);
             part2.append(":\n");
             part2.append("            ");
+            if (nextType != null && nextType.needDestructor) {
+                // what read() allocated or locked, the rest of the chain included
+                part2.append("{ Marshal" + name + " owned; owned.s = *(" + name + "*)pNext; }\n            ");
+            } else {
+                part2.append("vulkanDeleteNextPtr(pNext->pNext);\n            ");
+            }
             part2.append("delete (");
-            part2.append(structTypes.get(key));
+            part2.append(name);
             part2.append("*)pNext;\n");
             part2.append("            break;\n");
         }
