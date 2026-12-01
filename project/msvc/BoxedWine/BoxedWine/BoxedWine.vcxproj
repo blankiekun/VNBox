@@ -933,6 +933,11 @@
     <ClInclude Include="..\..\..\..\include\ksocketmsg.h" />
     <ClInclude Include="..\..\..\..\include\ksocketobject.h" />
     <ClInclude Include="..\..\..\..\include\kstat.h" />
+    <ClInclude Include="..\..\..\..\include\devmovie.h" />
+    <ClInclude Include="..\..\..\..\include\devntsync.h" />
+    <ClInclude Include="..\..\..\..\include\vnboxparam.h" />
+    <ClInclude Include="..\..\..\..\include\vnboxstats.h" />
+    <ClInclude Include="..\..\..\..\include\vnboxwinereq.h" />
     <ClInclude Include="..\..\..\..\include\ksystem.h" />
     <ClInclude Include="..\..\..\..\include\kthread.h" />
     <ClInclude Include="..\..\..\..\include\ktimer.h" />
@@ -1185,6 +1190,7 @@
     <ClInclude Include="..\..\..\..\source\io\fsvirtualnode.h" />
     <ClInclude Include="..\..\..\..\source\io\fsvirtualopennode.h" />
     <ClInclude Include="..\..\..\..\source\io\fszip.h" />
+    <ClInclude Include="..\..\..\..\source\io\readahead.h" />
     <ClInclude Include="..\..\..\..\source\io\fszipnode.h" />
     <ClInclude Include="..\..\..\..\source\io\fszipopennode.h" />
     <ClInclude Include="..\..\..\..\source\kernel\loader\kelf.h" />
@@ -1206,6 +1212,15 @@
     <ClInclude Include="..\..\..\..\source\test\cpu\testCallRet.h" />
     <ClInclude Include="..\..\..\..\source\test\cpu\testCmp.h" />
     <ClInclude Include="..\..\..\..\source\test\cpu\testCPU.h" />
+    <ClInclude Include="..\..\..\..\source\test\opengl\testHostWined3dWgl.h" />
+    <ClInclude Include="..\..\..\..\source\test\cpu\testHostAcm.h" />
+    <ClInclude Include="..\..\..\..\source\test\cpu\testHostDibdrv.h" />
+    <ClInclude Include="..\..\..\..\source\test\cpu\testHostDsound.h" />
+    <ClInclude Include="..\..\..\..\source\test\cpu\testHostFreetype.h" />
+    <ClInclude Include="..\..\..\..\source\test\cpu\testHostGlyphm.h" />
+    <ClInclude Include="..\..\..\..\source\test\cpu\testHostLibc.h" />
+    <ClInclude Include="..\..\..\..\source\test\cpu\testHostVorbis.h" />
+    <ClInclude Include="..\..\..\..\source\test\cpu\testHostWined3d.h" />
     <ClInclude Include="..\..\..\..\source\test\cpu\testFPU.h" />
     <ClInclude Include="..\..\..\..\source\test\cpu\testIncDec.h" />
     <ClInclude Include="..\..\..\..\source\test\cpu\testJmp.h" />
@@ -3772,6 +3787,15 @@
     <ClCompile Include="..\..\..\..\source\emulation\cpu\jit\jitMMX.cpp" />
     <ClCompile Include="..\..\..\..\source\emulation\cpu\jit\jitSSE.cpp" />
     <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\instructions.cpp" />
+    <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\hostacm.cpp" />
+    <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\hostclock.cpp" />
+    <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\hostdibdrv.cpp" />
+    <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\hostdsound.cpp" />
+    <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\hostfreetype.cpp" />
+    <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\hostglyphm.cpp" />
+    <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\hosthooks.cpp" />
+    <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\hostmutex.cpp" />
+    <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\hostvorbis.cpp" />
     <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\normalCPU.cpp" />
     <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\normalPlatformMultiThreaded.cpp" />
     <ClCompile Include="..\..\..\..\source\emulation\cpu\normal\normal_shift.cpp" />
@@ -3808,6 +3832,8 @@
     <ClCompile Include="..\..\..\..\source\kernel\devs\devfb.cpp" />
     <ClCompile Include="..\..\..\..\source\kernel\devs\devinput.cpp" />
     <ClCompile Include="..\..\..\..\source\kernel\devs\devmixer.cpp" />
+    <ClCompile Include="..\..\..\..\source\kernel\devs\devmovie.cpp" />
+    <ClCompile Include="..\..\..\..\source\kernel\devs\devntsync.cpp" />
     <ClCompile Include="..\..\..\..\source\kernel\devs\devnull.cpp" />
     <ClCompile Include="..\..\..\..\source\kernel\devs\devsequencer.cpp" />
     <ClCompile Include="..\..\..\..\source\kernel\devs\devtty.cpp" />
@@ -3833,6 +3859,7 @@
     <ClCompile Include="..\..\..\..\source\kernel\kthread.cpp" />
     <ClCompile Include="..\..\..\..\source\kernel\ktimer.cpp" />
     <ClCompile Include="..\..\..\..\source\kernel\kunixsocket.cpp" />
+    <ClCompile Include="..\..\..\..\source\kernel\vnboxstats.cpp" />
     <ClCompile Include="..\..\..\..\source\kernel\loader\loader.cpp" />
     <ClCompile Include="..\..\..\..\source\kernel\proc\bufferaccess.cpp" />
     <ClCompile Include="..\..\..\..\source\kernel\proc\meminfo.cpp" />
@@ -3880,6 +3907,14 @@
     <ClCompile Include="..\..\..\..\source\test\cpu\testCmp.cpp" />
     <ClCompile Include="..\..\..\..\source\test\cpu\testCPU.cpp" />
     <ClCompile Include="..\..\..\..\source\test\cpu\testFPU.cpp" />
+    <ClCompile Include="..\..\..\..\source\test\cpu\testHostAcm.cpp" />
+    <ClCompile Include="..\..\..\..\source\test\cpu\testHostDibdrv.cpp" />
+    <ClCompile Include="..\..\..\..\source\test\cpu\testHostDsound.cpp" />
+    <ClCompile Include="..\..\..\..\source\test\cpu\testHostFreetype.cpp" />
+    <ClCompile Include="..\..\..\..\source\test\cpu\testHostGlyphm.cpp" />
+    <ClCompile Include="..\..\..\..\source\test\cpu\testHostLibc.cpp" />
+    <ClCompile Include="..\..\..\..\source\test\cpu\testHostVorbis.cpp" />
+    <ClCompile Include="..\..\..\..\source\test\cpu\testHostWined3d.cpp" />
     <ClCompile Include="..\..\..\..\source\test\cpu\testWasmJitFpu.cpp" />
     <ClCompile Include="..\..\..\..\source\test\cpu\testIncDec.cpp" />
     <ClCompile Include="..\..\..\..\source\test\cpu\testJmp.cpp" />
@@ -3914,6 +3949,7 @@
     <ClCompile Include="..\..\..\..\source\test\kernel\testUnixSocketPoll.cpp" />
     <ClCompile Include="..\..\..\..\source\test\mmu\testSelfModifying.cpp" />
     <ClCompile Include="..\..\..\..\source\test\opengl\testOpenGL.cpp" />
+    <ClCompile Include="..\..\..\..\source\test\opengl\testHostWined3dWgl.cpp" />
     <ClCompile Include="..\..\..\..\source\test\process\testWaitPid.cpp" />
     <ClCompile Include="..\..\..\..\source\ui\controls\appbar.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Use</PrecompiledHeader>
