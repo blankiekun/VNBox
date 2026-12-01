@@ -47,7 +47,7 @@ jobs:
       - name: Install emsdk ${{ env.EMSDK_VERSION }}
         if: steps.emsdk-cache.outputs.cache-hit != 'true'
         run: |
-          git clone --depth 1 https://github.com/emscripten-core/emsdk.git ~/emsdk
+          git clone --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk.git ~/emsdk
           ~/emsdk/emsdk install "$EMSDK_VERSION"
           ~/emsdk/emsdk activate "$EMSDK_VERSION"
 
@@ -83,7 +83,7 @@ jobs:
       - name: Install emsdk ${{ env.EMSDK_VERSION }}
         if: steps.emsdk-cache.outputs.cache-hit != 'true'
         run: |
-          git clone --depth 1 https://github.com/emscripten-core/emsdk.git ~/emsdk
+          git clone --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk.git ~/emsdk
           ~/emsdk/emsdk install "$EMSDK_VERSION"
           ~/emsdk/emsdk activate "$EMSDK_VERSION"
 
@@ -116,7 +116,7 @@ jobs:
       - name: Install emsdk ${{ env.EMSDK_VERSION }}
         if: steps.emsdk-cache.outputs.cache-hit != 'true'
         run: |
-          git clone --depth 1 https://github.com/emscripten-core/emsdk.git ~/emsdk
+          git clone --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk.git ~/emsdk
           ~/emsdk/emsdk install "$EMSDK_VERSION"
           ~/emsdk/emsdk activate "$EMSDK_VERSION"
 

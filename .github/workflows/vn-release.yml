@@ -7,8 +7,9 @@ on:
     tags: ['v*']
   workflow_dispatch:
 
+# Write access only in the publish job, which runs no build code (emsdk, make, the Wine builds).
 permissions:
-  contents: write
+  contents: read
 
 env:
   EMSDK_VERSION: 5.0.7
@@ -24,15 +25,19 @@ jobs:
   ci:
     uses: ./.github/workflows/vn-ci.yml
 
-  release:
+  build:
     needs: ci
     runs-on: ubuntu-24.04
+    timeout-minutes: 45 # a release build takes ~10 min; a hung step fails in this, not GitHub's 6 h
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
+      # emsdk's scripts at its tag for this version, not whatever its default branch holds on the day.
       - name: Install emsdk ${{ env.EMSDK_VERSION }}
         run: |
-          git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          git clone --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
           "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
           "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
 
@@ -62,10 +67,28 @@ jobs:
           (cd dist && sha256sum *.tar.gz *.zip > SHA256SUMS)
           cat dist/SHA256SUMS
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vnbox-web
+          path: dist/
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: vnbox-web
+          path: dist
+
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           cat > notes.md <<NOTES
           Web build of VNBox (\`make jitJspi\`, Emscripten $EMSDK_VERSION, commit $GITHUB_SHA).
@@ -76,9 +99,3 @@ jobs:
           - \`SHA256SUMS\`
           NOTES
           gh release create "$GITHUB_REF_NAME" dist/* --title "VNBox $GITHUB_REF_NAME" --notes-file notes.md
-
-      - uses: actions/upload-artifact@v4
-        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        with:
-          name: vnbox-web
-          path: dist/
