@@ -2526,16 +2526,6 @@ static void wasmPrepareBlockEnter(CPU* cpu, KMemoryData* memoryData) {
     cpu->wasmWritePageBaseArray = (U32)(uintptr_t)memoryData->wasmWritePageBase;
 }
 
-// ---------------------------------------------------------------------------
-// JS interop: compile and instantiate a WASM module synchronously.
-//
-// The generated module imports:
-//   - "env"."memory"          : Emscripten linear memory
-//   - "helpers"."fn_0" etc.   : C++ helper functions (by table index)
-//
-// Returns the wasmTable index of the compiled "execute(cpu_ptr: i32)" function,
-// or -1 on failure.
-// ---------------------------------------------------------------------------
 // The 'helpers' import object every JIT module is instantiated with. Each entry
 // in importFns is a C++ function pointer that already lives in wasmTable (all
 // Emscripten functions are in the table). The table of helpers never changes, so
@@ -2554,6 +2544,16 @@ EM_JS(int, boxedwine_wasm_jit_helpers, (const void** importFns, int importCount)
     return helpers;
 });
 
+// ---------------------------------------------------------------------------
+// JS interop: compile and instantiate a WASM module synchronously.
+//
+// The generated module imports:
+//   - "env"."memory"          : Emscripten linear memory
+//   - "helpers"."fn_0" etc.   : C++ helper functions (by table index)
+//
+// Returns the wasmTable index of the compiled "execute(cpu_ptr: i32)" function,
+// or -1 on failure.
+// ---------------------------------------------------------------------------
 // Single-threaded build: use Emscripten's addFunction helper.
 // WASM i32 pointer arguments arrive signed in EM_JS. Typed-array byte offsets
 // must be unsigned even when Emscripten rewrites HEAP indexing for >2 GiB heaps.
