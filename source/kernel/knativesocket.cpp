@@ -1786,15 +1786,27 @@ U32 KNativeSocketObject::sendmsg(KThread* thread, const KFileDescriptorPtr& fd, 
             kwarn("KNativeSocketObject::sendmsg does not support sending file handles");
         }				
     }
-    U32 len = 0;
+    // The guest's iov lengths are summed wide: a U32 sum can wrap to a small buffer the copy then overruns
+    U64 totalLen = 0;
     for (U32 i=0;i<hdr.msg_iovlen;i++) {
-        len += memory->readd(hdr.msg_iov + 8 * i + 4);
+        totalLen += memory->readd(hdr.msg_iov + 8 * i + 4);
+        if (totalLen > 0x7fffffffULL) {
+            return -K_EINVAL;
+        }
     }
-    U8* buffer = new U8[len];
-    len = 0;
+    U32 capacity = (U32)totalLen;
+    U8* buffer = new (std::nothrow) U8[capacity ? capacity : 1];
+    if (!buffer) {
+        return -K_ENOMEM;
+    }
+    U32 len = 0;
     for (U32 i = 0; i < hdr.msg_iovlen; i++) {
         U32 p = memory->readd(hdr.msg_iov + 8 * i);
-        U32 toCopy = memory->readd(hdr.msg_iov + 8 * i + 4);
+        U32 toCopy = std::min(memory->readd(hdr.msg_iov + 8 * i + 4), capacity - len); // another guest thread may grow it
+        if (toCopy && !memory->canRead(p, toCopy)) {
+            delete[] buffer;
+            return -K_EFAULT;
+        }
         memory->memcpy(buffer + len, p, toCopy);
         len += toCopy;
     }

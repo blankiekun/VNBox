@@ -228,6 +228,45 @@ void testUnixSocketAcceptWithFullFdTableKeepsConnectionQueued() {
     }
 }
 
+void testSocketSendmsgWrappingIovLengthsReturnsEinval() {
+    // The iov lengths add up past 4 GB: summed in a U32 they wrap to 1 and the copy overran a 1-byte host buffer.
+    TestContext& context = testContext();
+    KMemory* memory = context.memory;
+    constexpr U32 MSG = TEST_HEAP_ADDRESS + 0xc00;
+    constexpr U32 IOV = TEST_HEAP_ADDRESS + 0xc40;
+    constexpr U32 DATA = TEST_HEAP_ADDRESS + 0xc80;
+    memory->writed(IOV, DATA);
+    memory->writed(IOV + 4, 0xFFFFF001);
+    memory->writed(IOV + 8, DATA);
+    memory->writed(IOV + 12, 0x1000);
+    memory->writed(MSG, 0);
+    memory->writed(MSG + 4, 0);
+    memory->writed(MSG + 8, IOV);
+    memory->writed(MSG + 12, 2);
+    memory->writed(MSG + 16, 0);
+    memory->writed(MSG + 20, 0);
+    memory->writed(MSG + 24, 0);
+
+    struct { const char* name; U32 domain; U32 type; U32 protocol; } sockets[] = {
+        {"netlink", K_AF_NETLINK, K_SOCK_RAW, 0},
+#ifndef __EMSCRIPTEN__
+        {"native", K_AF_INET, K_SOCK_DGRAM, 0},
+#endif
+    };
+    for (auto& entry : sockets) {
+        U32 socket = ksocket(entry.domain, entry.type, entry.protocol);
+        if ((S32)socket < 0) {
+            testFail("%s socket creation for sendmsg failed with %d", entry.name, (S32)socket);
+            continue;
+        }
+        U32 result = ksendmsg(context.thread, socket, MSG, 0);
+        if (result != (U32)-K_EINVAL) {
+            testFail("%s sendmsg with wrapping iov lengths returned %d, not EINVAL", entry.name, (S32)result);
+        }
+        context.process->close(socket);
+    }
+}
+
 void testSoftRingBufferConcurrentWritersPreserveData() {
 #ifdef BOXEDWINE_MULTI_THREADED
     constexpr U32 WRITER_COUNT = 8;

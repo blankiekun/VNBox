@@ -251,6 +251,7 @@ void testUnixSocketWritevInvalidSecondIovAfterZeroLengthFirstReturnsEfault();
 void testUnixSocketWritevInvalidSecondIovDoesNotPartiallyWriteFirst();
 void testUnixSocketPendingConnectionsOnlyReadableForListeners();
 void testUnixSocketAcceptWithFullFdTableKeepsConnectionQueued();
+void testSocketSendmsgWrappingIovLengthsReturnsEinval();
 void testSoftRingBufferConcurrentWritersPreserveData();
 void testPollRegistrationCanSignalParentCondition();
 void testNativeSocketSetOobInlineCanBeReadBack();
@@ -1391,6 +1392,7 @@ const TestEntry TEST_ENTRIES[] = {
     {testUnixSocketWritevInvalidSecondIovDoesNotPartiallyWriteFirst, "Test Unix socket writev invalid second iov does not partially write first"},
     {testUnixSocketPendingConnectionsOnlyReadableForListeners, "Test Unix socket pending connections only make listeners readable"},
     {testUnixSocketAcceptWithFullFdTableKeepsConnectionQueued, "Test Unix socket accept with a full fd table keeps the connection queued", TEST_ENTRY_SERIAL},
+    {testSocketSendmsgWrappingIovLengthsReturnsEinval, "Test socket sendmsg with wrapping iov lengths returns EINVAL"},
     {testSoftRingBufferConcurrentWritersPreserveData, "Test soft ring buffer concurrent writers preserve data"},
     {testPollRegistrationCanSignalParentCondition,
         "Test poll registration can signal parent condition", TEST_ENTRY_SERIAL},
