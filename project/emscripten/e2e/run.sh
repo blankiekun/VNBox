@@ -28,6 +28,7 @@ while [ $# -gt 0 ]; do case $1 in
 [ -n "$SITE" ] && [ -n "$GAME" ] && [ -n "$WORK" ] && [ -n "${E2E_PLAYWRIGHT:-}" ] || { sed -n '2,20p' "$0"; exit 2; }
 [ -f "$SITE/index.html" ] && [ -d "$GAME" ] || { echo "no site at $SITE or no game at $GAME"; exit 2; }
 command -v xvfb-run >/dev/null || { echo "xvfb-run is needed: the browsers must not open a visible window"; exit 2; }
+for c in pactl parec; do command -v "$c" >/dev/null || { echo "$c is needed: the sound goes to a null sink of the run's own"; exit 2; }; done
 
 mkdir -p "$WORK"; WORK=$(cd "$WORK" && pwd)
 STAMP=$(date +%Y%m%d-%H%M%S)

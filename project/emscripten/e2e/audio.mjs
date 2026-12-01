@@ -27,7 +27,14 @@ export function loadSink(name) {
 export function capture(sink, file) {
   const out = fs.openSync(file, 'w');
   const child = spawn('parec', ['-d', sink + '.monitor', '--format=s16le', '--rate=' + RATE, '--channels=' + CHANNELS, '--raw'], { stdio: ['ignore', out, 'ignore'] });
-  return { stop: async () => { child.kill(); await sleep(200); fs.closeSync(out); return fs.readFileSync(file); } };
+  // A parec that can't start (not installed) fails the check at stop(), instead of crashing the run with the sink loaded.
+  let failed = null;
+  child.on('error', e => { failed = e; });
+  return { stop: async () => {
+    child.kill(); await sleep(200); fs.closeSync(out);
+    if (failed) throw new Error('parec: ' + failed.message);
+    return fs.readFileSync(file);
+  } };
 }
 
 // Raw s16le stereo to numbers. Gaps are silences of GAP_MS or more between the first and the last sound.

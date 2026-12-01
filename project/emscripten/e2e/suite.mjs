@@ -264,11 +264,18 @@ const unknown = (only ? only.split(',') : []).filter(name => !Object.hasOwn(CHEC
 if (unknown.length) { console.log('unknown --only ' + unknown.join(',') + ': ' + Object.keys(CHECKS).join(', ')); process.exit(2); }
 if (breakName && !Object.hasOwn(BREAKS, breakName)) { console.log('unknown --break ' + breakName + ': ' + Object.keys(BREAKS).join(', ')); process.exit(2); }
 fs.mkdirSync(logDir, { recursive: true });
-const sink = loadSink('vnbox-e2e-' + browserName);
-const server = await serve(path.resolve(serveDir), path.resolve(gameDir), PORT);
+// Exit 2, not 1 as a failed check would, with nothing left loaded or listening.
+let sink, server;
+const cantStart = why => {
+  console.log(`FAIL ${browserName} overall: the run couldn't start: ${String(why).split('\n')[0].slice(0, 200)}`);
+  server?.close(); sink?.unload();
+  process.exit(2);
+};
+try { sink = loadSink('vnbox-e2e-' + browserName); } catch (e) { cantStart('loading the null sink: ' + e); }
+server = await serve(path.resolve(serveDir), path.resolve(gameDir), PORT).catch(e => cantStart(`serving the site on port ${PORT}: ${e}`));
 const profile = path.join(workDir, 'profile-' + browserName);
 try {
-  if (breakName) await BREAKS[breakName](serveDir);
+  if (breakName) try { await BREAKS[breakName](serveDir); } catch (e) { cantStart(`--break ${breakName}: ${e}`); }
 
   // The game's copy, and a store with no saves left from an earlier run.
   // Tried twice, saying so: Firefox's setup has hung with no bad input (see the PR), before any check ran.
@@ -284,11 +291,7 @@ try {
       break;
     } catch (e) {
       const why = String(e).split('\n')[0].slice(0, 200);
-      if (attempt === 2) {
-        console.log(`FAIL ${browserName} overall: the run couldn't start: ${why}`);
-        server.close(); sink.unload();
-        process.exit(2);
-      }
+      if (attempt === 2) cantStart(why);
       console.log(`     ${browserName} setup failed, trying once more: ${why}`);
       if (ctx) await within('closing the browser', 120000, ctx.close()).catch(() => {});
     }
