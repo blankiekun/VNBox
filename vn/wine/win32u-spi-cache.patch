@@ -9,33 +9,45 @@
  WINE_DEFAULT_DEBUG_CHANNEL(font);
  
  static HKEY wine_fonts_key;
-@@ -6787,6 +6789,7 @@ INT WINAPI NtGdiAddFontResourceW( const WCHAR *str, ULONG size, ULONG files, DWO
+@@ -6786,8 +6788,12 @@ INT WINAPI NtGdiAddFontResourceW( const WCHAR *str, ULONG size, ULONG files, DWO
+ INT WINAPI NtGdiAddFontResourceW( const WCHAR *str, ULONG size, ULONG files, DWORD flags,
                                    DWORD tid, void *dv )
  {
++    INT ret;
++
      if (!font_funcs) return 1;
-+    vnbox_ncm_cache_invalidate();  /* VNBox: SPI_GETNONCLIENTMETRICS measures fonts (sysparams.c) */
-     return add_font_resource( str, flags );
+-    return add_font_resource( str, flags );
++    ret = add_font_resource( str, flags );
++    vnbox_ncm_cache_invalidate();  /* VNBox: SPI_GETNONCLIENTMETRICS measures fonts (sysparams.c); after the add */
++    return ret;
  }
  
-@@ -6809,6 +6812,7 @@ HANDLE WINAPI NtGdiAddFontMemResourceEx( void *ptr, DWORD size, void *dv, ULONG
-     if (!(copy = malloc( size ))) return NULL;
-     memcpy( copy, ptr, size );
- 
-+    vnbox_ncm_cache_invalidate();  /* VNBox: SPI_GETNONCLIENTMETRICS measures fonts (sysparams.c) */
+ /***********************************************************************
+@@ -6812,6 +6818,7 @@ HANDLE WINAPI NtGdiAddFontMemResourceEx( void *ptr, DWORD size, void *dv, ULONG
      pthread_mutex_lock( &font_lock );
      num_fonts = font_funcs->add_mem_font( copy, size, ADDFONT_ALLOW_BITMAP | ADDFONT_ADD_RESOURCE );
      pthread_mutex_unlock( &font_lock );
-@@ -6855,6 +6859,7 @@ BOOL WINAPI NtGdiRemoveFontResourceW( const WCHAR *str, ULONG size, ULONG files,
++    vnbox_ncm_cache_invalidate();  /* VNBox: SPI_GETNONCLIENTMETRICS measures fonts (sysparams.c); after the add */
+ 
+     if (!num_fonts)
+     {
+@@ -6854,8 +6861,12 @@ BOOL WINAPI NtGdiRemoveFontMemResourceEx( HANDLE handle )
+ BOOL WINAPI NtGdiRemoveFontResourceW( const WCHAR *str, ULONG size, ULONG files, DWORD flags,
                                        DWORD tid, void *dv )
  {
++    BOOL ret;
++
      if (!font_funcs) return TRUE;
-+    vnbox_ncm_cache_invalidate();  /* VNBox: SPI_GETNONCLIENTMETRICS measures fonts (sysparams.c) */
-     return remove_font_resource( str, flags );
+-    return remove_font_resource( str, flags );
++    ret = remove_font_resource( str, flags );
++    vnbox_ncm_cache_invalidate();  /* VNBox: SPI_GETNONCLIENTMETRICS measures fonts (sysparams.c); after the removal */
++    return ret;
  }
  
+ /***********************************************************************
 --- a/dlls/win32u/sysparams.c
 +++ b/dlls/win32u/sysparams.c
-@@ -4863,6 +4863,82 @@ static DWORD load_entry( struct sysparam_entry *entry, void *data, DWORD size )
+@@ -4863,6 +4863,87 @@ static DWORD load_entry( struct sysparam_entry *entry, void *data, DWORD size )
      return count;
  }
  
@@ -78,6 +90,7 @@
 +static LONG ncm_cache_get( NONCLIENTMETRICSW *ncm, BOOL for_dpi, UINT dpi )
 +{
 +    UINT context = get_thread_dpi_awareness_context(), cb = ncm->cbSize;
++    NONCLIENTMETRICSW hit;
 +    LONG gen;
 +    unsigned int i;
 +
@@ -87,13 +100,17 @@
 +    {
 +        if (ncm_cache[i].gen != gen || ncm_cache[i].for_dpi != for_dpi || ncm_cache[i].dpi != dpi ||
 +            ncm_cache[i].context != context) continue;
-+        memcpy( ncm, &ncm_cache[i].ncm, cb == sizeof(*ncm) ? sizeof(*ncm) : FIELD_OFFSET(NONCLIENTMETRICSW, iPaddedBorderWidth) );
-+        pthread_mutex_unlock( &ncm_cache_lock );
-+        ncm->cbSize = cb;
-+        return 0;
++        hit = ncm_cache[i].ncm;
++        gen = 0;
++        break;
 +    }
 +    pthread_mutex_unlock( &ncm_cache_lock );
-+    return gen;
++    if (gen) return gen;
++    /* written after unlocking: a fault here comes back to the caller as STATUS_ACCESS_VIOLATION and must not
++     * leave ncm_cache_lock held */
++    memcpy( ncm, &hit, cb == sizeof(*ncm) ? sizeof(*ncm) : FIELD_OFFSET(NONCLIENTMETRICSW, iPaddedBorderWidth) );
++    ncm->cbSize = cb;
++    return 0;
 +}
 +
 +/* stores a full-size result computed under generation gen (a save since then makes it stale at once) */
@@ -118,16 +135,21 @@
  /* save a value to a registry entry */
  static BOOL save_entry( const struct sysparam_entry *entry, const void *data, DWORD size,
                          DWORD type, UINT flags )
-@@ -4870,6 +4946,8 @@ static BOOL save_entry( const struct sysparam_entry *entry, const void *data, DW
-     HKEY base_key, volatile_key;
-     WCHAR nameW[64];
- 
-+    vnbox_ncm_cache_invalidate();
+@@ -5516,7 +5597,12 @@ static BOOL get_entry( void *ptr, UINT int_param, void *ptr_param )
+ static BOOL set_entry( void *ptr, UINT int_param, void *ptr_param, UINT flags )
+ {
+     union sysparam_all_entry *entry = ptr;
+-    return entry->hdr.set( entry, int_param, ptr_param, flags );
++    BOOL ret = entry->hdr.set( entry, int_param, ptr_param, flags );
 +
-     asciiz_to_unicode( nameW, entry->regval );
-     if (flags & SPIF_UPDATEINIFILE)
-     {
-@@ -5975,8 +6053,14 @@ BOOL WINAPI NtUserSystemParametersInfoForDpi( UINT action, UINT val, PVOID ptr,
++    /* VNBox: after the setter has stored the new value, so a result built from the old value is never cached
++     * under the new generation (every SPI_SET* and SetSysColors goes through here) */
++    vnbox_ncm_cache_invalidate();
++    return ret;
+ }
+ 
+ #define UINT_ENTRY(name,val,base,reg) union sysparam_all_entry entry_##name = \
+@@ -5975,8 +6061,14 @@ BOOL WINAPI NtUserSystemParametersInfoForDpi( UINT action, UINT val, PVOID ptr,
      case SPI_GETNONCLIENTMETRICS:
      {
          NONCLIENTMETRICSW *ncm = ptr;
@@ -142,7 +164,7 @@
          ret = get_entry_dpi( &entry_BORDER, 0, &ncm->iBorderWidth, dpi ) &&
                get_entry_dpi( &entry_SCROLLWIDTH, 0, &ncm->iScrollWidth, dpi ) &&
                get_entry_dpi( &entry_SCROLLHEIGHT, 0, &ncm->iScrollHeight, dpi ) &&
-@@ -5994,6 +6078,7 @@ BOOL WINAPI NtUserSystemParametersInfoForDpi( UINT action, UINT val, PVOID ptr,
+@@ -5994,6 +6086,7 @@ BOOL WINAPI NtUserSystemParametersInfoForDpi( UINT action, UINT val, PVOID ptr,
          if (ret && ncm->cbSize == sizeof(NONCLIENTMETRICSW))
              ret = get_entry_dpi( &entry_PADDEDBORDERWIDTH, 0, &ncm->iPaddedBorderWidth, dpi );
          normalize_nonclientmetrics( ncm );
@@ -150,7 +172,7 @@
          break;
      }
      case SPI_GETICONMETRICS:
-@@ -6197,9 +6282,15 @@ BOOL WINAPI NtUserSystemParametersInfo( UINT action, UINT val, void *ptr, UINT w
+@@ -6197,9 +6290,15 @@ BOOL WINAPI NtUserSystemParametersInfo( UINT action, UINT val, void *ptr, UINT w
      {
          NONCLIENTMETRICSW *nm = ptr;
          int padded_border;
@@ -166,7 +188,7 @@
          ret = get_entry( &entry_BORDER, 0, &nm->iBorderWidth ) &&
                get_entry( &entry_PADDEDBORDERWIDTH, 0, &padded_border ) &&
                get_entry( &entry_SCROLLWIDTH, 0, &nm->iScrollWidth ) &&
-@@ -6221,6 +6312,7 @@ BOOL WINAPI NtUserSystemParametersInfo( UINT action, UINT val, void *ptr, UINT w
+@@ -6221,6 +6320,7 @@ BOOL WINAPI NtUserSystemParametersInfo( UINT action, UINT val, void *ptr, UINT w
              if (nm->cbSize == sizeof(NONCLIENTMETRICSW)) nm->iPaddedBorderWidth = 0;
          }
          normalize_nonclientmetrics( nm );

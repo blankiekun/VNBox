@@ -13,7 +13,7 @@ jobs:
   # vnbox-movie.js command order and decoder lifetime,
   # boxedwine-shell.js (URL options, CUE/BIN, zips), source/io/readahead.h, and VNBox options read in
   # code but missing from vnbox-options.json (or listed but read nowhere), the audio worklet's buffering
-  # and clock (boxedwine-audio-worklet.js), the page's mouse button handling (knativeinputSDL.cpp) and the main loop's wake and frame wait (mainloop.cpp).
+  # and clock (boxedwine-audio-worklet.js), the page's mouse button handling (knativeinputSDL.cpp), the main loop's wake and frame wait (mainloop.cpp) and dsound-mixer-fast.patch's run splitting (cp_run_fast).
   checks:
     runs-on: ubuntu-24.04
     timeout-minutes: 6
@@ -70,3 +70,6 @@ jobs:
 
       - name: test_compare.py
         run: python3 tools/wined3d/conformance/test_compare.py
+
+      - name: test_dsound_mixer_fast.py
+        run: python3 vn/test_dsound_mixer_fast.py
