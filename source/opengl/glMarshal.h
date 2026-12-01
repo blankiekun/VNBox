@@ -365,6 +365,7 @@ const GLvoid** marshalPointerArrayBySize(CPU* cpu, U32 buffer, U32 count, U32 si
 const GLvoid** marshalPointerArrayFixedSize(CPU* cpu, U32 buffer, U32 count, U32 bytes);
 
 void* marshalDrawArraysIndirectBindlessCommandNV(CPU* cpu, U32 address, U32 count, U32 stride, U32 vertexCount);
+const void* marshalIndirectCommands(CPU* cpu, U32 address, bool bufferBound, GLsizei drawcount, GLsizei stride, U32 commandBytes);
 
 void* marshalunhandled(const char* func, const char* param, CPU* cpu, U32 address);
 

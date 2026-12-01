@@ -202,6 +202,19 @@ void testOpenGLMarshalPointerWidths() {
             testFail("OpenGL buffer offsets were translated as guest pointers");
     }
 }
+
+void testOpenGLIndirectCommands() {
+    testNewInstruction(0);
+    auto& ctx = testContext();
+    // With GL_DRAW_INDIRECT_BUFFER bound the argument is a byte offset into it.
+    if ((uintptr_t)marshalIndirectCommands(ctx.cpu, 20, true, 1, 0, 16) != 20)
+        testFail("OpenGL indirect draw buffer offset was read as a guest pointer");
+    constexpr U32 address = TEST_HEAP_ADDRESS + 0x800;
+    for (U32 i = 0; i < 8; ++i) ctx.memory->writed(address + i * 4, 100 + i);
+    const GLuint* commands = (const GLuint*)marshalIndirectCommands(ctx.cpu, address, false, 2, 0, 16);
+    if (!commands || commands[0] != 100 || commands[7] != 107)
+        testFail("OpenGL client-side indirect draw commands were not copied");
+}
 #endif
 
 #if defined(__TEST) && defined(__EMSCRIPTEN__) && defined(BOXEDWINE_MULTI_THREADED) && defined(BOXEDWINE_OPENGL_SDL) && defined(BOXEDWINE_OPENGL_BOOTSTRAP_TEST_ONLY)

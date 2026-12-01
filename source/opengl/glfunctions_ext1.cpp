@@ -3609,7 +3609,7 @@ void glcommon_glDrawArraysIndirect(CPU* cpu) {
     if (!ext_glDrawArraysIndirect)
         kpanic("ext_glDrawArraysIndirect is NULL");
     {
-    GL_FUNC(ext_glDrawArraysIndirect)(ARG1, marshalArray<GLuint>(cpu, ARG2, 4));
+    GL_FUNC(ext_glDrawArraysIndirect)(ARG1, marshalIndirectCommands(cpu, ARG2, marshalGet(GL_DRAW_INDIRECT_BUFFER_BINDING) != 0, 1, 0, 4 * sizeof(GLuint)));
     GL_LOG ("glDrawArraysIndirect GLenum mode=%d, const void* indirect=%.08x",ARG1,ARG2);
     }
 }
@@ -3759,7 +3759,7 @@ void glcommon_glDrawElementsIndirect(CPU* cpu) {
     if (!ext_glDrawElementsIndirect)
         kpanic("ext_glDrawElementsIndirect is NULL");
     {
-    GL_FUNC(ext_glDrawElementsIndirect)(ARG1, ARG2, marshalArray<GLuint>(cpu, ARG3, 5));
+    GL_FUNC(ext_glDrawElementsIndirect)(ARG1, ARG2, marshalIndirectCommands(cpu, ARG3, marshalGet(GL_DRAW_INDIRECT_BUFFER_BINDING) != 0, 1, 0, 5 * sizeof(GLuint)));
     GL_LOG ("glDrawElementsIndirect GLenum mode=%d, GLenum type=%d, const void* indirect=%.08x",ARG1,ARG2,ARG3);
     }
 }

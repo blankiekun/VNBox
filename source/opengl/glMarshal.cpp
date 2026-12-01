@@ -660,6 +660,17 @@ typedef struct {
 } DrawArraysIndirectBindlessCommandNV;
 */
 
+// With GL_DRAW_INDIRECT_BUFFER bound, `address` is a byte offset into that buffer and goes to GL unchanged.
+// Otherwise copy drawcount commands of commandBytes each, stride bytes apart (0 means tightly packed).
+const void* marshalIndirectCommands(CPU* cpu, U32 address, bool bufferBound, GLsizei drawcount, GLsizei stride, U32 commandBytes) {
+    if (bufferBound || !address || drawcount <= 0 || stride < 0) {
+        return (const void*)(uintptr_t)address;
+    }
+    U32 strideBytes = stride ? (U32)stride : commandBytes;
+    U32 bytes = (U32)(drawcount - 1) * std::max(strideBytes, commandBytes) + commandBytes;
+    return marshalArray<GLbyte>(cpu, address, bytes);
+}
+
 void* marshalDrawArraysIndirectBindlessCommandNV(CPU* cpu, U32 address, U32 count, U32 stride, U32 vertexCount) {
     //U32 size = 20 + 24*vertexCount;
 
