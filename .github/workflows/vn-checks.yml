@@ -60,6 +60,9 @@ jobs:
       - name: tools/buildWine unit tests
         run: python3 -m unittest discover -s tools/buildWine
 
+      - name: vn/ unit tests
+        run: python3 -m unittest discover -s vn -p 'test_*.py'
+
       - name: test_read_ahead.cpp
         run: |
           g++ -std=c++17 -I source/io tools/test_read_ahead.cpp -o "$RUNNER_TEMP/test_read_ahead"
