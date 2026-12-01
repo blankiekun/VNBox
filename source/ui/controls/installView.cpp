@@ -78,7 +78,9 @@ void InstallView::runApps(std::vector<AppFilePtr>& apps) {
                 app->install();
             } else {
                 GlobalSettings::downloadFile(app->filePath, app->localFilePath, app->name, app->size, [&app](bool sucess) {
-                    app->install();
+                    if (sucess) {
+                        app->install();
+                    }
                     });
             }
         }
