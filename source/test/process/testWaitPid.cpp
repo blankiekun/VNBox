@@ -190,6 +190,43 @@ void testSelfSignalResumeAddress() {
     context.memory->unmap(STACK_PAGE, K_PAGE_SIZE);
 }
 
+// Catches: signalfd reporting signal i for pending bit i (SIGUSR1 read back as 9, SIGKILL), and never reading the
+// real-time signals above 32.
+void testSignalfdReadsSignalNumbers() {
+    TestContext& context = testContext();
+    constexpr U32 RT_SIGNAL = 40;
+    KThread* thread = context.process->createThread();
+    std::shared_ptr<KSignal> signalfd = std::make_shared<KSignal>();
+    signalfd->mask = (1ULL << (K_SIGUSR1 - 1)) | (1ULL << (RT_SIGNAL - 1));
+    signalfd->blocking = false;
+    thread->pendingSignals |= 1ULL << (K_SIGUSR1 - 1);
+    {
+        BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(context.process->pendingSignalsMutex);
+        context.process->pendingSignals |= 1ULL << (RT_SIGNAL - 1);
+    }
+    U8 buffer[256] = {};
+    U32 result;
+    {
+        ChangeThread c(thread);
+        result = signalfd->readNative(buffer, sizeof(buffer));
+    }
+    U32 first = ((U32*)buffer)[0];
+    U32 second = ((U32*)(buffer + 128))[0];
+    if (result != 256 || first != K_SIGUSR1 || second != RT_SIGNAL) {
+        testFail("signalfd read %d bytes, ssi_signo %u and %u, expected 256, %u and %u", (S32)result, first, second, K_SIGUSR1, RT_SIGNAL);
+    }
+    U64 processPending;
+    {
+        BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(context.process->pendingSignalsMutex);
+        processPending = context.process->pendingSignals & (1ULL << (RT_SIGNAL - 1));
+        context.process->pendingSignals &= ~(1ULL << (RT_SIGNAL - 1));
+    }
+    if ((thread->pendingSignals & (1ULL << (K_SIGUSR1 - 1))) || processPending) {
+        testFail("signalfd must take the signals it reads off the pending sets");
+    }
+    context.process->deleteThread(thread);
+}
+
 void testWaitPid() {
     TestContext& context = testContext();
     KThread* thread = context.thread;
