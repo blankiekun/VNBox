@@ -245,7 +245,9 @@ void common_rcppsE128(CPU* cpu, U32 reg, U32 address) {
 }
 
 void common_rcpssXmm(CPU* cpu, U32 r1, U32 r2) {
-    cpu->xmm[r1].ps = simde_mm_rcp_ss(cpu->xmm[r2].ps);
+    simde__m128 value = cpu->xmm[r1].ps;
+    value.u32[0] = cpu->xmm[r2].ps.u32[0];
+    cpu->xmm[r1].ps = simde_mm_rcp_ss(value);
 }
 
 void common_rcpssE32(CPU* cpu, U32 reg, U32 address) {
@@ -266,7 +268,9 @@ void common_sqrtpsE128(CPU* cpu, U32 reg, U32 address) {
 }
 
 void common_sqrtssXmm(CPU* cpu, U32 r1, U32 r2) {
-    cpu->xmm[r1].ps = simde_mm_sqrt_ss(cpu->xmm[r2].ps);
+    simde__m128 value = cpu->xmm[r1].ps;
+    value.u32[0] = cpu->xmm[r2].ps.u32[0];
+    cpu->xmm[r1].ps = simde_mm_sqrt_ss(value);
 }
 
 void common_sqrtssE32(CPU* cpu, U32 reg, U32 address) {
@@ -287,7 +291,9 @@ void common_rsqrtpsE128(CPU* cpu, U32 reg, U32 address) {
 }
 
 void common_rsqrtssXmm(CPU* cpu, U32 r1, U32 r2) {
-    cpu->xmm[r1].ps = simde_mm_rsqrt_ss(cpu->xmm[r2].ps);
+    simde__m128 value = cpu->xmm[r1].ps;
+    value.u32[0] = cpu->xmm[r2].ps.u32[0];
+    cpu->xmm[r1].ps = simde_mm_rsqrt_ss(value);
 }
 
 void common_rsqrtssE32(CPU* cpu, U32 reg, U32 address) {
