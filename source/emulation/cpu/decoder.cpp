@@ -6470,9 +6470,11 @@ DecodedOp* decodeBlock(DecodeBlockCallback* callback, U32 eip, bool isBig, U32& 
         }
         else {
             decoder[d.inst]->decode(&d, op);
-            if (!callback->isValidExecutableAddress(d.eip)) {
+            // d.eip is one past the op: its last byte is the one that must be executable
+            if (!callback->isValidExecutableAddress(d.eip - 1)) {
 				// last instruction went into a page that is not executable, stop decoding this block
                 if (!prev) {
+                    op->dealloc();
                     return nullptr;
                 }
                 prev->next->dealloc();
@@ -6545,6 +6547,7 @@ DecodedOp* decodeBlock(DecodeBlockCallback* callback, U32 eip, bool isBig, U32& 
         if ((instructionInfo[op->inst].branch & DECODE_BRANCH_1)) {
             break;
         }
+        prev = op;
         op->next = DecodedOp::alloc();
         op = op->next;
     }
