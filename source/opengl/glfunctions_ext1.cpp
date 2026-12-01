@@ -3609,7 +3609,7 @@ void glcommon_glDrawArraysIndirect(CPU* cpu) {
     if (!ext_glDrawArraysIndirect)
         kpanic("ext_glDrawArraysIndirect is NULL");
     {
-    GL_FUNC(ext_glDrawArraysIndirect)(ARG1, marshalArray<GLuint>(cpu, ARG2, 4));
+    GL_FUNC(ext_glDrawArraysIndirect)(ARG1, marshalIndirectCommands(cpu, ARG2, marshalGet(GL_DRAW_INDIRECT_BUFFER_BINDING) != 0, 1, 0, 4 * sizeof(GLuint)));
     GL_LOG ("glDrawArraysIndirect GLenum mode=%d, const void* indirect=%.08x",ARG1,ARG2);
     }
 }
@@ -3759,7 +3759,7 @@ void glcommon_glDrawElementsIndirect(CPU* cpu) {
     if (!ext_glDrawElementsIndirect)
         kpanic("ext_glDrawElementsIndirect is NULL");
     {
-    GL_FUNC(ext_glDrawElementsIndirect)(ARG1, ARG2, marshalArray<GLuint>(cpu, ARG3, 5));
+    GL_FUNC(ext_glDrawElementsIndirect)(ARG1, ARG2, marshalIndirectCommands(cpu, ARG3, marshalGet(GL_DRAW_INDIRECT_BUFFER_BINDING) != 0, 1, 0, 5 * sizeof(GLuint)));
     GL_LOG ("glDrawElementsIndirect GLenum mode=%d, GLenum type=%d, const void* indirect=%.08x",ARG1,ARG2,ARG3);
     }
 }
@@ -6689,8 +6689,8 @@ void glcommon_glGetNamedBufferPointerv(CPU* cpu) {
     if (!ext_glGetNamedBufferPointerv)
         kpanic("ext_glGetNamedBufferPointerv is NULL");
     {
-    GLint size=0;void* p;GL_FUNC(ext_glGetNamedBufferPointerv)(ARG1, ARG2, &p);
-    ext_glGetNamedBufferParameteriv(ARG1, GL_BUFFER_SIZE, &size); cpu->memory->writed(ARG3, marshalBackp(cpu, p, size));
+    GLint size=0;void* p=nullptr;GL_FUNC(ext_glGetNamedBufferPointerv)(ARG1, ARG2, &p);
+    ext_glGetNamedBufferParameteriv(ARG1, GL_BUFFER_SIZE, &size); cpu->memory->writed(ARG3, getMappedBufferAddress(cpu, 0, p, size));
     GL_LOG ("glGetNamedBufferPointerv GLuint buffer=%d, GLenum pname=%d, void** params=%.08x",ARG1,ARG2,ARG3);
     }
 }
@@ -6698,8 +6698,8 @@ void glcommon_glGetNamedBufferPointervEXT(CPU* cpu) {
     if (!ext_glGetNamedBufferPointervEXT)
         kpanic("ext_glGetNamedBufferPointervEXT is NULL");
     {
-    GLint size=0;void* p;GL_FUNC(ext_glGetNamedBufferPointervEXT)(ARG1, ARG2, &p);
-    ext_glGetNamedBufferParameterivEXT(ARG1, GL_BUFFER_SIZE, &size); cpu->memory->writed(ARG3, marshalBackp(cpu, p, size));
+    GLint size=0;void* p=nullptr;GL_FUNC(ext_glGetNamedBufferPointervEXT)(ARG1, ARG2, &p);
+    ext_glGetNamedBufferParameterivEXT(ARG1, GL_BUFFER_SIZE, &size); cpu->memory->writed(ARG3, getMappedBufferAddress(cpu, 0, p, size));
     GL_LOG ("glGetNamedBufferPointervEXT GLuint buffer=%d, GLenum pname=%d, void** params=%.08x",ARG1,ARG2,ARG3);
     }
 }

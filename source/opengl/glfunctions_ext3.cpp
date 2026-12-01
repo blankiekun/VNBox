@@ -1212,7 +1212,7 @@ void glcommon_glTexSubImage1DEXT(CPU* cpu) {
         GLsizei width = ARG4;
         GLenum format = ARG5;
         GLenum type = ARG6;
-        const void* pixels = marshalPixels(cpu, 1, width, 1, 1, format, type, ARG7, 0, 0, level);
+        const void* pixels = PIXEL_UNPACK_BUFFER() ? (GLvoid*)pARG7 : marshalPixels(cpu, 1, width, 1, 1, format, type, ARG7, 0, 0, level);
     GL_FUNC(ext_glTexSubImage1DEXT)(target, level, xoffset, width, format, type, pixels);
     GL_LOG ("glTexSubImage1DEXT GLenum target=%d, GLint level=%d, GLint xoffset=%d, GLsizei width=%d, GLenum format=%d, GLenum type=%d, const void* pixels=%.08x",ARG1,ARG2,ARG3,ARG4,ARG5,ARG6,ARG7);
     }
@@ -1229,7 +1229,7 @@ void glcommon_glTexSubImage2DEXT(CPU* cpu) {
         GLsizei height = ARG6;
         GLenum format = ARG7;
         GLenum type = ARG8;
-        const void* pixels = marshalPixels(cpu, 2, width, height, 1, format, type, ARG9, 0, 0, level);
+        const void* pixels = PIXEL_UNPACK_BUFFER() ? (GLvoid*)pARG9 : marshalPixels(cpu, 2, width, height, 1, format, type, ARG9, 0, 0, level);
     GL_FUNC(ext_glTexSubImage2DEXT)(target, level, xoffset, yoffset, width, height, format, type, pixels);
     GL_LOG ("glTexSubImage2DEXT GLenum target=%d, GLint level=%d, GLint xoffset=%d, GLint yoffset=%d, GLsizei width=%d, GLsizei height=%d, GLenum format=%d, GLenum type=%d, const void* pixels=%.08x",ARG1,ARG2,ARG3,ARG4,ARG5,ARG6,ARG7,ARG8,ARG9);
     }
@@ -2761,6 +2761,7 @@ void glcommon_glUnmapNamedBuffer(CPU* cpu) {
     if (!ext_glUnmapNamedBuffer)
         kpanic("ext_glUnmapNamedBuffer is NULL");
     {
+    unmapNamedBuffer(cpu, ARG1);
     EAX=GL_FUNC(ext_glUnmapNamedBuffer)(ARG1);
     GL_LOG ("glUnmapNamedBuffer GLuint buffer=%d",ARG1);
     }
@@ -2769,6 +2770,7 @@ void glcommon_glUnmapNamedBufferEXT(CPU* cpu) {
     if (!ext_glUnmapNamedBufferEXT)
         kpanic("ext_glUnmapNamedBufferEXT is NULL");
     {
+    unmapNamedBuffer(cpu, ARG1);
     EAX=GL_FUNC(ext_glUnmapNamedBufferEXT)(ARG1);
     GL_LOG ("glUnmapNamedBufferEXT GLuint buffer=%d",ARG1);
     }

@@ -358,6 +358,7 @@ U32 marshalBackp(CPU* cpu, GLvoid* buffer, U32 size);
 U32 mapBufferRange(CPU* cpu, GLenum target, GLvoid* buffer, U32 offset, U32 size);
 void flushBufferRange(CPU* cpu, GLenum target, U32 offset, U32 size);
 void unmapBuffer(CPU* cpu, GLenum target);
+void unmapNamedBuffer(CPU* cpu, GLuint name);
 U32 getMappedBufferAddress(CPU* cpu, GLenum target, GLvoid* buffer, U32 size);
 
 const GLvoid** marshalPointerArrayByCount(CPU* cpu, U32 buffer, U32 count, U32 counts, U32 bytesPerCount, bool offsetsOnly=false);
@@ -365,6 +366,7 @@ const GLvoid** marshalPointerArrayBySize(CPU* cpu, U32 buffer, U32 count, U32 si
 const GLvoid** marshalPointerArrayFixedSize(CPU* cpu, U32 buffer, U32 count, U32 bytes);
 
 void* marshalDrawArraysIndirectBindlessCommandNV(CPU* cpu, U32 address, U32 count, U32 stride, U32 vertexCount);
+const void* marshalIndirectCommands(CPU* cpu, U32 address, bool bufferBound, GLsizei drawcount, GLsizei stride, U32 commandBytes);
 
 void* marshalunhandled(const char* func, const char* param, CPU* cpu, U32 address);
 

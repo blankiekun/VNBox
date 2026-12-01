@@ -84,15 +84,16 @@ static U32 glcommon_glNVEvaluatorControlPointBytes(GLenum target, GLenum type, G
     return (U32)(uorder - 1) * (U32)ustride + (U32)(vorder - 1) * (U32)vstride + componentBytes;
 }
 
-static const void* glcommon_glMultiDrawElementsIndirectCommands(CPU* cpu, U32 address, GLsizei drawcount, GLsizei stride) {
-    if (marshalGet(GL_DRAW_INDIRECT_BUFFER_BINDING) || !address || drawcount <= 0 || stride < 0) {
-        return (const void*)(uintptr_t)address;
-    }
+static const void* glcommon_glIndirectCommands(CPU* cpu, U32 address, GLsizei drawcount, GLsizei stride, U32 commandWords) {
+    return marshalIndirectCommands(cpu, address, marshalGet(GL_DRAW_INDIRECT_BUFFER_BINDING) != 0, drawcount, stride, commandWords * sizeof(GLuint));
+}
 
-    U32 commandBytes = 5 * sizeof(GLuint);
-    U32 strideBytes = stride ? (U32)stride : commandBytes;
-    U32 bytes = (U32)(drawcount - 1) * std::max(strideBytes, commandBytes) + commandBytes;
-    return marshalArray<GLbyte>(cpu, address, bytes);
+static const void* glcommon_glMultiDrawElementsIndirectCommands(CPU* cpu, U32 address, GLsizei drawcount, GLsizei stride) {
+    return glcommon_glIndirectCommands(cpu, address, drawcount, stride, 5);
+}
+
+static const void* glcommon_glMultiDrawArraysIndirectCommands(CPU* cpu, U32 address, GLsizei drawcount, GLsizei stride) {
+    return glcommon_glIndirectCommands(cpu, address, drawcount, stride, 4);
 }
 
 static const void* glcommon_glMultiDrawElementsIndirectBindlessCommandsNV(CPU* cpu, U32 address, GLsizei drawcount, GLsizei stride, GLint vertexBufferCount) {
@@ -1962,7 +1963,7 @@ void glcommon_glMapNamedBuffer(CPU* cpu) {
         kpanic("ext_glMapNamedBuffer is NULL");
     {
     GLint size=0;void* ret=GL_FUNC(ext_glMapNamedBuffer)(ARG1, ARG2);
-    ext_glGetNamedBufferParameteriv(ARG1, GL_BUFFER_SIZE, &size); EAX=marshalBackp(cpu, ret, size);
+    ext_glGetNamedBufferParameteriv(ARG1, GL_BUFFER_SIZE, &size); EAX=mapBufferRange(cpu, 0, ret, 0, size);
     GL_LOG ("glMapNamedBuffer GLuint buffer=%d, GLenum access=%d",ARG1,ARG2);
     }
 }
@@ -1971,7 +1972,7 @@ void glcommon_glMapNamedBufferEXT(CPU* cpu) {
         kpanic("ext_glMapNamedBufferEXT is NULL");
     {
     GLint size=0;void* ret=GL_FUNC(ext_glMapNamedBufferEXT)(ARG1, ARG2);
-    ext_glGetNamedBufferParameterivEXT(ARG1, GL_BUFFER_SIZE, &size); EAX=marshalBackp(cpu, ret, size);
+    ext_glGetNamedBufferParameterivEXT(ARG1, GL_BUFFER_SIZE, &size); EAX=mapBufferRange(cpu, 0, ret, 0, size);
     GL_LOG ("glMapNamedBufferEXT GLuint buffer=%d, GLenum access=%d",ARG1,ARG2);
     }
 }
@@ -1980,7 +1981,7 @@ void glcommon_glMapNamedBufferRange(CPU* cpu) {
         kpanic("ext_glMapNamedBufferRange is NULL");
     {
     void* ret=GL_FUNC(ext_glMapNamedBufferRange)(ARG1, ARG2, ARG3, ARG4);
-    EAX=marshalBackp(cpu, ret, ARG3);
+    EAX=mapBufferRange(cpu, 0, ret, ARG2, ARG3);
     GL_LOG ("glMapNamedBufferRange GLuint buffer=%d, GLintptr offset=%d, GLsizeiptr length=%d, GLbitfield access=%d",ARG1,ARG2,ARG3,ARG4);
     }
 }
@@ -1989,7 +1990,7 @@ void glcommon_glMapNamedBufferRangeEXT(CPU* cpu) {
         kpanic("ext_glMapNamedBufferRangeEXT is NULL");
     {
     void* ret=GL_FUNC(ext_glMapNamedBufferRangeEXT)(ARG1, ARG2, ARG3, ARG4);
-    EAX=marshalBackp(cpu, ret, ARG3);
+    EAX=mapBufferRange(cpu, 0, ret, ARG2, ARG3);
     GL_LOG ("glMapNamedBufferRangeEXT GLuint buffer=%d, GLintptr offset=%d, GLsizeiptr length=%d, GLbitfield access=%d",ARG1,ARG2,ARG3,ARG4);
     }
 }
@@ -2441,7 +2442,7 @@ void glcommon_glMultiDrawArraysIndirect(CPU* cpu) {
     if (!ext_glMultiDrawArraysIndirect)
         kpanic("ext_glMultiDrawArraysIndirect is NULL");
     {
-    GL_FUNC(ext_glMultiDrawArraysIndirect)(ARG1, marshalArray<GLuint>(cpu, ARG2, ((ARG4?ARG4:16)*ARG3)/4), ARG3, ARG4);
+    GL_FUNC(ext_glMultiDrawArraysIndirect)(ARG1, glcommon_glMultiDrawArraysIndirectCommands(cpu, ARG2, ARG3, ARG4), ARG3, ARG4);
     GL_LOG ("glMultiDrawArraysIndirect GLenum mode=%d, const void* indirect=%.08x, GLsizei drawcount=%d, GLsizei stride=%d",ARG1,ARG2,ARG3,ARG4);
     }
 }
@@ -2449,7 +2450,7 @@ void glcommon_glMultiDrawArraysIndirectAMD(CPU* cpu) {
     if (!ext_glMultiDrawArraysIndirectAMD)
         kpanic("ext_glMultiDrawArraysIndirectAMD is NULL");
     {
-    GL_FUNC(ext_glMultiDrawArraysIndirectAMD)(ARG1, marshalArray<GLuint>(cpu, ARG2, ((ARG4?ARG4:16)*ARG3)/4), ARG3, ARG4);
+    GL_FUNC(ext_glMultiDrawArraysIndirectAMD)(ARG1, glcommon_glMultiDrawArraysIndirectCommands(cpu, ARG2, ARG3, ARG4), ARG3, ARG4);
     GL_LOG ("glMultiDrawArraysIndirectAMD GLenum mode=%d, const void* indirect=%.08x, GLsizei primcount=%d, GLsizei stride=%d",ARG1,ARG2,ARG3,ARG4);
     }
 }
@@ -2473,7 +2474,7 @@ void glcommon_glMultiDrawArraysIndirectCountARB(CPU* cpu) {
     if (!ext_glMultiDrawArraysIndirectCountARB)
         kpanic("ext_glMultiDrawArraysIndirectCountARB is NULL");
     {
-    GL_FUNC(ext_glMultiDrawArraysIndirectCountARB)(ARG1, (GLintptr)marshalArray<GLuint>(cpu, ARG2, ((ARG5?ARG5:16)*ARG4)/4), ARG3, ARG4, ARG5);
+    GL_FUNC(ext_glMultiDrawArraysIndirectCountARB)(ARG1, (GLintptr)glcommon_glMultiDrawArraysIndirectCommands(cpu, ARG2, ARG4, ARG5), ARG3, ARG4, ARG5);
     GL_LOG ("glMultiDrawArraysIndirectCountARB GLenum mode=%d, GLintptr indirect=%d, GLintptr drawcount=%d, GLsizei maxdrawcount=%d, GLsizei stride=%d",ARG1,ARG2,ARG3,ARG4,ARG5);
     }
 }

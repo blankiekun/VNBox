@@ -1189,6 +1189,8 @@ const TestEntry TEST_ENTRIES[] = {
     {testOpenGLLinearMemory, "Test OpenGL linear-memory spans and fallback", TEST_ENTRY_SERIAL},
     {testOpenGLLinearMemoryWrites, "Test OpenGL linear-memory COW and code writes", TEST_ENTRY_SERIAL},
     {testOpenGLMarshalPointerWidths, "Test OpenGL guest pointer widths", TEST_ENTRY_SERIAL},
+    {testOpenGLIndirectCommands, "Test OpenGL indirect draw command marshalling", TEST_ENTRY_SERIAL},
+    {testOpenGLNamedBufferMapping, "Test OpenGL named buffer map and unmap", TEST_ENTRY_SERIAL},
 #endif
     {testDecodedOpLargeRangeRemoval, "Test decoded op large-range removal"},
     {testJitOverlappingBlockUnmap, "Test JIT overlapping block unmap", TEST_ENTRY_SERIAL},
