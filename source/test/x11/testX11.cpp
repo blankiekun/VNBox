@@ -1080,6 +1080,28 @@ void testX11MotionCoalesced() {
     server->closeDisplay(thread, data);
 }
 
+// Bug: -fitWindow resizes the screen to a size the cached XRR list does not hold, and the current
+// configuration then fell back to entry 0 (1024x768 or the desktop) instead of the nearest size.
+void testX11XrrCurrentAfterResize() {
+    BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(paletteTestMutex);
+    x11_init();
+    testNewInstruction(0);
+    initPaletteTestServer();
+    auto thread = testContext().thread;
+    auto server = XServer::getServer();
+    auto screen = KNativeSystem::getScreen();
+    U32 oldCx = screen->screenWidth(), oldCy = screen->screenHeight();
+    DisplayDataPtr data = server->getDisplayDataByAddressOfDisplay(thread->memory, server->openDisplay(thread));
+    XrrGetSizes(thread, data, 0, 0);
+    KNativeSystem::changeScreenSize(810, 590);
+    U32 index = XrrConfigCurrentConfiguration(thread, data, TEST_HEAP_ADDRESS);
+    U32 cx = 0, cy = 0;
+    if (!XrrGetSize(thread, data, index, cx, cy) || cx != 800 || cy != 600)
+        testFail("XRR current mode for an 810x590 screen is %ux%u, not the nearest 800x600", cx, cy);
+    KNativeSystem::changeScreenSize(oldCx, oldCy);
+    server->closeDisplay(thread, data);
+}
+
 void testX11HiddenWindowInvalidation() {
     BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(paletteTestMutex);
     x11_init();

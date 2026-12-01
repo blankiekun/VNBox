@@ -67,12 +67,19 @@ U32 XrrConfigCurrentConfiguration(KThread* thread, const DisplayDataPtr& display
     U32 cy = screen->screenHeight();
 
     memory->writed(rotationAddress, 0);
+    // The list is cached, but -fitWindow later resizes the screen to the game window's size, which need not be in it:
+    // report the nearest size, not whatever entry 0 is.
+    U32 best = 0;
+    U64 bestDistance = ~(U64)0;
     for (U32 i = 0; i < data->sizesCount; i++) {
-        if (memory->readd(data->sizesAddress + i * 16) == cx && memory->readd(data->sizesAddress + i * 16 + 4) == cy) {
-            return i;
+        S64 dx = (S64)memory->readd(data->sizesAddress + i * 16) - cx, dy = (S64)memory->readd(data->sizesAddress + i * 16 + 4) - cy;
+        U64 distance = (U64)(dx < 0 ? -dx : dx) + (U64)(dy < 0 ? -dy : dy);
+        if (distance < bestDistance) {
+            best = i;
+            bestDistance = distance;
         }
     }
-    return 0;
+    return best;
 }
 
 U32 XrrGetSizes(KThread* thread, const DisplayDataPtr& data, U32 screen, U32 countAddress) {
