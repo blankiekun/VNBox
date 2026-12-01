@@ -161,6 +161,7 @@ void testMlockValidatesMappedAccessibleRange();
 void testInitialStackLinearAlignment();
 void testMmapStackEndAlignment();
 void testElfInterpreterHonorsProgramHeaderCount();
+void testElfInterpreterLongerThanPathBufferIsRejected();
 void testMsyncRejectsUnmappedFileRange();
 void testMsyncFlushesRangeAcrossFixedFileOverlay();
 void testMsyncValidatesArgumentsAndAcceptsAnonymousRanges();
@@ -1289,6 +1290,7 @@ const TestEntry TEST_ENTRIES[] = {
     {testCloneVmCompiledEntryHelpers, "Test CLONE_VM child enters compiled parent code", TEST_ENTRY_SERIAL},
     {testMmapStackEndAlignment, "Test mmap thread stack end alignment", TEST_ENTRY_SERIAL},
     {testElfInterpreterHonorsProgramHeaderCount, "Test ELF interpreter program header count", TEST_ENTRY_SERIAL},
+    {testElfInterpreterLongerThanPathBufferIsRejected, "Test ELF interpreter longer than the path buffer", TEST_ENTRY_SERIAL},
     {testArmScalarZeroLanePropagation, "Test ARM scalar zero lane propagation", TEST_ENTRY_SERIAL},
     {testArmScalarZeroDirectOps, "Test ARM direct scalar zero-lane operations", TEST_ENTRY_SERIAL},
     {testJitScalarSseRegions, "Test JIT scalar SSE regions", TEST_ENTRY_SERIAL},
