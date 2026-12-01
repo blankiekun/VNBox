@@ -281,6 +281,15 @@ test('message mode counts frames played since the last report, never past the wr
     assert.equal(f.audio.queue(f.id, 0, 1), 1, 'a guess never makes the ring look overfull');
 });
 
+// The bug: a report from a priming worklet counted frames on, so the guest saw an empty queue and wrote more.
+test('message mode counts no frames on from a worklet that is not playing yet', async () => {
+    const f = await messageFixture();
+    f.queue(Array(64).fill(0.5)); // below primeFrames: the worklet waits up to 20 ms for more
+    f.render();
+    f.advance(10);
+    assert.equal(f.audio.queued(f.device), 64);
+});
+
 test('a report the page reads late still counts from when the worklet sent it', async () => {
     const f = await messageFixture();
     f.queue(Array(2048).fill(0.5));
