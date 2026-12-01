@@ -691,7 +691,17 @@ test('registry presets run before a hand-written cmd /c chain', () => {
     const { params } = launcher('http://localhost/?app=game&p=cmd&args=/c%20reg%20add%20X%20%26%20GAME.EXE&registry=[gdi]');
     assert.deepEqual(params.slice(params.indexOf('/bin/wine') + 1), [
         'cmd', '/c', ...gdiCommands,
-        'cmd', '/c', 'reg', 'add', 'X', '&', 'GAME.EXE',
+        'cmd', '/c', 'reg', 'add', 'X', '^&', 'GAME.EXE', // the inner cmd still reads the &
+    ]);
+});
+
+// The bug: the chain's cmd split p=Kanon&AIR\game.exe at the &, so the game did not start only when registry values were set.
+test('registry presets keep cmd operators in the program and its args literal', () => {
+    const { params } = launcher('http://localhost/?app=game&p=' + encodeURIComponent('Kanon&AIR\\game.exe') +
+        '&args=' + encodeURIComponent('a|b<c>d^e %PATH% "x & y"') + '&registry=win98');
+    assert.deepEqual(params.slice(params.indexOf('/bin/wine') + 1), [
+        'cmd', '/c', 'reg', 'add', 'HKCU\\Software\\Wine', '/v', 'Version', '/t', 'REG_SZ', '/d', 'win98', '/f', '&',
+        'Kanon^&AIR\\game.exe', 'a^|b^<c^>d^^e', '^%PATH^%', 'x & y', // Wine quotes a word with a space, where cmd reads & as text
     ]);
 });
 

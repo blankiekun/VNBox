@@ -2217,6 +2217,7 @@
                 }
             } else {
                 params.push("/bin/wine");
+                let chainEnd = -1;
                 if (Config.registryCommands.length > 0) {
                     // cmd /c reg add ... & reg add ... & <program>: & so a failed one (a .reg missing
                     // from an older overlay) leaves the setting out instead of not starting the game
@@ -2226,6 +2227,7 @@
                         params.push(...Config.registryCommands[i]);
                         params.push("&");
                     }
+                    chainEnd = params.length;
                 }
                 if(Config.Program.length > 0 && !Config.loadDesktop){
                     if (Config.virtualDesktop.length > 0) {
@@ -2243,6 +2245,14 @@
                 }else{
 	                params.push("explorer");
                     params.push("/desktop=shell");
+                }
+                // The chain's cmd reads & | < > ^ %VAR% in the program's words, which run as given without it.
+                // Wine quotes a word with a space, tab or quote, where only % is still read.
+                // shortcut: % in such a word is left as is (cmd has no escape for it inside quotes).
+                if (chainEnd >= 0) {
+                    for (let i = chainEnd; i < params.length; i++) {
+                        if (!/[ \t"]/.test(params[i])) params[i] = params[i].replace(/[&|<>^%]/g, "^$&");
+                    }
                 }
             }
             console.log("Emulator params:" + params);
