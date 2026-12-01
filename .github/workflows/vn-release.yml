@@ -7,8 +7,9 @@ on:
     tags: ['v*']
   workflow_dispatch:
 
+# Write access only in the publish job, which runs no build code (emsdk, make, the Wine builds).
 permissions:
-  contents: write
+  contents: read
 
 env:
   EMSDK_VERSION: 5.0.7
@@ -19,19 +20,24 @@ env:
   ROOT_FS_SHA256: 4d505092956dd78e36712dac8111c252e5d1b859ce2373fbe7c80242bb65ad47
 
 jobs:
-  # Catches a tag (or branch run) on a commit with a failing self-check: nothing is built or published.
-  checks:
-    uses: ./.github/workflows/vn-checks.yml
+  # Catches a tag (or branch run) on a commit whose PR CI fails or never finished (self-checks, testJit, the
+  # multi-threaded JIT, the jitJspi build): the same jobs, run here, and nothing is built or published unless they pass.
+  ci:
+    uses: ./.github/workflows/vn-ci.yml
 
-  release:
-    needs: checks
+  build:
+    needs: ci
     runs-on: ubuntu-24.04
+    timeout-minutes: 45 # a release build takes ~10 min; a hung step fails in this, not GitHub's 6 h
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
+      # emsdk's scripts at its tag for this version, not whatever its default branch holds on the day.
       - name: Install emsdk ${{ env.EMSDK_VERSION }}
         run: |
-          git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          git clone --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
           "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
           "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
 
@@ -39,6 +45,18 @@ jobs:
         run: |
           source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
           make -C project/emscripten jitJspi make_jobs="$(nproc)"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # Catches what lazyfs.check.mjs's stubs can't: saves and zip caching on real OPFS, IndexedDB and IDBFS in this
+      # build (an Emscripten bump changing IDBFS loses players' saves).
+      - name: testLazyOverlay.mjs
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" playwright@1.64.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          PLAYWRIGHT="$RUNNER_TEMP/pw" node project/emscripten/testLazyOverlay.mjs chromium project/emscripten/Build/JitJspi
 
       - name: Fetch root fs
         run: |
@@ -61,10 +79,28 @@ jobs:
           (cd dist && sha256sum *.tar.gz *.zip > SHA256SUMS)
           cat dist/SHA256SUMS
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vnbox-web
+          path: dist/
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: vnbox-web
+          path: dist
+
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           cat > notes.md <<NOTES
           Web build of VNBox (\`make jitJspi\`, Emscripten $EMSDK_VERSION, commit $GITHUB_SHA).
@@ -75,9 +111,3 @@ jobs:
           - \`SHA256SUMS\`
           NOTES
           gh release create "$GITHUB_REF_NAME" dist/* --title "VNBox $GITHUB_REF_NAME" --notes-file notes.md
-
-      - uses: actions/upload-artifact@v4
-        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        with:
-          name: vnbox-web
-          path: dist/

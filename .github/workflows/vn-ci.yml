@@ -1,17 +1,20 @@
 # VNBox checks on every pull request and push to master: the fork's own self-checks (vn-checks.yml), the
-# testJit suite and its multi-threaded build, and a build of the web engine VNBox ships.
+# testJit suite and its multi-threaded build, and a build of the web engine VNBox ships. vn-release.yml runs
+# the same jobs on the tagged commit before it builds anything to publish.
 name: VN CI
 
 on:
   pull_request:
   push:
     branches: [master]
+  workflow_call:
 
 permissions:
   contents: read
 
+# github.workflow is the caller's name when vn-release.yml calls this, so a master push can't cancel a release's tests.
 concurrency:
-  group: vn-ci-${{ github.ref }}
+  group: vn-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -44,7 +47,7 @@ jobs:
       - name: Install emsdk ${{ env.EMSDK_VERSION }}
         if: steps.emsdk-cache.outputs.cache-hit != 'true'
         run: |
-          git clone --depth 1 https://github.com/emscripten-core/emsdk.git ~/emsdk
+          git clone --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk.git ~/emsdk
           ~/emsdk/emsdk install "$EMSDK_VERSION"
           ~/emsdk/emsdk activate "$EMSDK_VERSION"
 
@@ -80,7 +83,7 @@ jobs:
       - name: Install emsdk ${{ env.EMSDK_VERSION }}
         if: steps.emsdk-cache.outputs.cache-hit != 'true'
         run: |
-          git clone --depth 1 https://github.com/emscripten-core/emsdk.git ~/emsdk
+          git clone --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk.git ~/emsdk
           ~/emsdk/emsdk install "$EMSDK_VERSION"
           ~/emsdk/emsdk activate "$EMSDK_VERSION"
 
@@ -113,7 +116,7 @@ jobs:
       - name: Install emsdk ${{ env.EMSDK_VERSION }}
         if: steps.emsdk-cache.outputs.cache-hit != 'true'
         run: |
-          git clone --depth 1 https://github.com/emscripten-core/emsdk.git ~/emsdk
+          git clone --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk.git ~/emsdk
           ~/emsdk/emsdk install "$EMSDK_VERSION"
           ~/emsdk/emsdk activate "$EMSDK_VERSION"
 

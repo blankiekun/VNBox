@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""prof-symbols.py ROOTFS.zip CONSOLE.log [N]: the prof=1 sampler's cumulative top blocks with function names.
+"""prof-symbols.py ROOTFS.zip [jp.zip ...] CONSOLE.log [N]: the prof=1 sampler's cumulative top blocks with function names.
 
 Joins the last report's [prof-cum] lines (process, module, 16-byte offset, ms, instructions, entries), finds each
-module in the root fs zip (any entry with that file name: the Wine .dll.so files, libc, ...) and names an offset
+module in the zips (any entry with that file name: the Wine .dll.so files, libc, ...; a later zip wins, as a mounted
+overlay does, so pass jp.zip after the root fs to name its rebuilt win32u.so, ntdll.so, ...) and names an offset
 after the dynamic symbol that contains it (nm -D -S). The root fs Wine is stripped, so only exported functions get
 a name; static functions show as "?". Windows exes and PE dlls from the game folder have no symbols here.
 Prints N rows (default 40) and a per-symbol total.
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -15,6 +17,7 @@ import tempfile
 import zipfile
 from bisect import bisect_right
 from collections import defaultdict
+from contextlib import ExitStack
 
 
 def last_cum(path):
@@ -30,17 +33,26 @@ def last_cum(path):
     return json.loads("[" + ",".join(lines) + "]") if lines else []
 
 
-def symbols(zf, names, tmp):
-    """{module: sorted [(start, end, name)]} from nm -D -S of each module found in the zip."""
-    by_name = defaultdict(list)
-    for e in zf.namelist():
-        by_name[e.rsplit("/", 1)[-1]].append(e)
+def modules(zfs):
+    """{file name: (zip, entry)}: a zip's first entry with that name, a later zip's over an earlier one's."""
+    by_name = {}
+    for zf in zfs:
+        mine = {}
+        for e in zf.namelist():
+            mine.setdefault(e.rsplit("/", 1)[-1], (zf, e))
+        by_name.update(mine)
+    return by_name
+
+
+def symbols(zfs, names, tmp):
+    """{module: sorted [(start, end, name)]} from nm -D -S of each module found in the zips."""
+    by_name = modules(zfs)
     out = {}
     for mod in names:
-        entries = by_name.get(mod)
-        if not entries:
+        if mod not in by_name:
             continue
-        f = zf.extract(entries[0], tmp)
+        zf, entry = by_name[mod]
+        f = zf.extract(entry, os.path.join(tmp, str(id(zf))))
         r = subprocess.run(["nm", "-D", "-S", "--defined-only", f], capture_output=True, text=True)
         syms = []
         for line in r.stdout.splitlines():
@@ -64,15 +76,19 @@ def name(syms, off):
 
 
 def main():
-    if len(sys.argv) < 3:
+    args = sys.argv[1:]
+    zips = []
+    while args and args[0].lower().endswith(".zip"):
+        zips.append(args.pop(0))
+    if not zips or not args:
         sys.exit(__doc__)
-    rows = last_cum(sys.argv[2])
+    rows = last_cum(args[0])
     if not rows:
         sys.exit("no [prof-cum] lines (run with prof=1 for at least 5 s)")
-    n = int(sys.argv[3]) if len(sys.argv) > 3 else 40
+    n = int(args[1]) if len(args) > 1 else 40
     total = sum(r[3] for r in rows)
-    with zipfile.ZipFile(sys.argv[1]) as zf, tempfile.TemporaryDirectory() as tmp:
-        syms = symbols(zf, {r[1] for r in rows}, tmp)
+    with ExitStack() as stack, tempfile.TemporaryDirectory() as tmp:
+        syms = symbols([stack.enter_context(zipfile.ZipFile(z)) for z in zips], {r[1] for r in rows}, tmp)
     per = defaultdict(float)
     print("%6s %8s %8s  %s" % ("share", "ms", "instr/e", "process:module+offset  symbol"))
     for i, (proc, mod, off, ms, instr, entries) in enumerate(rows):
