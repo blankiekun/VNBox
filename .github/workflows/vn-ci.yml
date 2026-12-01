@@ -1,6 +1,6 @@
 # VNBox checks on every pull request and push to master: the fork's own self-checks (vn-checks.yml), the
-# testJit suite and its multi-threaded build, and a build of the web engine VNBox ships. vn-release.yml runs
-# the same jobs on the tagged commit before it builds anything to publish.
+# testJit suite and its multi-threaded build, the ntsync probes on the native build, and a build of the web
+# engine VNBox ships. vn-release.yml runs the same jobs on the tagged commit before it builds anything to publish.
 name: VN CI
 
 on:
@@ -95,6 +95,39 @@ jobs:
       - name: Run testMultiThreadedJit
         working-directory: project/emscripten/Build/TestMultiThreadedJit
         run: node boxedwine.js -fast
+
+  # Catches regressions in /dev/ntsync, futex waits and signals on blocked threads (devntsync.cpp, kthread.cpp),
+  # which Wine's in-process waits go through: VNBox's probes in vn/ntsync-selftest, built by build.sh and run on
+  # the native Linux build. testJit covers the single-threaded ntsync rerun; this runs real guest binaries.
+  ntsync-selftest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # same root fs and hash as vn-release.yml
+      ROOT_FS_URL: https://github.com/blankiekun/VNBox/releases/download/v0.2.2/TinyCore15Wine11.0-web.zip
+      ROOT_FS_SHA256: 4d505092956dd78e36712dac8111c252e5d1b859ce2373fbe7c80242bb65ad47
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential libcurl4-openssl-dev libgl-dev libegl-dev libsdl2-dev libssl-dev libwayland-dev zlib1g-dev
+
+      - name: Build the native engine
+        run: make -C project/linux release JOBS="$(nproc)"
+
+      # Docker, i386 Debian; fetches the Linux test sources it pins by hash
+      - name: Build the probes
+        run: vn/ntsync-selftest/build.sh "$RUNNER_TEMP/ntsync"
+
+      - name: Fetch root fs
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/rootfs.zip" "$ROOT_FS_URL"
+          echo "$ROOT_FS_SHA256  $RUNNER_TEMP/rootfs.zip" | sha256sum -c -
+
+      - name: Run the probes
+        run: vn/ntsync-selftest/run-native.sh project/linux/Build/Release/boxedwine "$RUNNER_TEMP/rootfs.zip" "$RUNNER_TEMP/ntsync/ntsync.zip"
 
   # Catches compile and link breaks in the build VNBox ships (JSPI, the movie decoder), which testJit doesn't build.
   # Not jp.zip or a guest boot: nothing runs here.
