@@ -131,19 +131,21 @@ mkdir -p "$work/home/username/.wine"
 unzip -p "$root_zip" home/username/.wine/system.reg | python3 -c '
 import re, sys
 services, devices = sys.argv[1].split(), sys.argv[2].split()
-out, n, menu = [], 0, 0
+out, n, menu, dropped = [], 0, 0, set()
 for block in re.split(r"(?m)^(?=\[)", sys.stdin.read()):
     m = re.match(r"\[System\\\\ControlSet001\\\\(Services|Enum\\\\ROOT\\\\WINE)\\\\([^]\\\\]+)", block)
     if m and m.group(1) == "Services" and m.group(2) in services and "]" == block[m.end()]:
         block, k = re.subn(r"\"Start\"=dword:\w+", "\"Start\"=dword:00000004", block)
         n += k
     elif m and m.group(1) != "Services" and m.group(2) in devices:
+        dropped.add(m.group(2))
         continue
     elif block.startswith("[Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\RunServices]"):
         block, menu = re.subn(r"(?m)^\"winemenubuilder\"=.*\n", "", block)
     out.append(block)
 assert n == len(services), "a service to disable is missing from system.reg"
 assert menu == 1, "winemenubuilder is missing from system.reg RunServices"
+assert dropped == set(devices), "a device to remove is missing from system.reg: %s" % " ".join(sorted(set(devices) - dropped))
 sys.stdout.write("".join(out))
 ' "$boot_services" "$boot_devices" > "$work/home/username/.wine/system.reg"
 unzip -p "$root_zip" home/username/.wine/user.reg | python3 -c '
