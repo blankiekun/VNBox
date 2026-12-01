@@ -1136,7 +1136,9 @@ test('the movie decoder loads at the first frame, only when the game folder has 
         assert.equal(scripts.length, first, 'only the first frame loads');
         return first;
     };
-    assert.equal(await run({ '/d_drive': ['game.exe', 'movie'], '/d_drive/movie': ['OP.MPG'] }), 1);
-    assert.equal(await run({ '/d_drive': ['game.exe', 'movie'], '/d_drive/movie': ['OP.avi'] }), 0);
-    assert.equal(await run({ '/d_drive': ['OP.mpeg'] }, 'movies=0'), 0);
+    const lazy = '/lazyapp/' + encodeURIComponent('opfs:vn/game');
+    assert.equal(await run({ [lazy]: ['game.exe', 'movie'], [lazy + '/movie']: ['OP.MPG'] }, 'lazy=opfs:vn/game'), 1);
+    assert.equal(await run({ [lazy]: ['game.exe', 'movie'], [lazy + '/movie']: ['OP.avi'] }, 'lazy=opfs:vn/game'), 0);
+    assert.equal(await run({ '/d_drive': ['game.exe', 'movie'], '/d_drive/movie': ['OP.MPG'] }), 1); // a dropped game is on D:
+    assert.equal(await run({ [lazy]: ['OP.mpeg'] }, 'lazy=opfs:vn/game&movies=0'), 0);
 });

@@ -3681,6 +3681,7 @@ function boxedwineMovie(id, cmd, arg) {
 }
 
 // At the game's first frame, when its folder has an MPEG file, load the decoder so the first movie finds it ready.
+// A lazy game's folder is its /lazyapp tree (mounted on C:); a dropped or uploaded game is on D:. An app zip stays a zip, so it is not scanned.
 function vnboxMovieHas(dir) {
     var names;
     try { names = FS.readdir(dir); } catch (e) { return false; }
@@ -3692,7 +3693,7 @@ var vnboxMoviePresents = {};
     var present = vnboxMoviePresents[name] = Module[name];
     Module[name] = function () {
         for (var n in vnboxMoviePresents) Module[n] = vnboxMoviePresents[n]; // once: later frames call the originals
-        if (vnboxParam("movies") !== "0" && vnboxMovieHas(Config.d_drive)) vnboxMovieScripts();
+        if (vnboxParam("movies") !== "0" && vnboxMovieHas(Config.lazyApp.length > 0 ? getLazyAppMount() : Config.d_drive)) vnboxMovieScripts();
         return present.apply(this, arguments);
     };
 });
