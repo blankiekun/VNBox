@@ -22,6 +22,8 @@
 #include <cstdlib>
 #include <limits>
 
+void common_FFREEP_STi(CPU* cpu, U32 reg);
+
 #define cpu (testContext().cpu)
 #define memory (testContext().memory)
 #define pushCode8 testPushCode8
@@ -1742,6 +1744,23 @@ void runFFREEP(bool big, const char* name) {
     runTestCPU();
     if (cpu->fpu.GetTop() != 0 || cpu->fpu.GetTag(cpu, 7) != TAG_Empty) {
         failed("%s pop state", name);
+    }
+    if (cpu->fpu.SW() & (FPU_SW_IE | FPU_SW_SF)) {
+        failed("%s raised a stack fault", name);
+    }
+    // The interpreter's helper, which JIT builds may not reach above.
+    for (U32 reg : {0u, 1u}) {
+        FPU& fpu = cpu->fpu;
+        fpu.FINIT();
+        seedTop(fpu, 1.0, false);
+        seedTop(fpu, 2.0, false);
+        U32 top = fpu.top;
+        common_FFREEP_STi(cpu, reg);
+        if (fpu.top != ((top + 1) & 7) || fpu.tags[top] != TAG_Empty ||
+                fpu.tags[(top + 1) & 7] != (reg ? TAG_Empty : TAG_Valid) ||
+                (fpu.SW() & (FPU_SW_IE | FPU_SW_SF))) {
+            failed("%s helper ST(%u)", name, reg);
+        }
     }
 }
 
