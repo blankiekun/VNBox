@@ -93,6 +93,11 @@ void common_verw(CPU* cpu, U32 selector){
 }
 
 void common_cmpxchg8b(CPU* cpu, U32 address){
+    // Two dword writes: when the operand crosses into an unwritable page the second one would fault after the first
+    // landed. Fault first, like hardware, so the guest never sees a half-written qword.
+    if ((address & K_PAGE_MASK) > K_PAGE_SIZE - 8) {
+        cpu->memory->preflightWrite(address, 8);
+    }
     U64 value1 = ((U64)EDX) << 32 | EAX;
     U64 value2 = cpu->memory->readq(address);
     cpu->fillFlags();
