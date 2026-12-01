@@ -193,7 +193,7 @@ const CHECKS = {
       `starved ${s.devices.map(d => d.starvationEpisodes - starved(d)).join(' ')} times in the capture` : 'SDL';
     const a = analyze(await rec.stop());
     fs.rmSync(path.join(dir, 'capture.raw'));
-    const numbers = `${out}; ${a.soundSeconds} of ${a.seconds} s with sound, rms ${a.rmsDb} dB, peak ${a.peakDb} dB, ${a.gaps} gaps of ${GAP_MS}+ ms, ${a.gapMs} ms in all, longest ${a.longestGapMs} ms`;
+    const numbers = `${out}; ${a.soundSeconds} of ${a.seconds} s with sound (${a.spanSeconds} s from first to last), rms ${a.rmsDb} dB, peak ${a.peakDb} dB, ${a.gaps} gaps of ${GAP_MS}+ ms, ${a.gapMs} ms in all, longest ${a.longestGapMs} ms`;
     if (a.soundSeconds < AUDIO_SECONDS / 2) fail('hardly any sound: ' + numbers);
     return { status: 'INFO', detail: numbers };
   },
@@ -259,13 +259,23 @@ function report(status, name, detail) {
   console.log(`${status.padEnd(4)} ${browserName} ${name}${counted ? '' : ' (flaky, not counted)'}: ${detail}`);
 }
 
+// Names are checked before anything starts: a misspelled --only would run no check and still pass.
+const unknown = (only ? only.split(',') : []).filter(name => !Object.hasOwn(CHECKS, name));
+if (unknown.length) { console.log('unknown --only ' + unknown.join(',') + ': ' + Object.keys(CHECKS).join(', ')); process.exit(2); }
+if (breakName && !Object.hasOwn(BREAKS, breakName)) { console.log('unknown --break ' + breakName + ': ' + Object.keys(BREAKS).join(', ')); process.exit(2); }
 fs.mkdirSync(logDir, { recursive: true });
-const sink = loadSink('vnbox-e2e-' + browserName);
-const server = await serve(path.resolve(serveDir), path.resolve(gameDir), PORT);
+// Exit 2, not 1 as a failed check would, with nothing left loaded or listening.
+let sink, server;
+const cantStart = why => {
+  console.log(`FAIL ${browserName} overall: the run couldn't start: ${String(why).split('\n')[0].slice(0, 200)}`);
+  server?.close(); sink?.unload();
+  process.exit(2);
+};
+try { sink = loadSink('vnbox-e2e-' + browserName); } catch (e) { cantStart('loading the null sink: ' + e); }
+server = await serve(path.resolve(serveDir), path.resolve(gameDir), PORT).catch(e => cantStart(`serving the site on port ${PORT}: ${e}`));
 const profile = path.join(workDir, 'profile-' + browserName);
 try {
-  if (BREAKS[breakName]) await BREAKS[breakName](serveDir);
-  else if (breakName) { console.log('unknown --break ' + breakName + ': ' + Object.keys(BREAKS).join(', ')); process.exit(2); }
+  if (breakName) try { await BREAKS[breakName](serveDir); } catch (e) { cantStart(`--break ${breakName}: ${e}`); }
 
   // The game's copy, and a store with no saves left from an earlier run.
   // Tried twice, saying so: Firefox's setup has hung with no bad input (see the PR), before any check ran.
@@ -281,11 +291,7 @@ try {
       break;
     } catch (e) {
       const why = String(e).split('\n')[0].slice(0, 200);
-      if (attempt === 2) {
-        console.log(`FAIL ${browserName} overall: the run couldn't start: ${why}`);
-        server.close(); sink.unload();
-        process.exit(2);
-      }
+      if (attempt === 2) cantStart(why);
       console.log(`     ${browserName} setup failed, trying once more: ${why}`);
       if (ctx) await within('closing the browser', 120000, ctx.close()).catch(() => {});
     }
@@ -297,16 +303,18 @@ try {
     const dir = path.join(logDir, name);
     fs.mkdirSync(dir, { recursive: true });
     const log = fs.createWriteStream(path.join(dir, 'console.log'));
-    const ctx = await launch(browserName, profile, sink.name, process.env.E2E_PLAYWRIGHT);
-    const tab = new Tab(ctx.pages()[0] || await ctx.newPage(), server.origin, GAME, t => log.write(t + '\n'));
+    // A browser that won't start fails this check only, like the setup's: the next check starts its own.
+    let ctx, tab;
     try {
+      ctx = await within('starting the browser', 300000, launch(browserName, profile, sink.name, process.env.E2E_PLAYWRIGHT));
+      tab = new Tab(ctx.pages()[0] || await within('opening a tab', 120000, ctx.newPage()), server.origin, GAME, t => log.write(t + '\n'));
       const out = await within('the check', CHECK_MS, check({ tab, ctx, server, sink, dir, breakName }));
       if (out && out.status) report(out.status, name, out.detail); else report('PASS', name, out);
     } catch (e) {
       report('FAIL', name, e instanceof Failure ? `${e.message} (${path.relative(process.cwd(), dir)})` : `the check itself stopped: ${String(e).split('\n')[0].slice(0, 200)} (${path.relative(process.cwd(), dir)})`);
-      await tab.page.screenshot({ path: path.join(dir, 'failed.png') }).catch(() => {});
+      if (tab) await tab.page.screenshot({ path: path.join(dir, 'failed.png') }).catch(() => {});
     }
-    await within('closing the browser', 120000, ctx.close()).catch(() => {});
+    if (ctx) await within('closing the browser', 120000, ctx.close()).catch(() => {});
     log.end();
   }
 } finally {

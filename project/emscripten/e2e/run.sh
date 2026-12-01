@@ -14,7 +14,7 @@
 #   --break    make a check's input bad on purpose, to see it fail: see BREAKS in suite.mjs.
 #
 # Env: E2E_PLAYWRIGHT   a dir whose node_modules has playwright (required).
-#      E2E_SERVE        where the site's copy goes (default WORK/serve).
+#      E2E_SERVE        where the site's copy goes, in a dir of each run's own, removed at the end (default WORK/serve).
 #      E2E_LOCK_DIR     a dir with the machine's shared run locks: when set, each browser's run takes a check slot there (.run.gate, .run.lock
 #                       shared, .check.N.lock), so timing runs stay alone. E2E_CHECK_SLOTS: how many (default 2).
 # Exit: 0 all counted checks passed, 1 a check failed, 2 the run couldn't start.
@@ -28,18 +28,23 @@ while [ $# -gt 0 ]; do case $1 in
 [ -n "$SITE" ] && [ -n "$GAME" ] && [ -n "$WORK" ] && [ -n "${E2E_PLAYWRIGHT:-}" ] || { sed -n '2,20p' "$0"; exit 2; }
 [ -f "$SITE/index.html" ] && [ -d "$GAME" ] || { echo "no site at $SITE or no game at $GAME"; exit 2; }
 command -v xvfb-run >/dev/null || { echo "xvfb-run is needed: the browsers must not open a visible window"; exit 2; }
+for c in pactl parec; do command -v "$c" >/dev/null || { echo "$c is needed: the sound goes to a null sink of the run's own"; exit 2; }; done
 
 mkdir -p "$WORK"; WORK=$(cd "$WORK" && pwd)
-SERVE=${E2E_SERVE:-$WORK/serve}
+STAMP=$(date +%Y%m%d-%H%M%S)
 # The site's copy, so a site updated during the run can't mix two builds, and a --break can't touch the original.
-rm -rf "$SERVE"; mkdir -p "$SERVE"; cp -a "$SITE/." "$SERVE/" || exit 2
+# Each run has its own: a second run on the same WORK waits for the browser locks below, after its copy is made,
+# so a shared copy would be replaced under the first run's checks.
+SERVE=${E2E_SERVE:-$WORK/serve}/$STAMP-$$
+trap 'rm -rf "$SERVE"' EXIT; trap 'exit 2' INT TERM HUP
+mkdir -p "$SERVE" && cp -a "$SITE/." "$SERVE/" || exit 2
 [ -n "$ENGINE" ] && { rm -rf "$SERVE/vnbox/engine"; cp -a "$ENGINE" "$SERVE/vnbox/engine" || exit 2; }
 [ -n "$TAG" ] && { "$SERVE/tools/update-vnbox.sh" "$TAG" || exit 2; }
 
 # Off-screen for sure: without these a browser can reach the desktop's Wayland display despite Xvfb.
 unset WAYLAND_DISPLAY; export GDK_BACKEND=x11 MOZ_ENABLE_WAYLAND=0 E2E_OFFSCREEN=1
 
-STATUS=0 STAMP=$(date +%Y%m%d-%H%M%S)
+STATUS=0
 IFS=, read -ra LIST <<<"$BROWSERS"
 for B in "${LIST[@]}"; do
   (
