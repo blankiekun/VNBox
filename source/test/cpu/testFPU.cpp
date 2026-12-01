@@ -709,6 +709,33 @@ void runFRNDINTBits(bool big, U32 input, U32 expected, const char* name) {
     assertF32MemoryBits(OUT, readExpected32(0), name);
 }
 
+// Seeds ST0 directly so both representations run whatever the build's useF64.
+void seedTop(FPU& fpu, double value, bool cached) {
+    fpu.PREP_PUSH();
+    if (cached) {
+        fpu.regCache[fpu.top].d = value;
+    } else {
+        float64_sf bits;
+        memcpy(&bits.v, &value, sizeof(value));
+        fpu.regs[fpu.top] = f64_to_extF80(bits);
+    }
+    fpu.isRegCached[fpu.top] = cached;
+}
+
+void runFRNDINTRounding(U16 cw, double input, double expected, const char* name) {
+    for (bool cached : {false, true}) {
+        FPU& fpu = cpu->fpu;
+        fpu.FINIT();
+        fpu.SetCW(cw);
+        seedTop(fpu, input, cached);
+        fpu.FRNDINT();
+        double actual = fpu.getF64(fpu.top);
+        if (memcmp(&actual, &expected, sizeof(double)) != 0) {
+            failed("%s %s: %f", name, cached ? "cached" : "extended", actual);
+        }
+    }
+}
+
 void runFPATANBits(bool big, U32 y, U32 x, U32 expected, const char* name) {
     constexpr U32 Y = MEM_BASE + 0x2c0;
     constexpr U32 X = MEM_BASE + 0x2c4;
@@ -1709,6 +1736,13 @@ void runD9(bool big) {
     runFRNDINTBits(big, F32_POS_ZERO, F32_POS_ZERO, "frndint d9");
     runFRNDINTBits(big, F32_NEG_ZERO, F32_NEG_ZERO, "frndint d9");
     runFRNDINTBits(big, 0x7f7fffff, 0x7f7fffff, "frndint d9 large integral");
+    runFRNDINTRounding(0x0f7f, 2.7, 2.0, "frndint d9 chop");
+    runFRNDINTRounding(0x0f7f, -2.7, -2.0, "frndint d9 chop");
+    runFRNDINTRounding(0x0f7f, -0.5, -0.0, "frndint d9 chop");
+    runFRNDINTRounding(0x077f, 2.2, 2.0, "frndint d9 down");
+    runFRNDINTRounding(0x077f, -2.2, -3.0, "frndint d9 down");
+    runFRNDINTRounding(0x0b7f, 2.2, 3.0, "frndint d9 up");
+    runFRNDINTRounding(0x0b7f, -2.2, -2.0, "frndint d9 up");
     runFPATANBits(big, F32_POS_ZERO, F32_POS_ZERO, F32_POS_ZERO, "fpatan d9 +0 +0");
     runFPATANBits(big, F32_NEG_ZERO, F32_POS_ZERO, F32_NEG_ZERO, "fpatan d9 -0 +0");
     runFPATANBits(big, F32_POS_ZERO, F32_NEG_ZERO, 0x40490fdb, "fpatan d9 +0 -0");

@@ -408,7 +408,7 @@ double FPU::FROUND(double in) {
     case ROUND_Up:
         return (ceil(in));
     case ROUND_Chop:
-        return in; // the caller will cast, which will chop
+        return trunc(in); // FRNDINT stores this without a cast
     default:
         return in;
     }
