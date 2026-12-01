@@ -987,11 +987,19 @@ U32 checkFaultContext(U32 signal, U32 code, U32 trap, U32 error, U32 address, U3
 
 void runIntegerDivideFaults() {
     for (bool jit : {false, true}) for (int width : {8, 16, 32})
-        for (bool signedDiv : {false, true}) for (bool overflow : {false, true}) for (bool mem : {false, true}) {
+        for (bool signedDiv : {false, true}) for (int overflow : {0, 1, 2}) for (bool mem : {false, true}) {
         newInstruction(CF | OF | DF);
         cpu->big = true;
         U32 low = 10, high = 0, divisor = 0;
-        if (overflow) {
+        if (overflow == 2) {
+            // signed: the quotient overflows although |high half| < |divisor| (no cdq/cwd/cbw before idiv)
+            // unsigned: the high half has its sign bit set, which a signed compare would see as below the divisor
+            U32 signBit = width == 8 ? 0x80 : width == 16 ? 0x8000 : 0x80000000;
+            if (signedDiv) low = signBit;
+            else if (width == 8) low = signBit << 8;
+            else { low = 0; high = signBit; }
+            divisor = 1;
+        } else if (overflow) {
             divisor = signedDiv ? 0xffffffff : 1;
             if (signedDiv) {
                 low = width == 8 ? 0xff80 : width == 16 ? 0x8000 : 0x80000000;

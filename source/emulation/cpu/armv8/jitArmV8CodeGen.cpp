@@ -4706,7 +4706,6 @@ void JitArmV8CodeGen::IfGreaterThanOrEqual(JitWidth regWidth, ComparisonType typ
 
     Label label = compiler.new_label();
     ifLabels.push_back(label);
-    compiler.b_lt(label);
     if (type == ComparisonType::Signed) {
         compiler.b_lt(label);
     } else {
