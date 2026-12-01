@@ -2761,6 +2761,7 @@ void glcommon_glUnmapNamedBuffer(CPU* cpu) {
     if (!ext_glUnmapNamedBuffer)
         kpanic("ext_glUnmapNamedBuffer is NULL");
     {
+    unmapNamedBuffer(cpu, ARG1);
     EAX=GL_FUNC(ext_glUnmapNamedBuffer)(ARG1);
     GL_LOG ("glUnmapNamedBuffer GLuint buffer=%d",ARG1);
     }
@@ -2769,6 +2770,7 @@ void glcommon_glUnmapNamedBufferEXT(CPU* cpu) {
     if (!ext_glUnmapNamedBufferEXT)
         kpanic("ext_glUnmapNamedBufferEXT is NULL");
     {
+    unmapNamedBuffer(cpu, ARG1);
     EAX=GL_FUNC(ext_glUnmapNamedBufferEXT)(ARG1);
     GL_LOG ("glUnmapNamedBufferEXT GLuint buffer=%d",ARG1);
     }

@@ -456,15 +456,7 @@ U32 mapBufferRange(CPU* cpu, GLenum target, GLvoid* buffer, U32 offset, U32 size
     return result;
 }
 
-void unmapBuffer(CPU* cpu, GLenum target) {
-    // Query the buffer currently bound to the target, before the driver unmaps it.
-    // Several buffers can be mapped through one target at the same time.
-    void* buffer = nullptr;
-    if (ext_glGetBufferPointerv) {
-        GL_FUNC(ext_glGetBufferPointerv)(target, GL_BUFFER_MAP_POINTER, &buffer);
-    } else if (ext_glGetBufferPointervARB) {
-        GL_FUNC(ext_glGetBufferPointervARB)(target, GL_BUFFER_MAP_POINTER, &buffer);
-    }
+static void unmapMappedBuffer(CPU* cpu, void* buffer) {
     if (!buffer) {
         return;
     }
@@ -475,6 +467,29 @@ void unmapBuffer(CPU* cpu, GLenum target) {
         cpu->memory->unmapNativeMemory(t->bufferedAddress, t->size);
         process->glMappedBuffers.remove(buffer);
     }
+}
+
+void unmapBuffer(CPU* cpu, GLenum target) {
+    // Query the buffer currently bound to the target, before the driver unmaps it.
+    // Several buffers can be mapped through one target at the same time.
+    void* buffer = nullptr;
+    if (ext_glGetBufferPointerv) {
+        GL_FUNC(ext_glGetBufferPointerv)(target, GL_BUFFER_MAP_POINTER, &buffer);
+    } else if (ext_glGetBufferPointervARB) {
+        GL_FUNC(ext_glGetBufferPointervARB)(target, GL_BUFFER_MAP_POINTER, &buffer);
+    }
+    unmapMappedBuffer(cpu, buffer);
+}
+
+void unmapNamedBuffer(CPU* cpu, GLuint name) {
+    // Query the mapping before the driver unmaps it.
+    void* buffer = nullptr;
+    if (ext_glGetNamedBufferPointerv) {
+        GL_FUNC(ext_glGetNamedBufferPointerv)(name, GL_BUFFER_MAP_POINTER, &buffer);
+    } else if (ext_glGetNamedBufferPointervEXT) {
+        GL_FUNC(ext_glGetNamedBufferPointervEXT)(name, GL_BUFFER_MAP_POINTER, &buffer);
+    }
+    unmapMappedBuffer(cpu, buffer);
 }
 
 static U32 nextSyncId = 0;

@@ -215,6 +215,31 @@ void testOpenGLIndirectCommands() {
     if (!commands || commands[0] != 100 || commands[7] != 107)
         testFail("OpenGL client-side indirect draw commands were not copied");
 }
+
+static void* testNamedBufferMapPointer;
+static void OPENGL_CALL_TYPE testGetNamedBufferPointerv(GLuint, GLenum, void** params) {
+    *params = testNamedBufferMapPointer;
+}
+
+void testOpenGLNamedBufferMapping() {
+    testNewInstruction(0);
+    auto& ctx = testContext();
+    std::vector<U8> native(2 * K_PAGE_SIZE, 0x3c);
+    U32 mapped = mapBufferRange(ctx.cpu, 0, native.data(), 0, (U32)native.size());
+    if (!mapped || ctx.memory->readb(mapped + K_PAGE_SIZE) != 0x3c) {
+        testFail("OpenGL named buffer map was not visible to the guest");
+        return;
+    }
+    if (getMappedBufferAddress(ctx.cpu, 0, native.data(), (U32)native.size()) != mapped)
+        testFail("OpenGL named buffer pointer query did not return the guest mapping");
+    glGetNamedBufferPointerv_func saved = ext_glGetNamedBufferPointerv;
+    ext_glGetNamedBufferPointerv = testGetNamedBufferPointerv;
+    testNamedBufferMapPointer = native.data();
+    unmapNamedBuffer(ctx.cpu, 7);
+    ext_glGetNamedBufferPointerv = saved;
+    if (ctx.memory->isPageNative(mapped >> K_PAGE_SHIFT))
+        testFail("OpenGL named buffer unmap left the guest mapping");
+}
 #endif
 
 #if defined(__TEST) && defined(__EMSCRIPTEN__) && defined(BOXEDWINE_MULTI_THREADED) && defined(BOXEDWINE_OPENGL_SDL) && defined(BOXEDWINE_OPENGL_BOOTSTRAP_TEST_ONLY)

@@ -15,6 +15,7 @@ void testOpenGLLinearMemory();
 void testOpenGLLinearMemoryWrites();
 void testOpenGLMarshalPointerWidths();
 void testOpenGLIndirectCommands();
+void testOpenGLNamedBufferMapping();
 #endif
 
 #if defined(__EMSCRIPTEN__) && defined(BOXEDWINE_MULTI_THREADED) && defined(BOXEDWINE_OPENGL_SDL) && defined(BOXEDWINE_OPENGL_BOOTSTRAP_TEST_ONLY)

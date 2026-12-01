@@ -1963,7 +1963,7 @@ void glcommon_glMapNamedBuffer(CPU* cpu) {
         kpanic("ext_glMapNamedBuffer is NULL");
     {
     GLint size=0;void* ret=GL_FUNC(ext_glMapNamedBuffer)(ARG1, ARG2);
-    ext_glGetNamedBufferParameteriv(ARG1, GL_BUFFER_SIZE, &size); EAX=marshalBackp(cpu, ret, size);
+    ext_glGetNamedBufferParameteriv(ARG1, GL_BUFFER_SIZE, &size); EAX=mapBufferRange(cpu, 0, ret, 0, size);
     GL_LOG ("glMapNamedBuffer GLuint buffer=%d, GLenum access=%d",ARG1,ARG2);
     }
 }
@@ -1972,7 +1972,7 @@ void glcommon_glMapNamedBufferEXT(CPU* cpu) {
         kpanic("ext_glMapNamedBufferEXT is NULL");
     {
     GLint size=0;void* ret=GL_FUNC(ext_glMapNamedBufferEXT)(ARG1, ARG2);
-    ext_glGetNamedBufferParameterivEXT(ARG1, GL_BUFFER_SIZE, &size); EAX=marshalBackp(cpu, ret, size);
+    ext_glGetNamedBufferParameterivEXT(ARG1, GL_BUFFER_SIZE, &size); EAX=mapBufferRange(cpu, 0, ret, 0, size);
     GL_LOG ("glMapNamedBufferEXT GLuint buffer=%d, GLenum access=%d",ARG1,ARG2);
     }
 }
@@ -1981,7 +1981,7 @@ void glcommon_glMapNamedBufferRange(CPU* cpu) {
         kpanic("ext_glMapNamedBufferRange is NULL");
     {
     void* ret=GL_FUNC(ext_glMapNamedBufferRange)(ARG1, ARG2, ARG3, ARG4);
-    EAX=marshalBackp(cpu, ret, ARG3);
+    EAX=mapBufferRange(cpu, 0, ret, ARG2, ARG3);
     GL_LOG ("glMapNamedBufferRange GLuint buffer=%d, GLintptr offset=%d, GLsizeiptr length=%d, GLbitfield access=%d",ARG1,ARG2,ARG3,ARG4);
     }
 }
@@ -1990,7 +1990,7 @@ void glcommon_glMapNamedBufferRangeEXT(CPU* cpu) {
         kpanic("ext_glMapNamedBufferRangeEXT is NULL");
     {
     void* ret=GL_FUNC(ext_glMapNamedBufferRangeEXT)(ARG1, ARG2, ARG3, ARG4);
-    EAX=marshalBackp(cpu, ret, ARG3);
+    EAX=mapBufferRange(cpu, 0, ret, ARG2, ARG3);
     GL_LOG ("glMapNamedBufferRangeEXT GLuint buffer=%d, GLintptr offset=%d, GLsizeiptr length=%d, GLbitfield access=%d",ARG1,ARG2,ARG3,ARG4);
     }
 }
