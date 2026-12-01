@@ -259,13 +259,16 @@ function report(status, name, detail) {
   console.log(`${status.padEnd(4)} ${browserName} ${name}${counted ? '' : ' (flaky, not counted)'}: ${detail}`);
 }
 
+// Names are checked before anything starts: a misspelled --only would run no check and still pass.
+const unknown = (only ? only.split(',') : []).filter(name => !Object.hasOwn(CHECKS, name));
+if (unknown.length) { console.log('unknown --only ' + unknown.join(',') + ': ' + Object.keys(CHECKS).join(', ')); process.exit(2); }
+if (breakName && !Object.hasOwn(BREAKS, breakName)) { console.log('unknown --break ' + breakName + ': ' + Object.keys(BREAKS).join(', ')); process.exit(2); }
 fs.mkdirSync(logDir, { recursive: true });
 const sink = loadSink('vnbox-e2e-' + browserName);
 const server = await serve(path.resolve(serveDir), path.resolve(gameDir), PORT);
 const profile = path.join(workDir, 'profile-' + browserName);
 try {
-  if (BREAKS[breakName]) await BREAKS[breakName](serveDir);
-  else if (breakName) { console.log('unknown --break ' + breakName + ': ' + Object.keys(BREAKS).join(', ')); process.exit(2); }
+  if (breakName) await BREAKS[breakName](serveDir);
 
   // The game's copy, and a store with no saves left from an earlier run.
   // Tried twice, saying so: Firefox's setup has hung with no bad input (see the PR), before any check ran.
