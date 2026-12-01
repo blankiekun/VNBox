@@ -206,6 +206,8 @@ void testFutimensTime64SignExtendedSecondsPreservesAccessTimeInFstat();
 void testDirectoryReparseSidecarReplacedAfterRemoveAndRecreate();
 void testFailedRenameReturnsWithoutSleeping();
 void testDotDotAfterDotResolvesToParentDirectory();
+void testOpenWithFullFdTableDoesNotTruncate();
+void testFsyncResultsByDescriptorType();
 void testLinuxPathResolutionSemantics();
 void testUtf8NamesSurviveNativeFilesystemReload();
 void testLongNativeFilePaths();
@@ -1347,6 +1349,8 @@ const TestEntry TEST_ENTRIES[] = {
     {testDirectoryReparseSidecarReplacedAfterRemoveAndRecreate, "Test directory reparse sidecar replacement after recreate", TEST_ENTRY_SERIAL},
     {testFailedRenameReturnsWithoutSleeping, "Test failed rename returns without sleeping", TEST_ENTRY_SERIAL},
     {testDotDotAfterDotResolvesToParentDirectory, "Test ./.. resolves to parent directory", TEST_ENTRY_SERIAL},
+    {testOpenWithFullFdTableDoesNotTruncate, "Test open with a full fd table does not truncate", TEST_ENTRY_SERIAL},
+    {testFsyncResultsByDescriptorType, "Test fsync results by descriptor type", TEST_ENTRY_SERIAL},
     {testLinuxPathResolutionSemantics, "Test Linux pathname resolution semantics", TEST_ENTRY_SERIAL},
     {testUtf8NamesSurviveNativeFilesystemReload, "Test UTF-8 file names survive native filesystem reload", TEST_ENTRY_SERIAL},
     {testLongNativeFilePaths, "Test native file paths beyond MAX_PATH", TEST_ENTRY_SERIAL},
