@@ -75,7 +75,10 @@ NOT_YET = {
     'wined3d_adapter_unregister_budget_change_notification',
 }
 
-# __stdcall no-ops the guest stub does itself (the host is single threaded): never reach the host.
+# __stdcall exports the guest stub does itself, never reaching the host: the export jumps to wd3d_<name minus
+# 'wined3d_'> in wined3d_guest.c. The mutex pair is a real lock (one CRITICAL_SECTION): the host is single threaded,
+# but guest threads are preempted between instructions, and d3d11 holds wined3d_mutex around its own guest-side
+# state (the state-object rb-trees) and around the calls whose queued callbacks the export tail drains.
 GUEST_ONLY = {'wined3d_mutex_lock', 'wined3d_mutex_unlock'}
 # wined3d.dll's vkd3d-shader exports that d3d11 (CreateInputLayout) and d3d10 (effects) import: pure functions on guest
 # memory, written in C in the stub (wined3d_guest.c), so the results live in guest memory. Not wined3d.h calls: no id,

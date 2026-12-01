@@ -210,6 +210,20 @@ static void CALLBACK dll_notification(ULONG reason, const wd3d_dll_notification 
     }
 }
 
+/* wined3d_mutex_lock/unlock (the exports jump here): guest threads are preempted between instructions, and d3d11
+ * keeps its own state (the blend/depth-stencil/rasterizer rb-trees) under this lock, as with the guest wined3d. */
+static CRITICAL_SECTION wd3d_mutex;
+
+void __cdecl wd3d_mutex_lock(void)
+{
+    EnterCriticalSection(&wd3d_mutex);
+}
+
+void __cdecl wd3d_mutex_unlock(void)
+{
+    LeaveCriticalSection(&wd3d_mutex);
+}
+
 typedef LONG (WINAPI *register_dll_notification_fn)(ULONG flags, void *callback, void *context, void **cookie);
 
 void __cdecl wd3d_process_attach(HMODULE module)
@@ -220,6 +234,7 @@ void __cdecl wd3d_process_attach(HMODULE module)
     void *cookie;
 
     stub_module = module;
+    InitializeCriticalSection(&wd3d_mutex);
     if ((reg = (register_dll_notification_fn)GetProcAddress(GetModuleHandleA("ntdll.dll"), "LdrRegisterDllNotification")))
         reg(0, dll_notification, NULL, &cookie);
     for (i = 0; i < sizeof(guest_importers) / sizeof(guest_importers[0]); ++i)

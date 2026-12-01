@@ -235,8 +235,8 @@ def main():
     defs = ['LIBRARY wined3d.dll', 'EXPORTS']
     for n in names:
         s += [f'    .globl _{n}', f'_{n}:']
-        if n in R.GUEST_ONLY:
-            s += ['    ret']
+        if n in R.GUEST_ONLY:  # no args: cdecl and stdcall are the same call
+            s += [f'    jmp _wd3d_{n[len("wined3d_"):]}']
         else:
             for pre in R.GUEST_PRE.get(n, []):
                 if pre[0] == 'refresh':
