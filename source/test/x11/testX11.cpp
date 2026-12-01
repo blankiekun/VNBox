@@ -358,6 +358,17 @@ void testX11JisKeys() {
     for (const auto& key : usKeys) {
         if (XKeyboard::keysymToKeycode(key[0]) != key[1]) testFail("A JIS key took over keysym %x", key[0]);
     }
+    // Bug: PrintScreen shared F10's keycode 0x4c, the later row won and F10 reached Wine as XK_Print.
+    // Every key needs a keycode of its own.
+    U32 keycodeOwner[256] = {};
+    for (U32 sdl = 1; sdl < 512; ++sdl) {
+        U32 keycode = XKeyboard::sdl2x11(sdl);
+        if (!keycode || keycode > 255) continue;
+        if (keycodeOwner[keycode]) testFail("SDL keys %u and %u share keycode 0x%x", keycodeOwner[keycode], sdl, keycode);
+        else keycodeOwner[keycode] = sdl;
+    }
+    if (XKeyboard::keycodeToKeysym(XKeyboard::sdl2x11(67), 0) != XK_F10) testFail("F10 does not reach the guest as XK_F10"); // SDL_SCANCODE_F10
+    if (XKeyboard::keycodeToKeysym(XKeyboard::sdl2x11(70), 0) != XK_Print) testFail("PrintScreen does not reach the guest as XK_Print"); // SDL_SCANCODE_PRINTSCREEN
 }
 
 void testX11GetImageBounds() {
@@ -492,6 +503,36 @@ void testX11MonochromeCopy() {
     check(32, 0, 0, 0, 32, 1, 1, false);
     check(32, (-2147483647 - 1), (-2147483647 - 1), 0xffffffff, 0xffffffff,
         (-2147483647 - 1), (-2147483647 - 1), false);
+
+    // XPutImage onto a bitmap at bit offsets: the byte-rounded put shifted the bits, overwrote the
+    // neighbouring ones and wrote one byte past the last row.
+    auto put = [&](S32 sx, S32 sy, U32 width, U32 height, S32 dx, S32 dy) {
+        auto dst = std::make_shared<GuardedBitmap>(32, visual);
+        U32 size = dst->getDataSize(), pitch = dst->getBytesPerLine();
+        for (U32 i = 0; i < size + 8; ++i) dst->getData()[i] = (U8)(i * 13 + 0xa5);
+        for (U32 i = 0; i < 32 * 4; ++i) testContext().memory->writeb(TEST_HEAP_ADDRESS + i, (U8)(i * 37 + 0x69));
+        std::vector<U8> expected(dst->getData(), dst->getData() + size + 8);
+        for (U32 y = 0; y < height; ++y) {
+            for (U32 x = 0; x < width; ++x) {
+                S32 tx = dx + (S32)x, ty = dy + (S32)y;
+                if (tx >= 32 || ty >= 32) continue;
+                U32 px = sx + x;
+                U8 bit = (testContext().memory->readb(TEST_HEAP_ADDRESS + (sy + y) * 4 + px / 8) >> (px & 7)) & 1;
+                U8& pixel = expected[ty * pitch + tx / 8];
+                pixel = (pixel & ~(1 << (tx & 7))) | (bit << (tx & 7));
+            }
+        }
+        if (dst->copyImageData(testContext().thread, nullptr, TEST_HEAP_ADDRESS, 4, 1, sx, sy, dx, dy, width, height) != Success)
+            testFail("monochrome put failed");
+        if (memcmp(dst->getData() + size, expected.data() + size, 8)) testFail("monochrome put overran the bitmap");
+        else if (memcmp(dst->getData(), expected.data(), size))
+            testFail("monochrome put changed pixels: src=(%d,%d) dst=(%d,%d) size=%ux%u", sx, sy, dx, dy, width, height);
+    };
+    put(0, 0, 32, 32, 1, 1);
+    put(1, 1, 31, 31, 0, 0);
+    put(3, 0, 20, 32, 5, 0);
+    put(0, 0, 13, 4, 0, 0);
+    put(0, 0, 32, 32, 0, 0);
 }
 
 void testX11ImageReadback() {
@@ -1036,6 +1077,28 @@ void testX11MotionCoalesced() {
     else if (data->getEvent(0)->xmotion.x != 3 || data->getEvent(1)->type != ButtonPress || data->getEvent(2)->xmotion.x != 4 || data->getEvent(3)->xmotion.x != 5)
         testFail("X11 motion coalescing lost the newest position or reordered a press");
     data->unlockEvents();
+    server->closeDisplay(thread, data);
+}
+
+// Bug: -fitWindow resizes the screen to a size the cached XRR list does not hold, and the current
+// configuration then fell back to entry 0 (1024x768 or the desktop) instead of the nearest size.
+void testX11XrrCurrentAfterResize() {
+    BOXEDWINE_CRITICAL_SECTION_WITH_MUTEX(paletteTestMutex);
+    x11_init();
+    testNewInstruction(0);
+    initPaletteTestServer();
+    auto thread = testContext().thread;
+    auto server = XServer::getServer();
+    auto screen = KNativeSystem::getScreen();
+    U32 oldCx = screen->screenWidth(), oldCy = screen->screenHeight();
+    DisplayDataPtr data = server->getDisplayDataByAddressOfDisplay(thread->memory, server->openDisplay(thread));
+    XrrGetSizes(thread, data, 0, 0);
+    KNativeSystem::changeScreenSize(810, 590);
+    U32 index = XrrConfigCurrentConfiguration(thread, data, TEST_HEAP_ADDRESS);
+    U32 cx = 0, cy = 0;
+    if (!XrrGetSize(thread, data, index, cx, cy) || cx != 800 || cy != 600)
+        testFail("XRR current mode for an 810x590 screen is %ux%u, not the nearest 800x600", cx, cy);
+    KNativeSystem::changeScreenSize(oldCx, oldCy);
     server->closeDisplay(thread, data);
 }
 
