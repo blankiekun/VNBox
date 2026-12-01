@@ -1891,6 +1891,15 @@ void runDF(bool big) {
     runFIST16(big, 2, -1024.4f, (U16)-1024, false, "fist m16int df");
     runFIST16(big, 3, 1.9f, 2, true, "fistp m16int df");
     runFIST16(big, 3, -1024.9f, (U16)-1025, true, "fistp m16int df");
+    runFIST16(big, 2, 32767.0f, 0x7fff, false, "fist m16int df upper valid");
+    runFIST16(big, 3, -32768.0f, 0x8000, true, "fistp m16int df lower valid");
+    runFIST16(big, 2, 40000.0f, 0x8000, false, "fist m16int df positive overflow");
+    runFIST16(big, 3, -40000.0f, 0x8000, true, "fistp m16int df negative overflow");
+    runFIST16(big, 3, 3e9f, 0x8000, true, "fistp m16int df int32 overflow");
+    runFIST16(big, 3, std::numeric_limits<float>::quiet_NaN(), 0x8000, true, "fistp m16int df nan");
+    runFIST16(big, 1, 32767.9f, 0x7fff, true, "fisttp m16int df upper valid");
+    runFIST16(big, 1, 40000.0f, 0x8000, true, "fisttp m16int df overflow");
+    runFIST16(big, 1, std::numeric_limits<float>::quiet_NaN(), 0x8000, true, "fisttp m16int df nan");
     runFISTP64(big, 0, "fistp m64int df");
     runFISTP64(big, 1, "fistp m64int df");
     runFISTP64(big, 0x123456789abcdef0ll, "fistp m64int df");

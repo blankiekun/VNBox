@@ -513,21 +513,27 @@ static S32 fpuToInt32OrIndefinite(double value) {
     return (S32)value;
 }
 
+// A word store that overflows stores the 16-bit integer indefinite, also
+// when the 32-bit conversion already gave its own indefinite value.
+static S16 fpuInt32ToInt16OrIndefinite(S32 value) {
+    return (value >= -32768 && value <= 32767) ? (S16)value : (S16)0x8000;
+}
+
 void FPU::FST_I16(CPU* cpu, U32 addr) {
     if (isRegCached[this->top]) {
-        S16 value = (S16)fpuToInt32OrIndefinite(FROUND(this->regCache[this->top].d));
+        S16 value = fpuInt32ToInt16OrIndefinite(fpuToInt32OrIndefinite(FROUND(this->regCache[this->top].d)));
         cpu->memory->writew(addr, value);
     } else {
-        cpu->memory->writew(addr, (S16)extF80_to_i32(this->regs[this->top], getSoftRounding(), getSoftExact()));
+        cpu->memory->writew(addr, fpuInt32ToInt16OrIndefinite(extF80_to_i32(this->regs[this->top], getSoftRounding(), getSoftExact())));
     }
 }
 
 void FPU::FSTT_I16(CPU* cpu, U32 addr) {
     if (isRegCached[this->top]) {
-        S16 value = (S16)fpuToInt32OrIndefinite(this->regCache[this->top].d);
+        S16 value = fpuInt32ToInt16OrIndefinite(fpuToInt32OrIndefinite(this->regCache[this->top].d));
         cpu->memory->writew(addr, value);
     } else {
-        cpu->memory->writew(addr, (S16)extF80_to_i32_r_minMag(this->regs[this->top], getSoftExact()));
+        cpu->memory->writew(addr, fpuInt32ToInt16OrIndefinite(extF80_to_i32_r_minMag(this->regs[this->top], getSoftExact())));
     }
 }
 

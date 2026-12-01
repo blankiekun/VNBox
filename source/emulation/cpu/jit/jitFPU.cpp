@@ -1375,7 +1375,7 @@ bool JitFPU::compileCachedFpuOp(DecodedOp* op) {
                 if (!truncate) updateFPURounding();
                 // Conversion must leave the cached float unchanged for FIST
                 // and any aliases created by FLD ST(i).
-                RegPtr result = fpuRegToInt32(cachedFpuValue(0), truncate);
+                RegPtr result = width == JitWidth::b16 ? fpuRegToInt16(cachedFpuValue(0), truncate) : fpuRegToInt32(cachedFpuValue(0), truncate);
                 if (!truncate) restoreFPURounding();
                 writeHost(width, address, result);
                 // The memory wrapper handles fault/SMC fallback before this
@@ -2804,13 +2804,25 @@ void JitFPU::dynamic_FILD_WORD_INTEGER(DecodedOp* op) {
     });
 }
 
+// A word store that overflows stores the 16-bit integer indefinite, also
+// when the 32-bit conversion already gave its own indefinite value.
+RegPtr JitFPU::fpuRegToInt16(FPURegPtr fpuRegSrc, bool truncate) {
+    RegPtr result = fpuRegToInt32(fpuRegSrc, truncate);
+    RegPtr biased = getTmpReg();
+    addValueWithDest(JitWidth::b32, biased, result, 0x8000);
+    IfGreaterThan(JitWidth::b32, ComparisonType::Unsigned, biased, 0xffff); {
+        movValue(JitWidth::b32, result, 0x8000);
+    } EndIf();
+    return result;
+}
+
 // SSE3 instruction
 void JitFPU::dynamic_FISTTP16(DecodedOp* op) {
     write(JitWidth::b16, calculateEaa(op), nullptr, [this](MemPtr address) {
         RegPtr top = getTopReg();
         FPUReg src(this, top, 0);
 
-        writeHost(JitWidth::b16, address, fpuRegToInt32(src.reg, true));
+        writeHost(JitWidth::b16, address, fpuRegToInt16(src.reg, true));
         dynamic_FPU_POP(top);
     });
 }
@@ -2821,7 +2833,7 @@ void JitFPU::dynamic_FIST_WORD_INTEGER(DecodedOp* op) {
 
         RegPtr top = getTopReg();
         FPUReg src(this, top, 0);
-        RegPtr reg = fpuRegToInt32(src.reg, false); 
+        RegPtr reg = fpuRegToInt16(src.reg, false);
 
         restoreFPURounding(); // restore before the write in case it has an exception
         writeHost(JitWidth::b16, address, reg);        
@@ -2834,7 +2846,7 @@ void JitFPU::dynamic_FIST_WORD_INTEGER_Pop(DecodedOp* op) {
 
         RegPtr top = getTopReg();
         FPUReg src(this, top, 0);
-        RegPtr reg = fpuRegToInt32(src.reg, false);
+        RegPtr reg = fpuRegToInt16(src.reg, false);
 
         restoreFPURounding(); // restore before the write in case it has an exception
         writeHost(JitWidth::b16, address, reg);
