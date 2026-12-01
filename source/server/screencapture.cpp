@@ -226,6 +226,8 @@ void ScreenCapture::setGlFrame(U32 drawableId, S32 screenX, S32 screenY, U32 wid
     }
     glFrames++;
     publish();
+    // publish() notifies only on a changed picture; a fresh read of a still one must end waitForFreshGlFrame too
+    cond.notify_all();
 }
 
 void ScreenCapture::clearGlFrame(U32 drawableId) {
