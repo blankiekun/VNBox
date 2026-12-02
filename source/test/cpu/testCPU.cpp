@@ -657,6 +657,14 @@ void testRunCPU() {
     } while (!cpu->nextOp || cpu->nextOp->inst != TestEnd);
 }
 
+#ifdef BOXEDWINE_MULTI_THREADED
+void testJoinAndDeleteThread(KThread* thread) {
+    joinThread(thread);
+    TestContext& context = testContext(); // also makes the test's own thread current again
+    context.process->deleteThread(thread);
+}
+#endif
+
 void testFail(const char* msg, ...) {
     TestContext& context = testContext();
     context.failed = true;
@@ -5619,6 +5627,12 @@ void testRunParallel(const TestEntry* entries, size_t entryCount, U32 workerCoun
         } else {
             std::shared_lock<std::shared_mutex> lock(serialTestMutex);
             entries[entryIndex].function();
+        }
+        // Each worker reuses its context's process for every entry it runs. A guest thread left in it stays a target
+        // for kill() and other process-wide signals in whatever entry that worker runs next.
+        U32 threadCount = context.process->getThreadCount();
+        if (threadCount != 1) {
+            testFail("left %u extra guest threads in the test process", threadCount - 1);
         }
         {
             std::lock_guard<std::mutex> lock(printMutex);

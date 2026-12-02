@@ -1376,8 +1376,8 @@ void runPlainStoreRaceCase(const char* name, U32 target, int width, U32 sentinel
     KThread* writer = startGuestThreadAt(writerEip, LOCKED_PLAIN_STORE_RACE_ITERATIONS);
     KThread* locked = startGuestThreadAt(lockedEip, LOCKED_PLAIN_STORE_RACE_ITERATIONS);
 
-    joinThread(writer);
-    joinThread(locked);
+    testJoinAndDeleteThread(writer);
+    testJoinAndDeleteThread(locked);
     KThread::setCurrentThread(testContext().thread);
 
     U32 errorPhase = baseMemory->readd(baseCpu->seg[DS].address + LOCKED_PLAIN_STORE_ERROR);
@@ -1428,8 +1428,8 @@ void runPlainReadAgainstLockedWriteCase(const char* name) {
     KThread* writer = startGuestThreadAt(writerEip, LOCKED_PLAIN_STORE_RACE_ITERATIONS);
     KThread* reader = startGuestThreadAt(readerEip, LOCKED_PLAIN_STORE_RACE_ITERATIONS);
 
-    joinThread(writer);
-    joinThread(reader);
+    testJoinAndDeleteThread(writer);
+    testJoinAndDeleteThread(reader);
     KThread::setCurrentThread(testContext().thread);
 
     U32 errorPhase = baseMemory->readd(baseCpu->seg[DS].address + LOCKED_PLAIN_STORE_ERROR);
@@ -1660,8 +1660,8 @@ void runLockedCmpXchg8bAgainstPlainStoreCase(const char* name) {
     KThread* writer = startGuestThreadAt(writerEip, LOCKED_PLAIN_STORE_RACE_ITERATIONS);
     KThread* locked = startGuestThreadAt(lockedEip, LOCKED_PLAIN_STORE_RACE_ITERATIONS);
 
-    joinThread(writer);
-    joinThread(locked);
+    testJoinAndDeleteThread(writer);
+    testJoinAndDeleteThread(locked);
     KThread::setCurrentThread(testContext().thread);
 
     U32 errorPhase = baseMemory->readd(baseCpu->seg[DS].address + LOCKED_PLAIN_STORE_ERROR);
@@ -1754,8 +1754,8 @@ void runLockedOrderingCase(const char* name) {
     KThread* writer = startGuestThreadAt(writerEip, LOCKED_ORDERING_ITERATIONS);
     KThread* reader = startGuestThreadAt(readerEip, LOCKED_ORDERING_ITERATIONS);
 
-    joinThread(writer);
-    joinThread(reader);
+    testJoinAndDeleteThread(writer);
+    testJoinAndDeleteThread(reader);
     KThread::setCurrentThread(testContext().thread);
 
     U32 errorPhase = baseMemory->readd(baseCpu->seg[DS].address + LOCKED_ORDERING_ERROR);
@@ -1780,8 +1780,8 @@ void runPlainOrderingCase(const char* name) {
     KThread* writer = startGuestThreadAt(writerEip, LOCKED_ORDERING_ITERATIONS);
     KThread* reader = startGuestThreadAt(readerEip, LOCKED_ORDERING_ITERATIONS);
 
-    joinThread(writer);
-    joinThread(reader);
+    testJoinAndDeleteThread(writer);
+    testJoinAndDeleteThread(reader);
     KThread::setCurrentThread(testContext().thread);
 
     U32 errorPhase = baseMemory->readd(baseCpu->seg[DS].address + LOCKED_ORDERING_ERROR);

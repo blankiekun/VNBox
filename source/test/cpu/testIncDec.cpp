@@ -654,7 +654,7 @@ void runLockedIncCase(U32 address, const char* name) {
         threads.push_back(startLockedIncThread(LOCKED_INC_ITERATIONS));
     }
     for (U32 i = 0; i < LOCKED_INC_THREADS; ++i) {
-        joinThread(threads[i]);
+        testJoinAndDeleteThread(threads[i]);
     }
     KThread::setCurrentThread(testContext().thread);
 
@@ -753,8 +753,8 @@ void runLockedIncAgainstPlainStoreCase(const char* name) {
     KThread* writer = startGuestThreadAt(writerEip, LOCKED_PLAIN_STORE_ITERATIONS);
     KThread* locked = startGuestThreadAt(lockedEip, LOCKED_PLAIN_STORE_ITERATIONS);
 
-    joinThread(writer);
-    joinThread(locked);
+    testJoinAndDeleteThread(writer);
+    testJoinAndDeleteThread(locked);
     KThread::setCurrentThread(testContext().thread);
 
     U32 errorPhase = baseMemory->readd(baseCpu->seg[DS].address + LOCKED_PLAIN_STORE_ERROR);
