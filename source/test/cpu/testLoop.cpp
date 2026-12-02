@@ -237,7 +237,7 @@ void runLoopRotateFlagCase(U8 opcode, bool big, const CmpLoopCase& data,
     emitTakenMarkerInstruction(opcode);
     runTestCPU();
     if (cpu->reg[R_CX].u32 != countAfter || cpu->reg[R_AX].u8 != (taken ? 3 : 2)) {
-        failed("%s after rotate %02x x%u (incoming=%d) count/branch", name, rotate, rotations, incoming);
+        failed("%s after rotate %02x x%u (incoming=%d) count/branch ecx=%08x->%08x exp %08x al=%02x exp %d", name, rotate, rotations, incoming, data.ecx, cpu->reg[R_CX].u32, countAfter, cpu->reg[R_AX].u8, taken ? 3 : 2);
     }
     verifyFlags(data.expectedFlags, name);
 }
