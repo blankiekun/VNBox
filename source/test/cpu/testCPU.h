@@ -45,6 +45,11 @@ void testPushCode8(int value);
 void testPushCode16(int value);
 void testPushCode32(int value);
 void testRunCPU();
+// Joins a guest thread started with scheduleThread and removes it from its process. A thread that stops at TestEnd
+// stays in the process, so without this kill() and other process-wide signals could pick it in a later test.
+#ifdef BOXEDWINE_MULTI_THREADED
+void testJoinAndDeleteThread(KThread* thread);
+#endif
 void testCloneVmCompiledEntryHelpers();
 void testSingleThreadSchedulerTimeSlice();
 void testSingleThreadSchedulerTimers();
