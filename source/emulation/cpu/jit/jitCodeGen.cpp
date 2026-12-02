@@ -2105,6 +2105,9 @@ void JitCodeGen::commitJIT(DecodedOp* op) {
 }
 
 RegPtr JitCodeGen::getZF() {
+    if (currentLazyFlags == FLAGS_CFOF) {
+        fillFlags(); // see fillFlagsIfCFOF
+    }
     RegPtr result = getTmpReg8();
     RegPtr lazyFlags = getLazyFlagType();
 
@@ -3700,8 +3703,28 @@ void JitCodeGen::IfCondition(JitConditional condition) {
     }
 }
 
+// A rotate leaves FLAGS_CFOF: CF/OF are in cpu->flags, but ZF/SF/PF/AF still
+// belong to lazyFlagTypePrev. The ZF/SF shortcuts below read either the lazy
+// result or cpu->flags (flagZeroMask/flagSignMask treat CFOF like NONE), so
+// when the block cannot know the type, fill the flags if it is CFOF at run time.
+void JitCodeGen::fillFlagsIfCFOF() {
+    if (currentLazyFlags == FLAGS_NULL) {
+        RegPtr lazyFlags = getLazyFlagType();
+        IfEqual(JitWidth::b32, lazyFlags, FLAGS_CFOF); {
+            call(common_fillFlags);
+        } EndIf();
+    }
+}
+
 void JitCodeGen::preIfCondition(JitConditional condition, bool& negative, RegPtr& reg) {
+    if (currentLazyFlags == FLAGS_CFOF) {
+        // A known CFOF must not reach getWidthOfFlags: its emulateSingleOp
+        // fallback re-runs the whole guest instruction, after side effects
+        // such as LOOPNZ's CX decrement were already emitted.
+        fillFlags();
+    }
     if (condition == JitConditional::Z || condition == JitConditional::NZ) {
+        fillFlagsIfCFOF();
         if (protectKnownLazyFlagType()) {
             reg = getFlagResultReadOnly();
             negative = condition == JitConditional::Z;
@@ -3762,6 +3785,7 @@ void JitCodeGen::preIfCondition(JitConditional condition, bool& negative, RegPtr
         return;
     } else if (1 && (condition == JitConditional::S || condition == JitConditional::NS)) {
         // hard to measure small difference, but it seems like this gives about a 0%-0.5% performance increase
+        fillFlagsIfCFOF();
 
         RegPtr sfMask = getLazyFlagTypeInTmp();
         RegPtr result = getTmpReg8();

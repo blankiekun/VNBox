@@ -173,6 +173,7 @@ public:
     virtual RegPtr getConditionCalculationReg(U32 index = 0) = 0;
     void IfCondition(JitConditional condition) override;
     void preIfCondition(JitConditional condition, bool& negative, RegPtr& reg);
+    void fillFlagsIfCFOF();
     void IfDF() override;
     void IfSmallStack() override;
 
