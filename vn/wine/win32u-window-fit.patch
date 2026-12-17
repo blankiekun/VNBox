@@ -1,0 +1,55 @@
+--- a/dlls/win32u/input.c
++++ b/dlls/win32u/input.c
+@@ -2657,6 +2657,8 @@
+  *
+  * Turn on clipping if the active window is fullscreen.
+  */
++extern BOOL vnbox_fit_window(void); /* VNBox: sysparams.c */
++
+ BOOL clip_fullscreen_window( HWND hwnd, BOOL reset )
+ {
+     struct user_thread_info *thread_info = get_user_thread_info();
+@@ -2674,6 +2676,9 @@
+     if ((style & (WS_POPUP | WS_CHILD)) == WS_CHILD) return FALSE;
+     /* maximized windows don't count as full screen */
+     if ((style & WS_MAXIMIZE) && (style & WS_CAPTION) == WS_CAPTION) return FALSE;
++    /* VNBox: nor does a fitted titled window, whose client area covers the screen. Clipped, the mouse went to whichever
++     * of the game's windows was on top in Wine, not to the one under the pointer (Django has two). */
++    if ((style & WS_CAPTION) == WS_CAPTION && vnbox_fit_window()) return FALSE;
+ 
+     ctx = set_thread_dpi_awareness_context( NTUSER_DPI_PER_MONITOR_AWARE );
+     if (!(ret = get_present_rect( hwnd, &window_rect, get_thread_dpi() )))
+--- a/dlls/win32u/sysparams.c
++++ b/dlls/win32u/sysparams.c
+@@ -6881,6 +6881,19 @@
+ #undef WINE_SPI_WARN
+ }
+ 
++/* VNBox: TRUE with WINE_VNBOX_FIT_WINDOW=1 (-fitWindow): the screen shows only the client area of the game's titled
++ * window and takes its size, so that window's title bar, menu and frame are off screen. */
++BOOL vnbox_fit_window(void)
++{
++    static int fit = -1;
++    if (fit == -1)
++    {
++        const char *env = getenv( "WINE_VNBOX_FIT_WINDOW" );
++        fit = env && !strcmp( env, "1" );
++    }
++    return fit;
++}
++
+ int get_system_metrics( int index )
+ {
+     NONCLIENTMETRICSW ncm;
+@@ -7050,7 +7063,10 @@
+     case SM_CXMAXTRACK:
+         return get_system_metrics( SM_CXVIRTUALSCREEN ) + 4 + 2 * get_system_metrics( SM_CXFRAME );
+     case SM_CYMAXTRACK:
+-        return get_system_metrics( SM_CYVIRTUALSCREEN ) + 4 + 2 * get_system_metrics( SM_CYFRAME );
++        /* VNBox: a fitted window may be taller than the screen by its title bar and menu. Without that a game whose
++         * client area is as tall as the screen (800x600 on 800x600) lost the bar's height: its picture was cut. */
++        return get_system_metrics( SM_CYVIRTUALSCREEN ) + 4 + 2 * get_system_metrics( SM_CYFRAME ) +
++               (vnbox_fit_window() ? get_system_metrics( SM_CYCAPTION ) + get_system_metrics( SM_CYMENU ) : 0);
+     case SM_CXMAXIMIZED:
+         /* FIXME: subtract the width of any vertical application toolbars*/
+         return get_system_metrics( SM_CXSCREEN ) + 2 * get_system_metrics( SM_CXFRAME );

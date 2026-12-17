@@ -2138,6 +2138,9 @@
             // the game fills the screen without a title bar (XWindow::fitToScreen)
             if (vnboxParam("fitWindow") === "true") {
                 params.push("-fitWindow");
+                // win32u lets the window be taller than the screen by its title bar and menu, which are not shown (vn/wine/win32u-window-fit.patch)
+                params.push("-env");
+                params.push("WINE_VNBOX_FIT_WINDOW=1");
             }
             if (Config.disableHideCursor) {
                 params.push("-disableHideCursor");
