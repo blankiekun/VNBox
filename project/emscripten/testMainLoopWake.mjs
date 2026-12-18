@@ -62,6 +62,24 @@ for (const type of ['keydown', 'keyup', 'mousedown', 'mouseup', 'wheel', 'touchs
     });
 }
 
+// The bug: a click during a busy tick's wait for a frame sat until the frame or the 24 ms limit.
+test('a click during a wait for a frame runs the next tick at once, and the next busy tick waits again', async () => {
+    const b = browser();
+    await b.advance(20);
+    await b.finish(busy);
+    assert.equal(b.frames.size, 2); // the frame loop's and the wait's
+    b.input('mousedown');
+    await b.advance(0);
+    assert.equal(b.ticks.length, 2);
+    assert.equal(b.frames.size, 1); // the wait's frame is cancelled
+    assert.equal(b.timers.size, 0); // and its 24 ms limit, which would have stopped frame waits (noFrames)
+    await b.finish(busy); // one wait ended, waiting is not disabled: Firefox still gets frames to paint
+    await b.advance(0);
+    assert.equal(b.ticks.length, 2);
+    await b.paint();
+    assert.equal(b.ticks.length, 3);
+});
+
 // The bug it would catch: a tick per event, which pegs the CPU for moving the mouse over a waiting screen.
 test('mouse motion does not wake an idle wait', async () => {
     const b = browser();
