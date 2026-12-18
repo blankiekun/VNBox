@@ -122,18 +122,22 @@ EM_JS(void, statsSlowGlJs, (const char* name, double ms), {
 });
 #endif
 
+unsigned vnboxSlowGlSeq = 0;
+
 void vnboxStatSlowGlRecord(const char* name, double ms) {
 #ifdef __EMSCRIPTEN__
+    vnboxSlowGlSeq++;
     statsSlowGlJs(name, ms);
 #endif
 }
 
 void vnboxStatGl(CPU* cpu, void (*fn)(CPU*), int kind, const char* name) {
 #ifdef __EMSCRIPTEN__
+    unsigned seq = vnboxSlowGlSeq;
     double start = emscripten_get_now();
     fn(cpu);
     double ms = emscripten_get_now() - start;
-    if (ms > 5) statsSlowGlJs(name, ms);
+    if (ms > 5 && seq == vnboxSlowGlSeq) vnboxStatSlowGlRecord(name, ms);
     vnboxStats.glMs += ms;
     vnboxStats.glCalls++;
     if (kind == 1) vnboxStats.glGetErrors++;

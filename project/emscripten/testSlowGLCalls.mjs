@@ -54,5 +54,8 @@ test('the present times its flush, swap and canvas steps one by one', () => {
         assert.ok(sdlgl.includes(`vnboxStatSlowGl("present ${step}"`), step);
     }
     assert.match(read('opengl/glcommon.cpp'), /vnboxStatGl\([^;]*GLCallCounters::name\(index\)\);/);
-    assert.match(read('wined3d/thunkHost.cpp'), /vnboxStatSlowGl\([^;]*wd3d_call_names\[id\], start\);/);
+    assert.match(read('wined3d/thunkHost.cpp'), /vnboxStatSlowGl\([^;]*wd3d_call_names\[id\], start, seq\);/);
+    // an outer call (glXSwapBuffers, a wined3d present) holding a recorded step is not recorded again
+    assert.match(stats, /if \(ms > 5 && seq == vnboxSlowGlSeq\) vnboxStatSlowGlRecord/);
+    assert.match(read('../include/vnboxstats.h'), /start && seq == vnboxSlowGlSeq/);
 });
