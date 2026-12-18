@@ -111,11 +111,33 @@ void vnboxStatSleepRecord(KThread* thread, bool yield, S64 ms) {
     }
 }
 
-void vnboxStatGl(CPU* cpu, void (*fn)(CPU*), int kind) {
 #ifdef __EMSCRIPTEN__
+// stats=1: a host GL call over 5 ms. The first 4 in a [stats] window are logged when they happen; the rest are only
+// counted, with the slowest, in the [stats] line (statsJsPart), so a stall burst doesn't flood the console.
+EM_JS(void, statsSlowGlJs, (const char* name, double ms), {
+    var g = globalThis.__vnboxSlowGl || (globalThis.__vnboxSlowGl = { n: 0, maxMs: 0, max: "" });
+    var call = name ? UTF8ToString(name) : "?";
+    if (++g.n <= 4) out("[slowgl] " + call + " " + ms.toFixed(1) + "ms");
+    if (ms > g.maxMs) { g.maxMs = ms; g.max = call; }
+});
+#endif
+
+unsigned vnboxSlowGlSeq = 0;
+
+void vnboxStatSlowGlRecord(const char* name, double ms) {
+#ifdef __EMSCRIPTEN__
+    vnboxSlowGlSeq++;
+    statsSlowGlJs(name, ms);
+#endif
+}
+
+void vnboxStatGl(CPU* cpu, void (*fn)(CPU*), int kind, const char* name) {
+#ifdef __EMSCRIPTEN__
+    unsigned seq = vnboxSlowGlSeq;
     double start = emscripten_get_now();
     fn(cpu);
     double ms = emscripten_get_now() - start;
+    if (ms > 5 && seq == vnboxSlowGlSeq) vnboxStatSlowGlRecord(name, ms);
     vnboxStats.glMs += ms;
     vnboxStats.glCalls++;
     if (kind == 1) vnboxStats.glGetErrors++;
@@ -132,11 +154,14 @@ unsigned vnboxStatsMips = 0;
 static double statsLastTickEnd = 0;
 static double statsLastLog = 0;
 
-// stats=1: the browser side of the line (JIT module compiles, lazy game/zip file reads), taken and reset per window.
+// stats=1: the browser side of the line (JIT module compiles, slow GL calls, lazy game/zip file reads), taken and reset per window.
 EM_JS(void, statsJsPart, (char* out, int len, double sec), {
     var j = Module.vnboxJit || { ms: 0, n: 0 };
     Module.vnboxJit = { ms: 0, n: 0 };
     var s = " | jitCompile ms/s=" + (j.ms / sec).toFixed(0) + " modules/s=" + (j.n / sec).toFixed(1);
+    var g = globalThis.__vnboxSlowGl;
+    globalThis.__vnboxSlowGl = null;
+    s += " | slowGl>5ms=" + (g ? g.n + " max " + g.max + " " + g.maxMs.toFixed(1) + "ms" : "0");
     var l = globalThis.__lazyStats;
     if (l) {
         var w = l.win || { reads: 0, bytes: 0, ms: 0, fetches: 0, fetchBytes: 0, files: {} };
@@ -309,7 +334,7 @@ static void statsTickStart(int asked) {
         double sec = (now - statsLastLog) / 1000.0;
         // instructions the guest ran; syscalls also add their time as made-up instructions (kept out of the share)
         double guestInstr = s.instr > s.sysPadInstr ? (double)(s.instr - s.sysPadInstr) : 0;
-        char js[512];
+        char js[640];
         statsJsPart(js, sizeof(js), sec);
 #ifdef BOXEDWINE_HOST_WINED3D
         char wd3d[512];

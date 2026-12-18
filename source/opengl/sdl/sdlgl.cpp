@@ -1062,6 +1062,9 @@ void KOpenGLSdl::glSwapBuffers(KThread* thread, const std::shared_ptr<XDrawable>
         double swapStart = vnboxStats.on ? emscripten_get_now() : 0;
 #endif
         window->showWindow(true);
+#ifdef __EMSCRIPTEN__
+        vnboxStatSlowGl("present showWindow", swapStart, vnboxSlowGlSeq);
+#endif
 #ifdef BOXEDWINE_LOCAL_SERVER
         captureGlFrame(d);
 #endif
@@ -1075,27 +1078,37 @@ void KOpenGLSdl::glSwapBuffers(KThread* thread, const std::shared_ptr<XDrawable>
         bool usePrivateThreadCanvas = currentContext && currentContext->threadCanvas && useThreadWebGLCanvas();
 #endif
 #ifdef __EMSCRIPTEN__
+        // stats=1: each step of the present on its own clock, so a slow one is logged by name (vnboxStatSlowGl)
+        double stepStart = vnboxStatNow();
         if (useDirectWebGLContext) {
             if (pglFlush) {
                 pglFlush();
             }
+            vnboxStatSlowGl("present glFlush", stepStart, vnboxSlowGlSeq);
             if (usePrivateThreadCanvas) {
+                stepStart = vnboxStatNow();
                 boxedwinePresentCurrentWebGLFrame(d->width(), d->height());
+                vnboxStatSlowGl("present thread canvas copy", stepStart, vnboxSlowGlSeq);
             }
         } else {
             if (pglFlush) {
                 pglFlush();
             }
+            vnboxStatSlowGl("present glFlush", stepStart, vnboxSlowGlSeq);
             // SDL's swap ends with emscripten_sleep(0): a setTimeout round trip inside every present, which the
             // browser may run late (seen: 22 ms per present for 2 s, one of 117 ms) while the guest and its audio
             // stand still. The frame shows when the tick returns, which the yield below makes happen anyway.
             // Only around the swap: with the hint off SDL_Delay would spin.
             SDL_SetHint(SDL_HINT_EMSCRIPTEN_ASYNCIFY, "0");
+            stepStart = vnboxStatNow();
             SDL_GL_SwapWindow(window->window);
+            vnboxStatSlowGl("present SDL_GL_SwapWindow", stepStart, vnboxSlowGlSeq);
             SDL_SetHint(SDL_HINT_EMSCRIPTEN_ASYNCIFY, "1");
         }
         if (!usePrivateThreadCanvas) {
+            stepStart = vnboxStatNow();
             resizeWebGLCanvas(window->window, d->width(), d->height());
+            vnboxStatSlowGl("present resizeWebGLCanvas", stepStart, vnboxSlowGlSeq);
         }
 #elif defined(__APPLE__)
         SDLGlContextPtr context;

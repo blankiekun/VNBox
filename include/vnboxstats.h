@@ -61,7 +61,9 @@ class CPU;
 class KThread;
 void vnboxStatSliceRecord(KThread* thread, U64 diffUs, U64 sysUs);
 void vnboxStatSyscallRecord(CPU* cpu, U32 no, U32 arg2, U32 len, U32 result, U64 diffUs, U32 padInstr);
-void vnboxStatGl(CPU* cpu, void (*fn)(CPU*), int kind); // runs fn timed; kind 1 GetError, 2 buffer readback, 3 pixel readback
+void vnboxStatGl(CPU* cpu, void (*fn)(CPU*), int kind, const char* name); // runs fn timed; kind 1 GetError, 2 buffer readback, 3 pixel readback
+void vnboxStatSlowGlRecord(const char* name, double ms);
+extern unsigned vnboxSlowGlSeq; // slow calls recorded so far
 void vnboxStatPutRecord(KThread* thread);
 void vnboxStatSleepRecord(KThread* thread, bool yield, S64 ms);
 
@@ -81,6 +83,17 @@ inline void vnboxStatDraw(double start) {
 inline void vnboxStatComposite(double start) {
 #ifdef __EMSCRIPTEN__
     if (vnboxStats.on) { vnboxStats.composites++; vnboxStats.compositeMs += emscripten_get_now() - start; }
+#endif
+}
+// a host GL / WebGL / wined3d call (name: a static string) that took over 5 ms since start (vnboxStatNow())
+// seq: vnboxSlowGlSeq when the call started; a call holding a slow call already recorded (the present's steps inside
+// glXSwapBuffers or a wined3d call) is not recorded again, so the count and max name the innermost call
+inline void vnboxStatSlowGl(const char* name, double start, unsigned seq) {
+#ifdef __EMSCRIPTEN__
+    if (vnboxStats.on && start && seq == vnboxSlowGlSeq) {
+        double ms = emscripten_get_now() - start;
+        if (ms > 5) vnboxStatSlowGlRecord(name, ms);
+    }
 #endif
 }
 inline void vnboxStatTimer(double lateMs) {

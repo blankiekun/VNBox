@@ -295,11 +295,13 @@ static void hostWined3dCallTimed(CPU* cpu, U32 index) {
 #ifdef __EMSCRIPTEN__
     if (vnboxStats.on) {
         U32 id = index - WD3D_CALL_BASE;
+        unsigned seq = vnboxSlowGlSeq;
         double start = emscripten_get_now();
         hostWined3dCallInner(cpu, index);
         if (id < WD3D_ID_COUNT) {
             statCalls[id]++;
             statMs[id] += emscripten_get_now() - start;
+            vnboxStatSlowGl(id < 16 ? "wd3d ctl" : wd3d_call_names[id], start, seq);
         }
         return;
     }

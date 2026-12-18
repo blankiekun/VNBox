@@ -2675,9 +2675,11 @@ static bool isUnsupportedEmscriptenGlIndex(U32 index) {
 }
 #endif
 
-#if defined(BOXEDWINE_OPENGL) && defined(__EMSCRIPTEN__) && defined(BOXEDWINE_WEBGL_COUNTERS)
-#include "glCounters.h"
+#if defined(BOXEDWINE_OPENGL) && defined(__EMSCRIPTEN__)
+#include "glCounters.h" // its int99 call names also name stats=1's slow calls
+#endif
 
+#if defined(BOXEDWINE_OPENGL) && defined(__EMSCRIPTEN__) && defined(BOXEDWINE_WEBGL_COUNTERS)
 static GLCallCounters glCallCounters;
 
 void glcommon_recordWebGLContextChange() {
@@ -2736,7 +2738,8 @@ static void callOpenGLCallback(CPU* cpu, U32 index) {
 #endif
 #ifdef __EMSCRIPTEN__
     if (vnboxStats.on) { // stats=1: timed, with the readbacks counted (vnboxstats.cpp)
-        vnboxStatGl(cpu, int99Callback[index], index == GetError ? 1 : index == GetBufferSubData || index == GetBufferSubDataARB ? 2 : index == ReadPixels || index == GetTexImage ? 3 : 0);
+        vnboxStatGl(cpu, int99Callback[index], index == GetError ? 1 : index == GetBufferSubData || index == GetBufferSubDataARB ? 2 : index == ReadPixels || index == GetTexImage ? 3 : 0,
+            GLCallCounters::name(index));
         return;
     }
 #endif
