@@ -300,6 +300,7 @@ static void hostWined3dCallTimed(CPU* cpu, U32 index) {
         if (id < WD3D_ID_COUNT) {
             statCalls[id]++;
             statMs[id] += emscripten_get_now() - start;
+            vnboxStatSlowGl(id < 16 ? "wd3d ctl" : wd3d_call_names[id], start);
         }
         return;
     }
