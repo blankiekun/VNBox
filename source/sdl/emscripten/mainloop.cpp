@@ -342,7 +342,8 @@ bool doMainLoop() {
     // emscripten's loop (a message while the guest has work, a timeout while it sleeps).
     // Firefox runs a chain of messages ahead of painting (one frame per ~80 ms while the
     // guest is busy, during movies and loads): once a frame is due, the next busy tick waits for it.
-    // Input during an idle wait runs the next tick right after the event's handlers have queued it.
+    // Input during an idle wait or a wait for a frame runs the next tick right after the event's handlers have queued it
+    // (one wait ends: the next busy tick waits for a frame again).
     // Mouse motion does not: moving over an idle screen would run a tick per event, the next timer takes it.
     // A hidden page gets no frames: the guest and audio keep running, nothing is drawn (vnbox_set_hidden),
     // a tick waiting for a frame goes on at once, and the next tick once visible draws the latest frame.
@@ -361,10 +362,11 @@ bool doMainLoop() {
         var post = function() { channel.port2.postMessage(0); };
         var timer = 0;
         var wait = function(delay) { timer = setTimeout(function() { timer = 0; next(); }, delay); };
-        var wake = function() { if (timer) { clearTimeout(timer); wait(0); } };
         var raf = 0; // the frame a tick waits for, which never comes once the page is hidden
         var rafLate = 0;
         var framed = function() { raf = 0; clearTimeout(rafLate); post(); };
+        // raf and timer are only set after a tick resolved: waking never enters a tick while one is suspended.
+        var wake = function() { if (timer) { clearTimeout(timer); wait(0); } else if (raf) { cancelAnimationFrame(raf); framed(); } };
         var visibility = function() {
             wasmExports["vnbox_set_hidden"](document.hidden ? 1 : 0);
             if (!document.hidden) wake();
