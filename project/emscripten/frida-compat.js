@@ -370,13 +370,17 @@
                     if (plus || last === '-') {
                         const m = delay.match(plus ? /(^\d+\+)(.*)(\+$)/s : /(^\d+-)(.*)(-$)/s);
                         const sep = m !== null ? m[2] : '\n', dedupe = sep === '\n';
-                        let lines = [], previous;
+                        let lines = [], previous = null, at = 0;
                         return function () {
-                            const s = fn.apply(this, arguments);
+                            const s = fn.apply(this, arguments), now = Date.now();
+                            // a repeat under ms after the previous call is a redraw: dropped, and the wait
+                            // still counts from the last new text, also once that went out
+                            if (dedupe && s === previous && now - at < ms) { at = now; return; }
+                            at = now;
                             if (!dedupe) lines[plus ? 'push' : 'unshift'](s);
-                            else if (s !== null && s !== previous) { previous = s; lines[plus ? 'push' : 'unshift'](s); }
+                            else if (s !== null) { previous = s; lines[plus ? 'push' : 'unshift'](s); }
                             clearTimeout(timer);
-                            timer = setTimeout(() => { self._send(lines.join(sep)); lines = []; previous = null; }, ms);
+                            timer = setTimeout(() => { self._send(lines.join(sep)); lines = []; }, ms);
                         };
                     }
                     let first, calls = 0;
@@ -433,11 +437,11 @@
 
     // Joins a hook's pieces into lines, per key: a piece of one character is appended, a longer one
     // starts a new line of the same text (a repeat of the previous longer piece, a redraw, is
-    // dropped). The text goes out after 400 ms without a piece, after 3 s, or at 2000 characters.
+    // dropped). The text goes out after 400 ms without a new piece, after 3 s, or at 2000 characters.
     // Games that redraw the previous text as it fades out start a line with its end: that part
     // (3+ characters) is dropped, unless nothing would be left.
     function makeJoiner(send) {
-        const open = new Map(), sent = new Map();
+        const open = new Map(), sent = new Map(), last = new Map(); // last: { piece, at } per key
         function flush(key) {
             const b = open.get(key);
             if (!b) return;
@@ -454,15 +458,16 @@
         return function push(key, piece, whole) {
             if (!piece) return;
             if (whole) { flush(key); send(key, piece); return; }
-            const now = Date.now();
+            const now = Date.now(), single = [...piece].length === 1, l = last.get(key);
+            // A redraw (the previous longer piece again, under 400 ms after the previous piece) is
+            // dropped and leaves the timer alone, also once its line went out.
+            const redraw = !single && l && l.piece === piece && now - l.at < 400;
+            last.set(key, { piece: single ? l && l.piece : piece, at: now });
+            if (redraw) return;
             let b = open.get(key);
             if (b && now - b.started > 3000) { flush(key); b = null; }
-            if (!b) open.set(key, b = { text: '', last: null, started: now, timer: 0 });
-            const single = [...piece].length === 1;
-            if (single || piece !== b.last) {
-                b.text += b.text && !single ? '\n' + piece : piece;
-                if (!single) b.last = piece;
-            }
+            if (!b) open.set(key, b = { text: '', started: now, timer: 0 });
+            b.text += b.text && !single ? '\n' + piece : piece;
             clearTimeout(b.timer);
             b.timer = setTimeout(() => flush(key), 400);
             if (b.text.length > 2000) flush(key);

@@ -106,6 +106,34 @@ for (const burst of ['？？「―――」', '「―――」？？遠くから
 }
 assert.deepEqual(joined, ['？？「―――」', '？？遠くから。', '「……」', '「……」']);
 console.log('frida-compat joiner ok');
+// Bug caught: a game redrawing the same text every 100 ms reset the 400 ms wait each time, so the text came 2.3 s late instead of at 400 ms.
+// The same for trans.send(fn, 'N+'). Fake clock: setTimeout, clearTimeout and Date.now run on t.
+{
+    const real = [globalThis.setTimeout, globalThis.clearTimeout, Date.now];
+    let t = 0, ids = 0;
+    const timers = new Map();
+    globalThis.setTimeout = (f, ms) => { timers.set(++ids, [t + ms, f]); return ids; };
+    globalThis.clearTimeout = (id) => timers.delete(id);
+    Date.now = () => t;
+    const advance = (to) => {
+        for (;;) {
+            const due = [...timers].filter(([, [at]]) => at <= to).sort((a, b) => a[1][0] - b[1][0])[0];
+            if (!due) break;
+            timers.delete(due[0]); t = due[1][0]; due[1][1]();
+        }
+        t = to;
+    };
+    const got = [], push = F.test.makeJoiner((key, text) => got.push([t, text]));
+    const redraws = trans.send((s) => s, '400+'), before = lines.length;
+    for (let at = 0; at <= 2000; at += 100) { advance(at); push('r', 'こんにちは'); redraws('こんにちは'); }
+    advance(5000);
+    push('r', 'こんにちは'); redraws('こんにちは'); // the same line again after a pause is a new line
+    advance(6000);
+    [globalThis.setTimeout, globalThis.clearTimeout, Date.now] = real;
+    assert.deepEqual(got, [[400, 'こんにちは'], [5400, 'こんにちは']]);
+    assert.deepEqual(lines.slice(before), ['こんにちは', 'こんにちは']);
+}
+console.log('frida-compat joiner redraw ok');
 // Bug caught: scriptFor()'s comment line ends at a line separator (a guest module name, an H-code's), and the rest runs in the site's origin at the next boot.
 let injected = false;
 const evil = F.scriptFor(F.loadHcode('/HS4@2000:a\u2028injected()//'));
