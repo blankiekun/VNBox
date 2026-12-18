@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 globalThis.window = globalThis;
 const L = new Function(fs.readFileSync(new URL('./lazyfs.js', import.meta.url), 'utf8') +
-    '\nreturn { mountLazyAppSab, lazyCopy, lazyCache, lazyUncache, LAZY_BLOCK, LAZY_READAHEAD, LAZY_RUN_MAX, LAZY_EAGER_MAX, LAZY_EAGER_BUDGET, lazyEagerTake, lazyEscapeName, lazyGameName, lazyOverlayPath, lazyPatchIdbfs, vnboxStoreSaves, mountLazyAppJspi, lazyMountOverlay, lazyFiles, lazyHandles };')();
+    '\nreturn { mountLazyAppSab, lazyCopy, lazyReadvAsync, lazyCache, lazyUncache, LAZY_BLOCK, LAZY_READAHEAD, LAZY_RUN_MAX, LAZY_EAGER_MAX, LAZY_EAGER_BUDGET, lazyEagerTake, lazyEscapeName, lazyGameName, lazyOverlayPath, lazyPatchIdbfs, vnboxStoreSaves, mountLazyAppJspi, lazyMountOverlay, lazyFiles, lazyHandles };')();
 const B = L.LAZY_BLOCK, size = 10 * (1 << 20) + 123;
 const file = Uint8Array.from({ length: size }, (_, i) => (i * 7) & 255);
 const reads = [];
@@ -71,6 +71,28 @@ failAt = -1;
 [n, out] = await getAsync(16 * B, B);
 assert.deepEqual(out, file.slice(16 * B, 17 * B));
 assert.deepEqual(reads.slice(4), [[16 * B, 5 * B], [16 * B, 5 * B], [21 * B, 5 * B]]);
+// jspi fd_read/fd_pread: a read whose blocks are all cached returns the count, which does not suspend the wasm stack;
+// only one that has to read returns a promise. The bug: an async function, so every lazy read suspended.
+globalThis.HEAPU8 = new Uint8Array(1 << 20);
+globalThis.HEAPU32 = new Uint32Array(HEAPU8.buffer);
+const iov = (...parts) => { parts.forEach(([ptr, len], i) => { HEAPU32[(16 + i * 8) >> 2] = ptr; HEAPU32[(20 + i * 8) >> 2] = len; }); return 16; };
+L.lazyFiles[99] = { slice: (s, e) => ({ arrayBuffer: async () => file.slice(s, e).buffer }) };
+const stream = { position: 3 * B - 5, node: { name: 'f', lazyFile: 99, lazySize: size } };
+const win = { reads: 0, bytes: 0, ms: 0, files: {} };
+window.__lazyStats.win = win;
+let r = L.lazyReadvAsync(stream, iov([4096, 10], [8192, 20]), 2); // blocks 2 and 3: neither cached
+assert.ok(r instanceof Promise);
+assert.equal(await r, 30);
+assert.equal(stream.position, 3 * B + 25);
+assert.deepEqual(HEAPU8.slice(4096, 4106), file.slice(3 * B - 5, 3 * B + 5));
+assert.deepEqual(HEAPU8.slice(8192, 8212), file.slice(3 * B + 5, 3 * B + 25));
+r = L.lazyReadvAsync(stream, iov([4096, 10], [8192, 20]), 2, 3 * B - 2); // pread, both cached now
+assert.equal(r, 30);
+assert.equal(stream.position, 3 * B + 25);
+assert.deepEqual(HEAPU8.slice(4096, 4106), file.slice(3 * B - 2, 3 * B + 8));
+assert.deepEqual([win.reads, win.bytes, Object.keys(win.files)], [2, 60, ['f']]);
+window.__lazyStats.win = null;
+L.lazyFiles.length = 0;
 
 // A different spelling than Fs::localNameToRemote (fs.cpp) hides the game's safe-saved file behind the shipped one.
 assert.equal(L.lazyEscapeName('\u30bb@a. b.'), '(_xE3_)(_x82_)(_xBB_)(_at_)a. b(_dot_)');
