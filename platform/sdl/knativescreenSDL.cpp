@@ -59,8 +59,9 @@
 EM_JS_DEPS(boxedwine_present_software_frame_deps, "$bwCallHandlerCmd");
 #endif
 
+// Shows rows top to top + rows - 1 of a frame; pixels is the whole frame. The canvas must hold the other rows already.
 // 0 when an earlier frame is still being shown (the caller keeps this one for the next present)
-EM_JS(int, boxedwinePresentSoftwareFrame, (const U8* pixels, int width, int height), {
+EM_JS(int, boxedwinePresentSoftwareFrame, (const U8* pixels, int width, int height, int top, int rows), {
     var presentState = null;
     if (typeof SharedArrayBuffer !== 'undefined' && typeof Atomics !== 'undefined') {
         if (!Module.__boxedwineSoftwarePresentState) {
@@ -71,7 +72,8 @@ EM_JS(int, boxedwinePresentSoftwareFrame, (const U8* pixels, int width, int heig
             return 0;
         }
     }
-    var bytes = width * height * 4;
+    pixels += top * width * 4;
+    var bytes = width * rows * 4; // a shared heap's build always sends whole frames, so its buffer keeps one size
     if (typeof document !== 'undefined') {
         // putImageData copies before this returns, so the page can read wasm memory directly. A shared
         // heap can't back an ImageData: that build copies into one buffer that serves every frame (a new
@@ -87,13 +89,13 @@ EM_JS(int, boxedwinePresentSoftwareFrame, (const U8* pixels, int width, int heig
         } else {
             frame = new Uint8ClampedArray(HEAPU8.buffer, pixels, bytes);
         }
-        Module.boxedwinePresentSoftwareFrame(width, height, frame, presentState);
+        Module.boxedwinePresentSoftwareFrame(width, height, frame, presentState, top);
     } else {
         var rgba = HEAPU8.slice(pixels, pixels + bytes); // transferred to the main thread
         postMessage({
             cmd: bwCallHandlerCmd,
             handler: 'boxedwinePresentSoftwareFrame',
-            args: [width, height, rgba.buffer, presentState]
+            args: [width, height, rgba.buffer, presentState, top]
         }, [rgba.buffer]);
     }
     return 1;
@@ -687,18 +689,18 @@ void KNativeScreenSDL::present() {
         }
         fillEmscriptenDesktop(); // no window drew
         U32 frameBytes = screenWidth() * screenHeight() * 4;
-        bool same = false;
-        if (emscriptenSoftwareDirty && emscriptenShownValid && emscriptenShownWidth == screenWidth() && emscriptenShownHeight == screenHeight()) {
-            if (!fullScreenSrc) {
-                same = emscriptenShownFrameCurrent && sameBytes(emscriptenSoftwareBuffer, emscriptenShownFrame, frameBytes);
-            } else if (emscriptenRgbaShown) { // the canvas's frame is still in the RGBA buffer
-                same = true;
-                for (U32 y = 0; same && y < screenHeight(); ++y) {
-                    same = sameAsRgba(fullScreenSrc + y * emscriptenFullScreenPitch, emscriptenRgbaBuffer + y * screenWidth() * 4, screenWidth());
-                }
-            }
+        const U32 rowBytes = screenWidth() * 4;
+        U32 top = 0, bottom = screenHeight(); // the rows that differ from the canvas's frame: top to bottom - 1
+        if (emscriptenSoftwareDirty && emscriptenShownValid && emscriptenShownWidth == screenWidth() && emscriptenShownHeight == screenHeight() &&
+                (fullScreenSrc ? emscriptenRgbaShown : emscriptenShownFrameCurrent)) {
+            auto sameRow = [&](U32 y) {
+                return fullScreenSrc ? sameAsRgba(fullScreenSrc + y * emscriptenFullScreenPitch, emscriptenRgbaBuffer + y * rowBytes, screenWidth()) // the canvas's frame is still in the RGBA buffer
+                    : sameBytes(emscriptenSoftwareBuffer + y * rowBytes, emscriptenShownFrame + y * rowBytes, rowBytes);
+            };
+            while (top < bottom && sameRow(top)) ++top;
+            while (top < bottom && sameRow(bottom - 1)) --bottom;
         }
-        if (same) {
+        if (top == bottom) {
             // Every draw composites every window again (overlapping ones too): a frame equal to
             // the one on the canvas skips the RGBA conversion and putImageData.
             emscriptenSoftwareDirty = false;
@@ -706,19 +708,33 @@ void KNativeScreenSDL::present() {
         }
         if (emscriptenSoftwareDirty) {
             double presentStart = vnboxStats.on ? emscripten_get_now() : 0;
+            // Only the changed rows go out, if the canvas and the RGBA buffer hold the rest: a text cursor blinking on a
+            // still screen costs its own height. A GL window can have resized (cleared) the canvas meanwhile. Whole
+            // frames in the multi-threaded build: its GL frames go to this same canvas.
+            bool partial = false;
+#ifndef BOXEDWINE_MULTI_THREADED
+            int canvasWidth = 0, canvasHeight = 0;
+            partial = emscriptenRgbaShown &&
+                emscripten_get_canvas_element_size("#boxedwine-webgl-canvas-0", &canvasWidth, &canvasHeight) == EMSCRIPTEN_RESULT_SUCCESS &&
+                canvasWidth == (int)screenWidth() && canvasHeight == (int)screenHeight();
+#endif
+            if (!partial) {
+                top = 0;
+                bottom = screenHeight();
+            }
             if (emscriptenRgbaBufferSize < frameBytes) {
                 delete[] emscriptenRgbaBuffer;
                 emscriptenRgbaBuffer = new U8[frameBytes];
                 emscriptenRgbaBufferSize = frameBytes;
             }
             if (fullScreenSrc) {
-                for (U32 y = 0; y < screenHeight(); ++y) {
+                for (U32 y = top; y < bottom; ++y) {
                     pixelsToRgba(fullScreenSrc + y * emscriptenFullScreenPitch, emscriptenRgbaBuffer + y * screenWidth() * 4, screenWidth());
                 }
             } else {
-                pixelsToRgba(emscriptenSoftwareBuffer, emscriptenRgbaBuffer, frameBytes / 4);
+                pixelsToRgba(emscriptenSoftwareBuffer + top * rowBytes, emscriptenRgbaBuffer + top * rowBytes, (bottom - top) * screenWidth());
             }
-            bool shown = boxedwinePresentSoftwareFrame(emscriptenRgbaBuffer, screenWidth(), screenHeight());
+            bool shown = boxedwinePresentSoftwareFrame(emscriptenRgbaBuffer, screenWidth(), screenHeight(), top, bottom - top);
             if (vnboxStats.on) vnboxStats.presentSwMs += emscripten_get_now() - presentStart;
             emscriptenRgbaShown = shown;
             if (shown) {

@@ -363,7 +363,18 @@ bool doMainLoop() {
         var lastFrame = performance.now();
         var stopped = false; // the tick failed for good
         var noFrames = false;
-        var frame = function() { if (stopped) return; noFrames = false; lastFrame = performance.now(); requestAnimationFrame(frame); };
+        // Frames are asked for only while ticks are busy: an endless request keeps the browser's frame work (and a phone's
+        // high refresh rate) going under a sleeping guest. watching: a frame is asked for. busySince: a busy tick since the last.
+        var watching = true;
+        var busySince = false;
+        var frame = function() {
+            if (stopped) return;
+            noFrames = false;
+            lastFrame = performance.now();
+            watching = busySince;
+            busySince = false;
+            if (watching) requestAnimationFrame(frame);
+        };
         var post = function() { channel.port2.postMessage(0); };
         var timer = 0;
         var wait = function(delay) { timer = setTimeout(function() { timer = 0; next(); }, delay); };
@@ -386,6 +397,11 @@ bool doMainLoop() {
             window.addEventListener(type, wake, true);
         });
         var next = function() { tick().then(function(delay) {
+            if (delay < -1) {
+                busySince = true;
+                // the first busy tick after a sleep: lastFrame is old because nobody asked, not because a frame is due
+                if (!watching) { watching = true; lastFrame = performance.now(); requestAnimationFrame(frame); }
+            }
             if (delay >= 0) wait(delay);
             else if (delay < -1 && !document.hidden && !noFrames && performance.now() - lastFrame > 12) {
                 raf = requestAnimationFrame(framed);

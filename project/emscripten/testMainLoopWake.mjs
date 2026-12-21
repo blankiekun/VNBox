@@ -177,6 +177,29 @@ test('a guest timer due during a wait for a frame runs the next tick when due, a
     assert.equal(b.ticks.length, 3);
 });
 
+// The bug: the frame loop asked for the next frame forever, so a sleeping guest kept the browser drawing at the screen's rate.
+test('a sleeping guest asks for no frames, and the first busy tick asks again without waiting for one', async () => {
+    const b = browser();
+    await b.finish(1000);
+    await b.paint();
+    assert.equal(b.frames.size, 0);
+    await b.advance(1000);
+    await b.finish(busy);
+    assert.equal(b.frames.size, 1); // the frame loop's, not a wait's
+    await b.advance(0);
+    assert.equal(b.ticks.length, 3);
+    await b.advance(13); // still busy with no frame since: this one waits
+    await b.finish(busy);
+    assert.equal(b.frames.size, 2);
+    await b.advance(0);
+    assert.equal(b.ticks.length, 3);
+    await b.paint();
+    assert.equal(b.ticks.length, 4);
+    await b.finish(1000);
+    await b.paint();
+    assert.equal(b.frames.size, 0);
+});
+
 // The bug: a loop going on after the wasm trapped, or a dead page with no message.
 test('a failed tick says so and is the last', async () => {
     const b = browser();
