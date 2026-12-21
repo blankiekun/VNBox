@@ -161,6 +161,20 @@ bool intInList(int value, const int* values, size_t count) {
 
 } // namespace
 
+ScopedTestProcess::ScopedTestProcess()
+    : process(KProcess::create()), hostThread(KThread::currentThread()) {
+    memory = KMemory::create(process.get());
+    process->memory = memory;
+    thread = process->createThread();
+    KThread::setCurrentThread(thread);
+}
+
+ScopedTestProcess::~ScopedTestProcess() {
+    KThread::setCurrentThread(hostThread);
+    process->deleteThread(thread);
+    KSystem::eraseProcess(process->id);
+}
+
 TestContext& testContext() {
     if (!currentContext) {
         std::lock_guard<std::mutex> lock(testContextCreateMutex);

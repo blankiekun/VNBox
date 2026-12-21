@@ -162,6 +162,7 @@ void testFinalMappedRetirementShortWriteIsRetryable();
 void testFinalMappedRetirementSerializesNewRetain();
 void testMmapRejectsFileOffsetOverflowBeforeReplacement();
 void testMlockValidatesMappedAccessibleRange();
+void testMremapHighAreaExhausted();
 void testInitialStackLinearAlignment();
 void testMmapStackEndAlignment();
 void testElfInterpreterHonorsProgramHeaderCount();
@@ -1320,6 +1321,7 @@ const TestEntry TEST_ENTRIES[] = {
     {testFinalMappedRetirementSerializesNewRetain, "Test final mapped retirement serializes a new retain", TEST_ENTRY_SERIAL},
     {testMmapRejectsFileOffsetOverflowBeforeReplacement, "Test mmap rejects file offset overflow before replacement", TEST_ENTRY_SERIAL},
     {testMlockValidatesMappedAccessibleRange, "Test mlock validates mapped accessible ranges", TEST_ENTRY_SERIAL},
+    {testMremapHighAreaExhausted, "Test mremap with high area exhausted", TEST_ENTRY_SERIAL},
     {testInitialStackLinearAlignment, "Test initial stack linear alignment", TEST_ENTRY_SERIAL},
     {testArmLinearReadAddress, "Test ARM linear read address", TEST_ENTRY_SERIAL},
     {testArmScalarZeroLanes, "Test ARM scalar zero lanes", TEST_ENTRY_SERIAL},

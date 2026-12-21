@@ -31,6 +31,22 @@ struct TestContext {
     std::vector<std::string> failures;
 };
 
+// A guest process of its own, current until the end of the scope.
+class ScopedTestProcess {
+public:
+    ScopedTestProcess();
+    ~ScopedTestProcess();
+    ScopedTestProcess(const ScopedTestProcess&) = delete;
+    ScopedTestProcess& operator=(const ScopedTestProcess&) = delete;
+
+    KProcessPtr process;
+    KMemory* memory;
+    KThread* thread;
+
+private:
+    KThread* hostThread;
+};
+
 struct TestEntry {
     void (*function)();
     const char* name;
