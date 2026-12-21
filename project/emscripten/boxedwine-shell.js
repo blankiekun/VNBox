@@ -2470,7 +2470,7 @@
               Atomics.store(presentState, 0, 0);
             }
           }
-          return function(width, height, pixels, presentState) {
+          return function(width, height, pixels, presentState, top) {
             if (!canvas) {
               canvas = document.getElementById('boxedwine-webgl-canvas-0');
             }
@@ -2493,8 +2493,8 @@
               context = canvas.getContext("2d");
             }
             if (context) {
-              // pixels: a view of wasm memory, or from a worker an ArrayBuffer
-              context.putImageData(new ImageData(ArrayBuffer.isView(pixels) ? pixels : new Uint8ClampedArray(pixels), width, height), 0, 0);
+              // pixels: a view of wasm memory, or from a worker an ArrayBuffer. Whole rows of the frame, from row top on.
+              context.putImageData(new ImageData(ArrayBuffer.isView(pixels) ? pixels : new Uint8ClampedArray(pixels), width), 0, top || 0);
             }
             finishPresent(presentState);
           };

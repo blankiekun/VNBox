@@ -1152,3 +1152,16 @@ test('the movie decoder loads at the first frame, only when the game folder has 
     assert.equal(await run({ '/d_drive': ['game.exe', 'movie'], '/d_drive/movie': ['OP.MPG'] }), 1); // a dropped game is on D:
     assert.equal(await run({ [lazy]: ['OP.mpeg'] }, 'lazy=opfs:vn/game&movies=0'), 0);
 });
+
+// The bug it would catch: a frame's changed rows drawn at the top of the canvas, or stretched to a whole frame.
+test('a software frame of some rows is drawn at its first row', () => {
+    const shell = bootShell(page + 'movies=0');
+    const puts = [];
+    const canvas = { width: 4, height: 6, parentElement: null, getContext: () => ({ putImageData: (image, x, y) => puts.push([image.width, image.data.length, x, y]) }) };
+    shell.context.document.getElementById = () => canvas;
+    shell.context.ImageData = class { constructor(data, width) { this.data = data; this.width = width; } };
+    shell.context.Module.boxedwinePresentSoftwareFrame(4, 6, new Uint8ClampedArray(4 * 2 * 4), null, 3);
+    shell.context.Module.boxedwinePresentSoftwareFrame(4, 6, new Uint8ClampedArray(4 * 6 * 4), null, 0);
+    assert.deepEqual(puts, [[4, 32, 0, 3], [4, 96, 0, 0]]);
+    assert.deepEqual([canvas.width, canvas.height], [4, 6]); // the canvas keeps the frame's size, not the rows'
+});
