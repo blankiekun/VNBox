@@ -165,22 +165,33 @@ void testX11ImageIncludeInferiors() {
 		}
 	}
 	gc->values.subwindow_mode = IncludeInferiors;
-	upload();
-	for (const auto& window : children) {
-		S32 ox = 0, oy = 0;
-		window->windowToScreen(ox, oy);
-		ox -= 50; oy -= 60;
-		for (U32 y = 0; y < window->height(); ++y) {
-			for (U32 x = 0; x < window->width(); ++x) {
-				S32 px = ox + x, py = oy + y;
-				U32 expected = window != unmapped && window != otherDepth && px >= 1 && px < 6 && py >= 1 && py < 5
-					? 0x100000 + py * 100 + px : 0;
-				U32 actual;
-				memcpy(&actual, window->getData() + y * window->getBytesPerLine() + x * 4, 4);
-				if (actual != expected) testFail("IncludeInferiors child pixel mismatch at %u,%u: %x != %x", x, y, actual, expected);
+	auto check = [&](S32 left, S32 top, S32 right, S32 bottom) {
+		for (const auto& window : children) {
+			S32 ox = 0, oy = 0;
+			window->windowToScreen(ox, oy);
+			ox -= 50; oy -= 60;
+			for (U32 y = 0; y < window->height(); ++y) {
+				for (U32 x = 0; x < window->width(); ++x) {
+					S32 px = ox + x, py = oy + y;
+					U32 expected = window != unmapped && window != otherDepth && px >= left && px < right && py >= top && py < bottom
+						? 0x100000 + py * 100 + px : 0;
+					U32 actual;
+					memcpy(&actual, window->getData() + y * window->getBytesPerLine() + x * 4, 4);
+					if (actual != expected) testFail("IncludeInferiors child pixel mismatch at %u,%u: %x != %x", x, y, actual, expected);
+				}
 			}
 		}
-	}
+	};
+	upload();
+	check(1, 1, 6, 5);
+	// The clip is in the parent's coordinates for the children too.
+	for (const auto& window : children) memset(window->getData(), 0, window->getDataSize());
+	XRectangle clip; clip.x = 2; clip.y = 1; clip.width = 3; clip.height = 2;
+	gc->hasClipRects = true; gc->clip_rects = {clip};
+	gc->values.clip_x_origin = 1; gc->values.clip_y_origin = 1;
+	upload();
+	check(3, 2, 6, 4);
+	if (gc->values.clip_x_origin != 1 || gc->values.clip_y_origin != 1) testFail("Image upload changed the clip origin");
 	// Break the parent/child shared-pointer ownership in this isolated tree.
 	for (auto it = children.rbegin(); it != children.rend(); ++it) (*it)->removeFromParent();
 }
