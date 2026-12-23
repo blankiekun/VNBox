@@ -908,9 +908,14 @@ int XWindow::copyImageData(KThread* thread, const std::shared_ptr<XGC>& gc, U32 
 		S64 right = std::min<S64>(std::min<S64>(this->width(), (S64)dst_x + width), (S64)child->left + child->width());
 		S64 bottom = std::min<S64>(std::min<S64>(this->height(), (S64)dst_y + height), (S64)child->top + child->height());
 		if (right > left && bottom > top) {
+			// the clip is relative to this window, the child draws at its own origin
+			gc->values.clip_x_origin -= child->left;
+			gc->values.clip_y_origin -= child->top;
 			result = child->copyImageData(thread, gc, data, bytes_per_line, bits_per_pixel,
 				src_x + (S32)(left - dst_x), src_y + (S32)(top - dst_y),
 				(S32)(left - child->left), (S32)(top - child->top), (U32)(right - left), (U32)(bottom - top));
+			gc->values.clip_x_origin += child->left;
+			gc->values.clip_y_origin += child->top;
 		}
 		return result == Success;
 	});

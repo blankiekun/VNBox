@@ -106,6 +106,7 @@ void testX11MotionCoalesced();
 void testX11XrrCurrentAfterResize();
 void testX11PalettedDrawing();
 void testX11PatternFills();
+void testX11ImageRasterOperations();
 void testX11PaletteInvalidation();
 void testX11ClearedUndrawnWindowGetsNoCache();
 void testX11HiddenWindowInvalidation();
@@ -162,6 +163,7 @@ void testFinalMappedRetirementShortWriteIsRetryable();
 void testFinalMappedRetirementSerializesNewRetain();
 void testMmapRejectsFileOffsetOverflowBeforeReplacement();
 void testMlockValidatesMappedAccessibleRange();
+void testMremapHighAreaExhausted();
 void testInitialStackLinearAlignment();
 void testMmapStackEndAlignment();
 void testElfInterpreterHonorsProgramHeaderCount();
@@ -399,6 +401,7 @@ const TestEntry TEST_ENTRIES[] = {
     {testExecutableFixedReplacementPreparationFailurePreservesState, "Test WASM JIT fixed replacement backend preparation is transactional", TEST_ENTRY_SERIAL},
     {testWasmJitModuleMerger, "Test WASM JIT runtime module merger"},
     {testWasmJitBatchPolicy, "Test WASM JIT runtime batch policy"},
+    {testWasmJitAbandonedBlockRunsInInterpreter, "Test WASM JIT abandoned block runs in the interpreter", TEST_ENTRY_SERIAL},
     {testWasmJitMappedFileRange, "Test WASM JIT mapped file range"},
     {testWasmJitColdStringStub, "Test WASM JIT cold string fallback"},
 #endif
@@ -468,6 +471,10 @@ const TestEntry TEST_ENTRIES[] = {
 #if defined(BOXEDWINE_OPENGL) && defined(BOXEDWINE_MULTI_THREADED) && !defined(BOXEDWINE_WASM_JIT)
     {testJitOpenGLCallStateAndInvalidation, "Test JIT OpenGL state and code invalidation", TEST_ENTRY_SERIAL},
     {testJitOpenGLCallBoundaries, "Test JIT OpenGL call boundaries", TEST_ENTRY_SERIAL},
+#endif
+// MT WASM test runs have no SDL main loop for the GL dispatch.
+#if defined(BOXEDWINE_OPENGL) && defined(BOXEDWINE_WASM_JIT) && !defined(BOXEDWINE_MULTI_THREADED)
+    {testJitOpenGLCallStateAndInvalidation, "Test JIT OpenGL state and code invalidation", TEST_ENTRY_SERIAL},
 #endif
 #ifdef BOXEDWINE_VULKAN
     {testVulkanDirectStackABI, "Test Vulkan direct stack ABI", TEST_ENTRY_SERIAL},
@@ -1262,6 +1269,7 @@ const TestEntry TEST_ENTRIES[] = {
     {testX11XrrCurrentAfterResize, "Test X11 XRR current mode after the screen is resized"},
     {testX11PalettedDrawing, "Test X11 paletted drawing and clipping"},
     {testX11PatternFills, "Test X11 tiled and stippled rectangle fills"},
+    {testX11ImageRasterOperations, "Test X11 image raster operations and clipping"},
     {testX11PaletteInvalidation, "Test X11 shared palette invalidation"},
 #if defined(BOXEDWINE_MULTI_THREADED) && !defined(__EMSCRIPTEN__)
     {testX11ClearedUndrawnWindowGetsNoCache, "Test X11 a window cleared during a composite gets no cache entry", TEST_ENTRY_SERIAL},
@@ -1315,6 +1323,7 @@ const TestEntry TEST_ENTRIES[] = {
     {testFinalMappedRetirementSerializesNewRetain, "Test final mapped retirement serializes a new retain", TEST_ENTRY_SERIAL},
     {testMmapRejectsFileOffsetOverflowBeforeReplacement, "Test mmap rejects file offset overflow before replacement", TEST_ENTRY_SERIAL},
     {testMlockValidatesMappedAccessibleRange, "Test mlock validates mapped accessible ranges", TEST_ENTRY_SERIAL},
+    {testMremapHighAreaExhausted, "Test mremap with high area exhausted", TEST_ENTRY_SERIAL},
     {testInitialStackLinearAlignment, "Test initial stack linear alignment", TEST_ENTRY_SERIAL},
     {testArmLinearReadAddress, "Test ARM linear read address", TEST_ENTRY_SERIAL},
     {testArmScalarZeroLanes, "Test ARM scalar zero lanes", TEST_ENTRY_SERIAL},
@@ -1326,6 +1335,8 @@ const TestEntry TEST_ENTRIES[] = {
     {testArmScalarZeroLanePropagation, "Test ARM scalar zero lane propagation", TEST_ENTRY_SERIAL},
     {testArmScalarZeroDirectOps, "Test ARM direct scalar zero-lane operations", TEST_ENTRY_SERIAL},
     {testJitScalarSseRegions, "Test JIT scalar SSE regions", TEST_ENTRY_SERIAL},
+    {testJitDivideFallbackRunsOnce, "Test JIT divide fallback runs once", TEST_ENTRY_SERIAL},
+    {testJitFallbackEipUsesLiveCsBase, "Test JIT fallback EIP uses the live CS base", TEST_ENTRY_SERIAL},
     {testNativePureFpuHelpers, "Test native x87 math helpers", TEST_ENTRY_SERIAL},
     {testNativeKnownLazyFlagType, "Test native known lazy flag type", TEST_ENTRY_SERIAL},
     {testNativeKnownLazyFlagFaults, "Test native known lazy flag fault recovery", TEST_ENTRY_SERIAL},

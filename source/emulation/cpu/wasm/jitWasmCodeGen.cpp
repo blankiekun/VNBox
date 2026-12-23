@@ -89,6 +89,12 @@ static bool g_wasmJitTestFailInvalidationPreparation = false;
 void wasmJitTestSetFailInvalidationPreparation(bool fail) {
     g_wasmJitTestFailInvalidationPreparation = fail;
 }
+
+static bool g_wasmJitTestAbandonNextBlock = false;
+
+void wasmJitTestSetAbandonNextBlock(bool abandon) {
+    g_wasmJitTestAbandonNextBlock = abandon;
+}
 #endif
 #include <vector>
 
@@ -4793,7 +4799,12 @@ enum WasmJitHelperOp : U32 {
     WASM_JIT_HELPER_OP_NONE,
     WASM_JIT_HELPER_OP_FXSAVE,
     WASM_JIT_HELPER_OP_FXRSTOR,
+    // int 0x99 (guest OpenGL call). Bits 8-15 hold the instruction length and
+    // memHelperValue holds the GL function index.
+    WASM_JIT_HELPER_OP_INT99,
 };
+
+static void wasmHelper_int99(CPU* cpu, U32 index, U32 len);
 
 // Helper-table slot 28 used to be the per-block entry helper. Block setup now
 // happens in wasmStartJITOp, but retaining and reusing the slot keeps every
@@ -4803,7 +4814,9 @@ static void wasmHelper_specialOp(CPU* cpu) {
     // Clear before touching guest memory so a fault cannot leave a stale
     // selector for the next dedicated helper call.
     cpu->wasmJitHelperOp = WASM_JIT_HELPER_OP_NONE;
-    if (helperOp == WASM_JIT_HELPER_OP_FXSAVE) {
+    if ((helperOp & 0xff) == WASM_JIT_HELPER_OP_INT99) {
+        wasmHelper_int99(cpu, cpu->memHelperValue, (helperOp >> 8) & 0xff);
+    } else if (helperOp == WASM_JIT_HELPER_OP_FXSAVE) {
         WASM_JIT_HELPER_STAT(Sse);
         common_fxsave(cpu, cpu->memHelperAddr);
         checkActiveBlockAfterWrite(cpu);
@@ -4846,6 +4859,41 @@ static void wasmHelper_emulateSingleOp(CPU* cpu) {
         // handler). The generated bailout must preserve it.
         cpu->wasmJitBailout = WASM_JIT_BAILOUT_CONTROL_FLOW;
     }
+}
+
+// int 0x99 without the interpreter: the generic path looks up and copies the
+// decoded op and runs it through runNextSingleOp. This matches normal_int99:
+// cpu->eip is at the int 0x99 on entry and after the op on return.
+#if defined(__TEST) && defined(BOXEDWINE_OPENGL)
+thread_local U32 jitOpenGLFastCallCount;
+#endif
+
+static void wasmHelper_int99(CPU* cpu, U32 index, U32 len) {
+    if (cpu->debugTrapActive) {
+        // Single-step needs CPU::startDebugInstruction/finishDebugInstruction.
+        wasmHelper_emulateSingleOp(cpu);
+        cpu->wasmJitBailout = WASM_JIT_BAILOUT_CONTROL_FLOW;
+        return;
+    }
+    WASM_JIT_HELPER_STAT(Emulate);
+#if defined(__TEST) && defined(BOXEDWINE_OPENGL)
+    jitOpenGLFastCallCount++;
+#endif
+    const U32 signalDepth = cpu->thread->inSignal;
+    try {
+        callOpenGL(cpu, index);
+        cpu->eip.u32 += len;
+    } catch (...) {
+        // As in runNextSingleOp: EIP now points at a signal handler.
+        cpu->nextOp = cpu->getNextOp();
+        cpu->wasmJitBailout = WASM_JIT_BAILOUT_CONTROL_FLOW;
+        return;
+    }
+    if (cpu->thread->inSignal != signalDepth) {
+        cpu->wasmJitBailout = WASM_JIT_BAILOUT_CONTROL_FLOW;
+    }
+    // A GL readback can write guest code.
+    checkActiveBlockAfterWrite(cpu);
 }
 
 // Compute CF using the C++ lazy-flag machinery and stash the result in
@@ -7839,6 +7887,15 @@ void JitWasmCodeGen::popToReg(JitWidth w, RegPtr reg) {
     }
 }
 
+void JitWasmCodeGen::abandonBlock(const char* reason) {
+    // The rest of the block is still emitted, possibly with aliased locals,
+    // but commitJIT discards it. Process helpers that are never committed
+    // (createEmulateSingleOp) can also get here; they are not reported.
+    if (!m_abandonReason) {
+        m_abandonReason = reason;
+    }
+}
+
 U32 JitWasmCodeGen::allocScratch() {
     for (U32 i = 0; i < WASM_TMP_LOCAL_COUNT; i++) {
         if (!m_scratchInUse[i]) {
@@ -7846,7 +7903,7 @@ U32 JitWasmCodeGen::allocScratch() {
             return WASM_TMP_LOCAL_BASE + i;
         }
     }
-    kpanic("JitWasmCodeGen: scratch local pool exhausted");
+    abandonBlock("scratch local pool exhausted");
     return WASM_TMP_LOCAL_BASE;
 }
 
@@ -7863,7 +7920,7 @@ U32 JitWasmCodeGen::allocF64Scratch() {
             return WASM_F64_LOCAL_BASE + i;
         }
     }
-    kpanic("JitWasmCodeGen: f64 scratch local pool exhausted");
+    abandonBlock("f64 scratch local pool exhausted");
     return WASM_F64_LOCAL_BASE;
 }
 
@@ -7880,7 +7937,7 @@ U32 JitWasmCodeGen::allocV128Scratch() {
             return WASM_V128_LOCAL_BASE + i;
         }
     }
-    kpanic("JitWasmCodeGen: v128 scratch local pool exhausted");
+    abandonBlock("v128 scratch local pool exhausted");
     return WASM_V128_LOCAL_BASE;
 }
 
@@ -14727,10 +14784,11 @@ void JitWasmCodeGen::callHostFunction(void* address, const std::vector<DynParam>
     }
     // Legacy x87/MMX callers have already ended their cache region. Other
     // helpers may observe CPU state, but leave the x87 registers unchanged.
-    materializeFpuCache();
-    syncDirtyRegsToHost();
-    m_emitter.emitLocalGet(WASM_CPU_LOCAL);
-    m_emitter.emitCallIndirect(m_typeVoidI32, 0);
+    // JIT modules import their helpers as functions and no table, so a
+    // call_indirect would fail validation. Every front-end path that reaches
+    // this needs a helper import instead.
+    (void)address;
+    abandonBlock("callHostFunction has no helper import");
     m_gpLoaded.fill(false);
     m_xmmLoaded.fill(false);
 }
@@ -14846,7 +14904,7 @@ void JitWasmCodeGen::emulateSingleOp() {
     // writeEip when the current op is *not* the first op in the block.
     // When it's the first op, cpu->eip was set by the dispatcher.
     if (this->currentEip != this->startingEip) {
-        writeEip(this->currentEip - cpu->seg[CS].address);
+        writeCurrentEip(0);
     }
     syncDirtyRegsToHost();
 #ifdef BOXEDWINE_WASM_JIT_PROFILE
@@ -14907,6 +14965,39 @@ void JitWasmCodeGen::emulateSingleOp() {
         blockExit();
         fpuStackCache = savedFpuCache;
     }
+}
+
+// Guest OpenGL calls (int 0x99, hundreds of thousands per second in Direct3D
+// games) call their host function directly instead of going through the
+// interpreter. A GL call changes only general registers (the return value)
+// and guest memory, so lazy flags, segments, XMM and the compile-time flag
+// state survive it. BOXEDWINE_WASM_INT99_SLOW=1 keeps the generic path.
+void JitWasmCodeGen::dynamic_int99(DecodedOp* op) {
+    static const bool forceSlow = std::getenv("BOXEDWINE_WASM_INT99_SLOW") != nullptr;
+    // An active x87 cache belongs to a loop region; emulateSingleOp knows how
+    // to leave it.
+    if (forceSlow || op->len > 0xff || fpuStackCache.entryTop) {
+        emulateSingleOp();
+        return;
+    }
+    m_forwardedResultConsumer = nullptr;
+    flushFpuCache();
+    // As in emulateSingleOp: the dispatcher set EIP for the first op only.
+    if (this->currentEip != this->startingEip) {
+        writeCurrentEip(0);
+    }
+    syncDirtyRegsToHost();
+    m_emitter.emitLocalGet(WASM_CPU_LOCAL);
+    m_emitter.emitI32Const(op->imm);
+    m_emitter.emitI32Store((U32)offsetof(CPU, memHelperValue));
+    m_emitter.emitLocalGet(WASM_CPU_LOCAL);
+    m_emitter.emitI32Const(WASM_JIT_HELPER_OP_INT99 | (op->len << 8));
+    m_emitter.emitI32Store((U32)offsetof(CPU, wasmJitHelperOp));
+    emitArmSmcBailout();
+    m_emitter.emitLocalGet(WASM_CPU_LOCAL);
+    m_emitter.emitCall(HELPER_SPECIAL_OP);
+    emitBailoutCheck();
+    m_gpLoaded.fill(false);
 }
 
 void JitWasmCodeGen::fallbackToEmulateSingleOp(const char* family) {
@@ -16198,10 +16289,57 @@ void wasmJitTestPrintSizeStats() {
 }
 #endif
 
+// Run a block that will not be published in the interpreter. Without this,
+// op->pfn stays firstDynamicOp, which would recompile and call itself every
+// time the op runs. Only this block's ops are reset: the decoded chain can run
+// past the block, and entries of other live or pending blocks inside it keep
+// their code.
+static void runWasmJitBlockInInterpreter(DecodedOp* op, U32 blockOpCount, OpCallback startJITOp) {
+    DecodedOp* cur = op;
+    for (U32 i = 0; i < blockOpCount && cur; ++i, cur = cur->next) {
+#ifdef BOXEDWINE_MULTI_THREADED
+        void* code = wasmJitMtLoadPublishedCode(cur);
+#else
+        void* code = cur->pfnJitCode;
+#endif
+        if (cur != op && ((cur->flags2 & OP_FLAG2_WASM_JIT_PENDING) || (code && cur->pfn == startJITOp))) {
+            continue;
+        }
+        cur->pfn = NormalCPU::getFunctionForOp(cur);
+#ifdef BOXEDWINE_MULTI_THREADED
+        wasmJitMtUnpublishCode(cur);
+#else
+        cur->pfnJitCode = nullptr;
+#endif
+    }
+}
+
+#ifdef __TEST
+bool wasmJitTestOpRunsInInterpreter(DecodedOp* op) {
+    return !op->pfnJitCode && op->pfn == NormalCPU::getFunctionForOp(op);
+}
+#endif
+
 void JitWasmCodeGen::commitJIT(DecodedOp* op) {
 #ifdef __TEST
     g_wasmJitTestEmissionCount.fetch_add(1, std::memory_order_relaxed);
+    if (g_wasmJitTestAbandonNextBlock) {
+        g_wasmJitTestAbandonNextBlock = false;
+        abandonBlock("test request");
+    }
 #endif
+    if (m_abandonReason) {
+        static std::mutex loggedMutex;
+        static std::unordered_set<std::string> logged;
+        {
+            std::lock_guard<std::mutex> lock(loggedMutex);
+            if (logged.insert(m_abandonReason).second) {
+                klog_fmt("[WASM JIT] abandoned block at %x: %s (reported once per reason)", this->startingEip, m_abandonReason);
+            }
+        }
+        runWasmJitBlockInInterpreter(op, this->blockOpCount, cpu->thread->process->startJITOp);
+        return;
+    }
     // Finalize the WASM function body and the module binary.
     if (m_directLoopOpen) {
         m_emitter.emitEnd();
@@ -16626,21 +16764,8 @@ void JitWasmCodeGen::commitJIT(DecodedOp* op) {
 
     if (tableIdx < 0) {
         delete[] relocArr;
-        // Instantiation failed — fall back to the normal CPU interpreter
-        // for every op in the block. Without this, op->pfn stays as
-        // firstDynamicOp, which would recompile-then-call-self every time
-        // the op runs → infinite loop.
-        DecodedOp* cur = op;
-        while (cur) {
-            cur->pfn = NormalCPU::getFunctionForOp(cur);
-#ifdef BOXEDWINE_MULTI_THREADED
-            wasmJitMtUnpublishCode(cur);
-#else
-            cur->pfnJitCode = nullptr;
-#endif
-            if (cur->next == nullptr) break;
-            cur = cur->next;
-        }
+        // Instantiation failed: fall back to the interpreter.
+        runWasmJitBlockInInterpreter(op, this->blockOpCount, cpu->thread->process->startJITOp);
         return;
     }
 
