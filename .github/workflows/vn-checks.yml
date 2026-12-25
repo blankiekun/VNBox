@@ -9,14 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  # Catches regressions in lazyfs.js ranged reads, frida-compat.js string/pattern/trans code,
-  # vnbox-movie.js command order and decoder lifetime,
-  # boxedwine-shell.js (URL options, CUE/BIN, zips), source/io/readahead.h, and VNBox options read in
-  # code but missing from vnbox-options.json (or listed but read nowhere), the audio worklet's buffering
-  # and clock (boxedwine-audio-worklet.js), the page's mouse button handling (knativeinputSDL.cpp), the main loop's wake and frame wait (mainloop.cpp) and dsound-mixer-fast.patch's run splitting (cp_run_fast).
-
-  # and clock (boxedwine-audio-worklet.js), the page's mouse button handling (knativeinputSDL.cpp) and the main loop's wake and frame wait (mainloop.cpp),
-  # and the e2e audio check's sound time (e2e/audio.mjs).
+  # What each check guards is said at its top; docs/TESTING.md has the rules for adding one.
   checks:
     runs-on: ubuntu-24.04
     timeout-minutes: 6
@@ -51,6 +44,15 @@ jobs:
 
       - name: testMainLoopWake.mjs
         run: node --test project/emscripten/testMainLoopWake.mjs
+
+      - name: testBrowserMouseCoordinates.mjs
+        run: node project/emscripten/testBrowserMouseCoordinates.mjs
+
+      - name: testCanvasFullscreen.mjs
+        run: node --test project/emscripten/testCanvasFullscreen.mjs
+
+      - name: testInternalformatSampleCount.mjs
+        run: node --test project/emscripten/testInternalformatSampleCount.mjs
 
       - name: testGLStateShadow.mjs
         run: node --test project/emscripten/testGLStateShadow.mjs
