@@ -425,12 +425,25 @@ function lazyBuildTree(root, entries, readSync) {
         if (FS.analyzePath(path).exists) { lazyStats.overlay++; return; } // the game's own copy from IndexedDB
         var bytes = entry.bytes || null;
         if (!bytes && readSync && lazyEagerTake(entry.size)) { // sab mode
-            bytes = new Uint8Array(entry.size);
-            readSync({ lazyFile: entry.file, lazySize: entry.size }, bytes, 0, entry.size, 0);
+            try {
+                bytes = new Uint8Array(entry.size);
+                readSync({ lazyFile: entry.file, lazySize: entry.size }, bytes, 0, entry.size, 0);
+            } catch (e) { // read when the game asks for it
+                bytes = null;
+                lazyEagerLeft += entry.size;
+            }
         }
         lazyAddFile(parent, fileName, entry.file, entry.size, readSync, bytes).lazyBlob = entry.blob || null;
     });
     console.log("Lazy game folder " + root + " (" + lazyStats.mode + "): " + lazyStats.files + " files listed, " + lazyStats.overlay + " from the saved overlay");
+}
+
+// A file or folder that can't be opened costs only itself, and the player is told which. None opened: nothing to play.
+function lazyReportFailed(failed, opened) {
+    if (!failed.length) return;
+    var text = failed.length + " of the folder's files or folders could not be opened: " + failed.slice(0, 5).join(", ") + (failed.length > 5 ? ", ..." : "");
+    if (!opened) throw new Error(text);
+    vnboxReport("lazyfs", text);
 }
 
 // A renamed file is stored under its new name only if it is no longer pristine.
@@ -582,7 +595,7 @@ function lazyMountOverlay(mountPoint) {
 }
 
 // A disc image's folder ("vnbox/discs/<id>": the image and its CUE/BINs or MDS/MDF) as lazy nodes
-// under LAZY_DISC_MOUNT, read-only and kept out of IndexedDB. Each folder is mounted once.
+// under LAZY_DISC_MOUNT, read-only and kept out of IndexedDB. Each folder is mounted once, again after a try that missed any of it.
 var LAZY_DISC_MOUNT = "/lazydisc";
 var lazyDiscs = {};
 function mountLazyDisc(folder) {
@@ -591,7 +604,9 @@ function mountLazyDisc(folder) {
         lazyStats.mode = typeof boxedwineJspiReads !== "undefined" ? "jspi" : "sab";
         var mountPoint = [LAZY_DISC_MOUNT].concat(parts).join("/");
         FS.mkdirTree(mountPoint);
-        lazyDiscs[key] = (lazyStats.mode === "jspi" ? mountLazyAppJspi : mountLazyAppSab)(mountPoint, name, lazyOpfsDir(key));
+        lazyDiscs[key] = (lazyStats.mode === "jspi" ? mountLazyAppJspi : mountLazyAppSab)(mountPoint, name, lazyOpfsDir(key)).then(
+            failed => { if (failed) delete lazyDiscs[key]; },
+            e => { delete lazyDiscs[key]; throw e; });
     }
     return lazyDiscs[key];
 }
@@ -603,34 +618,47 @@ function mountLazyApp(mountPoint, name, dirHandle) {
         lazyStats.mode === "jspi" ? mountLazyAppJspi(mountPoint, name, dirHandle) : mountLazyAppSab(mountPoint, name, dirHandle));
 }
 
+// Both mounts resolve to the number of files and folders that could not be opened.
 async function mountLazyAppJspi(mountPoint, name, dirHandle) {
-    var entries = [], files = [];
+    var entries = [], files = [], failed = [];
     var walk = async (dir, prefix) => {
-        for await (var [entryName, h] of dir.entries()) {
-            var path = prefix + entryName;
-            if (h.kind === "directory") {
-                entries.push({ path: path, dir: true });
-                await walk(h, path + "/");
-            } else {
-                files.push({ path: path, h: h });
-                entries.push(files.at(-1));
+        try {
+            for await (var [entryName, h] of dir.entries()) {
+                var path = prefix + entryName;
+                if (h.kind === "directory") {
+                    entries.push({ path: path, dir: true });
+                    await walk(h, path + "/");
+                } else {
+                    files.push({ path: path, h: h });
+                    entries.push(files.at(-1));
+                }
             }
+        } catch (e) {
+            if (!prefix) throw e;
+            failed.push(prefix + " (" + e + ")");
         }
     };
     await walk(await dirHandle, "");
     // Opened and read 32 at a time, in listing order: one await per file is seconds for a big folder.
     for (var i = 0; i < files.length; i += 32) {
-        var batch = files.slice(i, i + 32), got = await Promise.all(batch.map(e => e.h.getFile()));
+        var batch = files.slice(i, i + 32), got = await Promise.all(batch.map(e => e.h.getFile().catch(error => {
+            e.failed = true;
+            failed.push(e.path + " (" + error + ")");
+        })));
         await Promise.all(batch.map((e, j) => {
             var f = got[j];
+            if (e.failed) return;
             e.file = lazyFiles.length; e.size = f.size; e.bytes = null;
             lazyFiles.push(f);
             lazyHandles.push(e.h);
             delete e.h;
-            return lazyEagerTake(f.size) && f.arrayBuffer().then(b => { e.bytes = new Uint8Array(b); });
+            return lazyEagerTake(f.size) && f.arrayBuffer().then(b => { e.bytes = new Uint8Array(b); }, () => { lazyEagerLeft += f.size; }); // failed: read when the game asks for it
         }));
     }
+    entries = entries.filter(e => !e.failed);
+    lazyReportFailed(failed, entries.length);
     lazyBuildTree(mountPoint + "/" + name, entries, null);
+    return failed.length;
 }
 
 // sab mode: each mount's worker numbers its files from 0, so a mount's files are renumbered after the ones before
@@ -661,12 +689,15 @@ function mountLazyAppSab(mountPoint, name, dirHandle) {
         worker.onerror = e => reject(e.message);
         worker.onmessage = e => {
             if (e.data.error) { reject(e.data.error); return; }
-            base = lazySabFiles;
-            e.data.entries.forEach(entry => { if (!entry.dir) entry.file += base; });
-            lazySabFiles += e.data.entries.length;
-            lazyBuildTree(mountPoint + "/" + name, e.data.entries, (node, buffer, offset, length, position) =>
-                lazyCopy(node, buffer, offset, length, position, readRun));
-            resolve();
+            try {
+                lazyReportFailed(e.data.failed, e.data.entries.length);
+                base = lazySabFiles;
+                e.data.entries.forEach(entry => { if (!entry.dir) entry.file += base; });
+                lazySabFiles += e.data.entries.length;
+                lazyBuildTree(mountPoint + "/" + name, e.data.entries, (node, buffer, offset, length, position) =>
+                    lazyCopy(node, buffer, offset, length, position, readRun));
+                resolve(e.data.failed.length);
+            } catch (error) { reject(error); }
         };
         Promise.resolve(dirHandle).then(handle => worker.postMessage({ handle: handle, ctl: ctl.buffer, data: data.buffer }), reject);
     });

@@ -18,6 +18,11 @@ var VNBOX_MOVIE_CHUNK = 1 << 20;
 var VNBOX_MOVIE_AHEAD = 2 << 20; // keep this much undecoded data in the ring buffer
 var vnboxMovieStats = vnboxParam("stats") === "1";
 
+// One load for every movie; a failed one is tried again by the next movie.
+function vnboxMovieDecoder() {
+    return vnboxMovieModule = vnboxMovieModule || VnboxMovieDecoder().catch(error => { vnboxMovieModule = null; throw error; });
+}
+
 function VnboxMovie(blob, canvas) {
     this.blob = blob;
     this.canvas = canvas;
@@ -30,7 +35,7 @@ function VnboxMovie(blob, canvas) {
     this.volume = 1;
     this.sources = new Set();
     this.D = null;
-    this.ready = (vnboxMovieModule = vnboxMovieModule || VnboxMovieDecoder()).then(D => {
+    this.ready = vnboxMovieDecoder().then(D => {
         this.D = D;
         if (!this.closed) this.restart();
     });
@@ -59,6 +64,7 @@ VnboxMovie.prototype.feed = function () {
     var reading = this.reading = this.blob.slice(start, end).arrayBuffer().then(buffer => {
         if (this.reading !== reading) return; // restarted or closed meanwhile
         var p = D._malloc(buffer.byteLength);
+        if (!p) throw new Error("out of memory");
         D.HEAPU8.set(new Uint8Array(buffer), p);
         D._vm_write(m, p, buffer.byteLength);
         D._free(p);
@@ -66,18 +72,22 @@ VnboxMovie.prototype.feed = function () {
         if (end >= this.blob.size) D._vm_end(m);
         this.reading = null;
         this.feed();
-    }, error => this.fail(error));
+    }).catch(error => { if (this.reading === reading) this.fail(error); });
 };
 
 VnboxMovie.prototype.run = function () {
     if (this.running || this.ended) return;
     this.running = true;
     this.stopped = false;
-    vnboxMovieAudio = vnboxMovieAudio || new AudioContext();
-    if (vnboxMovieAudio.state === "suspended") vnboxMovieAudio.resume();
-    this.gain = this.gain || vnboxMovieAudio.createGain();
-    this.gain.gain.value = this.volume;
-    this.gain.connect(vnboxMovieAudio.destination);
+    try {
+        vnboxMovieAudio = vnboxMovieAudio || new AudioContext();
+        if (vnboxMovieAudio.state === "suspended") vnboxMovieAudio.resume();
+        this.gain = this.gain || vnboxMovieAudio.createGain();
+        this.gain.gain.value = this.volume;
+        this.gain.connect(vnboxMovieAudio.destination);
+    } catch (e) { // the picture plays on without it
+        vnboxReport("movie", "no sound: " + e);
+    }
     this.last = performance.now() / 1000;
     this.clock = null; // set from the first decode, once the decoder is ready
     this.stats = null;
@@ -98,7 +108,7 @@ VnboxMovie.prototype.step = function () {
     var time = D._vm_time(m);
     if (this.clock === null) { // (re)start: stream time 0 plays at wall now and audio now + 50 ms
         this.clock = now - time;
-        this.audioClock = vnboxMovieAudio.currentTime + 0.05 - time;
+        if (this.gain) this.audioClock = vnboxMovieAudio.currentTime + 0.05 - time;
     }
     var flags = D._vm_decode(m, Math.max(0, now - this.clock - time));
     if (flags & 4) return this.fail("no MPEG-1 stream to decode in this file");
@@ -138,6 +148,7 @@ VnboxMovie.prototype.noteShown = function (decoded) {
 };
 
 VnboxMovie.prototype.play = function (time, pointer) {
+    if (!this.gain) return;
     var when = this.audioClock + time, rate = this.D._vm_samplerate(this.m);
     if (when < vnboxMovieAudio.currentTime || !rate) return; // late (a stall): drop rather than pile up
     var samples = this.D.HEAPF32.subarray(pointer >> 2, (pointer >> 2) + 1152 * 2);
@@ -216,7 +227,7 @@ function vnboxMovieCommand(id, cmd, arg) {
     } else if (cmd === "run") {
         // Deferred, so a pause, stop or close sent right after it, or queued with it, comes first.
         movie.wanted = true;
-        movie.ready.then(() => { if (movie.wanted) movie.run(); });
+        movie.ready.then(() => { if (movie.wanted) movie.run(); }, () => { }); // a failed load is reported by the movie
     } else if (cmd === "pause") {
         movie.wanted = false;
         movie.stopped = false;

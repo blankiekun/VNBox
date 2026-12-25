@@ -2596,10 +2596,13 @@
                           : 'Unable to start: ' + (reason && reason.message ? reason.message : reason));
       };
 function createFile(dir, name, buf) {
+    var existed = FS.analyzePath(dir + name).exists;
     try {
         FS.createDataFile(dir, name, buf, true, true);
         console.log("File created:" + dir + "/" + name);
     } catch(e) {
+        // Out of memory leaves an empty file, which a retry would take for the loaded one.
+        if (!existed && FS.analyzePath(dir + name).exists) FS.unlink(dir + name);
         vnboxReport("boot", "Unable to create file:" + dir + "/" + name + "  error:" + e);
     }
 }
@@ -3656,7 +3659,7 @@ async function createZip(items) {
 // with vnbox-movie-decoder.js from this file's folder on the first movie. URL parameter movies=0: off, so
 // quartz builds its usual graph. Returns open: 1 taken, -1 not; status: 1 ended (or failed), 0 not.
 var vnboxMovieBase = document.currentScript ? new URL(".", document.currentScript.src).href : "";
-var vnboxMovieLoad = null, vnboxMovieQueue = [];
+var vnboxMovieLoad = null, vnboxMovieLoadFailed = false, vnboxMovieQueue = [];
 
 // The movie file as a Blob, from its Emscripten FS node (a lazy game folder's File, in either mode).
 function vnboxMovieBlob(path) {
@@ -3668,6 +3671,7 @@ function vnboxMovieBlob(path) {
 }
 
 function vnboxMovieScripts() {
+    vnboxMovieLoadFailed = false;
     vnboxMovieLoad = vnboxMovieLoad || ["vnbox-movie-decoder.js", "vnbox-movie.js"].reduce((done, name) => done.then(() => new Promise((resolve, reject) => {
         var script = document.createElement("script");
         script.src = vnboxMovieBase + name;
@@ -3675,10 +3679,15 @@ function vnboxMovieScripts() {
         script.onerror = () => reject(new Error("could not load " + name));
         document.head.appendChild(script);
     })), Promise.resolve()).then(() => {
-        vnboxMovieModule = vnboxMovieModule || VnboxMovieDecoder(); // the wasm compiles now, not when the first movie opens
+        vnboxMovieDecoder().catch(() => { }); // the wasm compiles now, not when the first movie opens, which loads it again if this failed
         vnboxMovieQueue.forEach(c => vnboxMovieCommand(c[0], c[1], c[2]));
         vnboxMovieQueue = null;
-    }, error => { vnboxReport("movie", error); vnboxMovieLoad = "failed"; });
+    }, error => { // the movies asked for so far have ended; the next one tries again
+        vnboxReport("movie", error);
+        vnboxMovieLoad = null;
+        vnboxMovieLoadFailed = true;
+        vnboxMovieQueue = [];
+    });
 }
 
 function boxedwineMovie(id, cmd, arg) {
@@ -3688,7 +3697,7 @@ function boxedwineMovie(id, cmd, arg) {
         if (vnboxParam("movies") === "0" || !vnboxMovieBlob(arg)) return -1;
         vnboxMovieScripts();
     }
-    if (cmd === "status") return vnboxMovieLoad === "failed" ? 1 : 0;
+    if (cmd === "status") return vnboxMovieLoadFailed ? 1 : 0;
     if (vnboxMovieQueue) vnboxMovieQueue.push([id, cmd, arg]);
     return 1;
 }

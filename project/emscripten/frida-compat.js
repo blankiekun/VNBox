@@ -380,7 +380,7 @@
                             if (!dedupe) lines[plus ? 'push' : 'unshift'](s);
                             else if (s !== null) { previous = s; lines[plus ? 'push' : 'unshift'](s); }
                             clearTimeout(timer);
-                            timer = setTimeout(() => { self._send(lines.join(sep)); lines = []; }, ms);
+                            timer = setTimeout(() => { const text = lines.join(sep); lines = []; self._send(text); }, ms);
                         };
                     }
                     let first, calls = 0;
@@ -859,7 +859,11 @@
                 get source() { return sources.get(scriptUrl); },
                 run(g) { cache.clear(); evaluate(scriptUrl, g); },
             });
-        }, (e) => report('loading ' + scriptUrl + ': ' + (e && e.message || e)));
+        }, (e) => {
+            report('loading ' + scriptUrl + ': ' + (e && e.message || e));
+            scriptUrl = null; // as without frida=: attach for the hooks added by hand, if any
+            loaded = handles.size > 1 || searching;
+        });
     }
 
     // From C every 1024 syscalls, on the guest thread of process pid. 0: nothing, 2: load the
@@ -941,7 +945,11 @@
         return scanSync(base.add(0xff0), 0x20, pattern).some((r) => r.address.equals(at));
     }
 
+    // Called from the emulator's wasm frames, where a throw ends the game.
     function attach(pid, tid, teb) {
+        try { attachHooks(pid, tid, teb); } catch (e) { report('attach failed: ' + (e && e.stack || e)); }
+    }
+    function attachHooks(pid, tid, teb) {
         if (attachedPid) { // a new process of the exe: drop the old one's hooks and run every handle afresh
             console.log('[frida] re-attach: pid ' + attachedPid + ' -> ' + pid);
             removeListeners(() => true);
