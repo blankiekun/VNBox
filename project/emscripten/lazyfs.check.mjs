@@ -3,8 +3,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 globalThis.window = globalThis;
-const L = new Function(fs.readFileSync(new URL('./lazyfs.js', import.meta.url), 'utf8') +
+const load = () => new Function(fs.readFileSync(new URL('./lazyfs.js', import.meta.url), 'utf8') +
     '\nreturn { mountLazyAppSab, lazyCopy, lazyReadvAsync, lazyCache, lazyUncache, LAZY_BLOCK, LAZY_READAHEAD, LAZY_RUN_MAX, LAZY_EAGER_MAX, LAZY_EAGER_BUDGET, lazyEagerTake, lazyEscapeName, lazyGameName, lazyOverlayPath, lazyPatchIdbfs, vnboxStoreSaves, mountLazyAppJspi, lazyMountOverlay, lazyFiles, lazyHandles };')();
+const L = load();
 const B = L.LAZY_BLOCK, size = 10 * (1 << 20) + 123;
 const file = Uint8Array.from({ length: size }, (_, i) => (i * 7) & 255);
 const reads = [];
@@ -338,7 +339,13 @@ globalThis.Worker = class {
                 }
             };
             const handle = { kind: 'file', getFile: async () => file };
-            const dir = { kind: 'directory', async *entries() { yield ['a', handle]; yield ['b', handle]; } };
+            const locked = { kind: 'file', getFile: async () => { throw new Error('locked'); } };
+            const small = { kind: 'file', getFile: async () => new class {
+                size = 16;
+                slice() { return { read: () => { if (!small.tried) { small.tried = 1; throw new Error('busy'); } return new Uint8Array(16).fill(9).buffer; } }; }
+            } };
+            const torn = { kind: 'directory', async *entries() { yield ['in', handle]; throw new Error('torn'); } };
+            const dir = { kind: 'directory', async *entries() { yield ['a', handle]; yield ['locked', locked]; yield ['torn', torn]; yield ['b', handle]; yield ['small', small]; } };
             ${workerCode}
             parentPort.once('message', m => onmessage({ data: { ...m, handle: dir } }));`, { eval: true, workerData: { id: workers++ } });
         threads.push(this.thread);
@@ -347,12 +354,22 @@ globalThis.Worker = class {
     }
     postMessage({ ctl, data }) { this.thread.postMessage({ ctl, data }); }
 };
-const sabMounted = {};
+const sab = load(), sabMounted = {}; // its own budget for reading ahead: the checks above took all of L's
 globalThis.FS = {
     mkdirTree() { }, analyzePath: () => ({ exists: false }),
+    ErrnoError: fsStub.ErrnoError,
     createFile: (parent, name) => (sabMounted[parent + '/' + name] = { node_ops: {}, stream_ops: {} }),
 };
-await L.mountLazyAppSab('/lazyapp/s', 'g', null); // the thread lists its own folder
+const sabReports = [];
+console.error = m => sabReports.push(m);
+await sab.mountLazyAppSab('/lazyapp/s', 'g', null); // the thread lists its own folder
+console.error = realError;
+// One file or folder that can't be opened, or read ahead, costs only itself: each stopped the whole boot, the last without a word.
+assert.deepEqual(Object.keys(sabMounted), ['a', 'torn/in', 'b', 'small'].map(n => '/lazyapp/s/g/' + n));
+assert.match(sabReports.join(), /locked \(Error: locked\), torn\/ \(Error: torn\)/);
+const small = sabMounted['/lazyapp/s/g/small'], smallOut = new Uint8Array(16);
+assert.equal(small.lazyReadSync(small, smallOut, 0, 16, 0), 16); // read when the game asks
+assert.equal(smallOut[15], 9);
 const readAt = (path, pos) => {
     const out = new Uint8Array(16), n = sabMounted[path];
     assert.equal(n.lazyReadSync(n, out, 0, 16, pos), 16);
@@ -362,7 +379,7 @@ assert.deepEqual(readAt('/lazyapp/s/g/a', 2 ** 31), [0, 2 ** 31]);
 assert.deepEqual(readAt('/lazyapp/s/g/b', 2 ** 32 + 2 ** 31 + B), [0, 2 ** 32 + 2 ** 31 + B]);
 // A disc mounted beside the game has its own worker, which numbers its files from 0 too. The bug: they shared
 // block-cache keys, so the disc's file a read the game's cached block.
-await L.mountLazyAppSab('/lazydisc/d', 'x', null);
+await sab.mountLazyAppSab('/lazydisc/d', 'x', null);
 assert.deepEqual(readAt('/lazydisc/d/x/a', 2 ** 31), [1, 2 ** 31]);
 assert.deepEqual(readAt('/lazydisc/d/x/b', 0), [1, 0]);
 assert.deepEqual(readAt('/lazyapp/s/g/a', 2 ** 31), [0, 2 ** 31]);

@@ -6,19 +6,24 @@
 onmessage = async e => {
     var { handle, ctl: ctlBuffer, data: dataBuffer } = e.data;
     var ctl = new Int32Array(ctlBuffer), data = new Uint8Array(dataBuffer);
-    var handles = [], files = [], entries = [];
+    var handles = [], files = [], entries = [], failed = []; // failed: what could not be opened, left out
     try {
         var walk = async (dir, prefix) => {
-            for await (var [name, h] of dir.entries()) {
-                var path = prefix + name;
-                if (h.kind === "directory") {
-                    entries.push({ path: path, dir: true });
-                    await walk(h, path + "/");
-                } else {
-                    var f = await h.getFile();
+            try {
+                for await (var [name, h] of dir.entries()) {
+                    var path = prefix + name;
+                    if (h.kind === "directory") {
+                        entries.push({ path: path, dir: true });
+                        await walk(h, path + "/");
+                        continue;
+                    }
+                    try { var f = await h.getFile(); } catch (err) { failed.push(path + " (" + err + ")"); continue; }
                     entries.push({ path: path, file: handles.length, size: f.size, blob: f }); // blob: the page hands movies to its decoder
                     handles.push(h); files.push(f);
                 }
+            } catch (err) {
+                if (!prefix) throw err;
+                failed.push(prefix + " (" + err + ")");
             }
         };
         await walk(handle, "");
@@ -26,7 +31,7 @@ onmessage = async e => {
         postMessage({ error: String(err) });
         return;
     }
-    postMessage({ entries: entries });
+    postMessage({ entries: entries, failed: failed });
     var reader = new FileReaderSync();
     for (;;) {
         Atomics.wait(ctl, 0, 0);

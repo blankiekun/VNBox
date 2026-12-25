@@ -129,8 +129,8 @@ jobs:
       - name: Run the probes
         run: vn/ntsync-selftest/run-native.sh project/linux/Build/Release/boxedwine "$RUNNER_TEMP/rootfs.zip" "$RUNNER_TEMP/ntsync/ntsync.zip"
 
-  # Catches compile and link breaks in the build VNBox ships (JSPI, the movie decoder), which testJit doesn't build.
-  # Not jp.zip or a guest boot: nothing runs here.
+  # Catches compile and link breaks in the build VNBox ships (JSPI, the movie decoder), which testJit doesn't build, and
+  # runs its game folder, saves and movies in real browsers. Not jp.zip or a guest boot: no Wine runs here.
   jitjspi:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -157,3 +157,26 @@ jobs:
         run: |
           source ~/emsdk/emsdk_env.sh
           make -C project/emscripten jitJspi make_jobs="$(nproc)"
+
+      - name: Install the browsers
+        env:
+          PLAYWRIGHT_VERSION: 1.64.1
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" "playwright@$PLAYWRIGHT_VERSION"
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium firefox
+
+      # Real OPFS, IndexedDB, IDBFS and MEMFS: a game folder, its saves over a reload, cached zips
+      - name: testLazyOverlay.mjs
+        env:
+          PLAYWRIGHT: ${{ runner.temp }}/pw
+        run: |
+          node project/emscripten/testLazyOverlay.mjs chromium
+          node project/emscripten/testLazyOverlay.mjs firefox
+
+      # The real decoder on a real file
+      - name: testMovie.mjs
+        env:
+          PLAYWRIGHT: ${{ runner.temp }}/pw
+        run: |
+          node project/emscripten/testMovie.mjs chromium
+          node project/emscripten/testMovie.mjs firefox
