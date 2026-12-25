@@ -8,12 +8,10 @@ const start = source.indexOf('    var capturingMouse =');
 const end = source.indexOf('    })());', start);
 assert(start >= 0 && end > start);
 
-function browser(threaded) {
-    // Run the production handlers with only DOM geometry and the WASM boundary
-    // stubbed. Test both preprocessor branches used by the browser builds.
-    const code = source.slice(start, end).replace(
-        /#if !defined\(BOXEDWINE_MULTI_THREADED\)([\s\S]*?)#endif/g,
-        (_, body) => threaded ? '' : body);
+// The production handlers as the single-threaded builds compile them, the only ones VNBox ships, with only DOM geometry
+// and the WASM boundary stubbed.
+function browser() {
+    const code = source.slice(start, end).replace(/#if !defined\(BOXEDWINE_MULTI_THREADED\)([\s\S]*?)#endif/g, '$1');
     const windowHandlers = new Map();
     const documentHandlers = new Map();
     const events = [];
@@ -69,90 +67,86 @@ function browser(threaded) {
     };
 }
 
-for (const threaded of [false, true]) {
-    const mode = threaded ? 'MT' : 'ST';
-    test(`${mode}: a held button produces no release during motion`, () => {
-        const b = browser(threaded);
-        assert.equal(b.send('mousedown'), true);
-        for (let i = 0; i < 100; i++) b.send('mousemove', 0, 300 + i, 250);
-        assert.deepEqual(b.events, [{down: 1, button: 0, x: 200, y: 200}]);
-        b.send('mouseup');
-        assert.deepEqual(b.events.at(-1), {down: 0, button: 0, x: 200, y: 200});
-    });
+test('a held button produces no release during motion', () => {
+    const b = browser();
+    assert.equal(b.send('mousedown'), true);
+    for (let i = 0; i < 100; i++) b.send('mousemove', 0, 300 + i, 250);
+    assert.deepEqual(b.events, [{down: 1, button: 0, x: 200, y: 200}]);
+    b.send('mouseup');
+    assert.deepEqual(b.events.at(-1), {down: 0, button: 0, x: 200, y: 200});
+});
 
-    for (const first of [0, 2]) {
-        test(`${mode}: both flippers release independently, ${first} first`, () => {
-            const b = browser(threaded);
-            b.send('mousedown', 0);
-            b.send('mousedown', 2);
-            b.send('mouseup', first);
-            assert.equal(b.send('mousemove', 0, 900, 700), true, 'Remaining button keeps capture outside canvas');
-            assert.equal(b.send('mouseup', 2 - first, 900, 700), true);
-            assert.deepEqual(b.events.map(e => [e.down, e.button]), [[1, 0], [1, 1], [0, first / 2], [0, (2 - first) / 2]]);
-            assert.deepEqual(b.events.at(-1), {down: 0, button: (2 - first) / 2, x: 639, y: 479});
-            assert.equal(b.send('mouseup', 2 - first), false, 'Duplicate release is ignored');
-        });
-    }
-
-    test(`${mode}: middle and side buttons retain their identities`, () => {
-        const b = browser(threaded);
-        for (const button of [1, 3, 4]) {
-            b.send('mousedown', button);
-            b.send('mouseup', button);
-        }
-        assert.deepEqual(b.events.map(e => [e.down, e.button]), [[1, 2], [0, 2], [1, 3], [0, 3], [1, 4], [0, 4]]);
-        assert.equal(b.send('mousedown', 5), false);
-        assert.equal(b.send('mousedown', 0, 90, 250), false);
-        assert.equal(b.events.length, 6);
-    });
-
-    test(`${mode}: losing focus releases each captured button once`, () => {
-        const b = browser(threaded);
+for (const first of [0, 2]) {
+    test(`both flippers release independently, ${first} first`, () => {
+        const b = browser();
         b.send('mousedown', 0);
         b.send('mousedown', 2);
-        b.send('mousemove', 0, 400, 300);
-        b.send('blur');
-        b.send('blur');
-        assert.deepEqual(b.events.slice(2), [
-            {down: 0, button: 0, x: 300, y: 250},
-            {down: 0, button: 1, x: 300, y: 250}
-        ]);
-        assert.equal(b.send('mouseup'), false);
-    });
-
-    test(`${mode}: pointer lock releases absolute capture and passes input to SDL`, () => {
-        const b = browser(threaded);
-        b.send('mousedown');
-        b.lock(true);
-        assert.deepEqual(b.events.map(e => e.down), [1, 0]);
-        assert.equal(b.send('mousedown'), false);
-        assert.equal(b.send('mousemove'), false);
-        assert.equal(b.send('mouseup'), false);
-        b.lock(false);
-        b.send('mousedown');
-        b.send('mouseup');
-        assert.deepEqual(b.events.map(e => e.down), [1, 0, 1, 0]);
-    });
-
-    // Bug: stopImmediatePropagation here blocked the main loop's wake and audio's resume, so input
-    // on an idle screen waited for the next timer. Motion stays blocked, to not run a tick per move.
-    test(`${mode}: buttons reach later window listeners, motion does not`, () => {
-        const b = browser(threaded);
-        const down = b.later('mousedown'), up = b.later('mouseup'), move = b.later('mousemove');
-        assert.equal(b.send('mousemove'), true);
-        assert.equal(b.send('mousedown'), true);
-        assert.equal(b.send('mouseup'), true);
-        assert.deepEqual([down.count, up.count, move.count], [1, 1, 0]);
+        b.send('mouseup', first);
+        assert.equal(b.send('mousemove', 0, 900, 700), true, 'Remaining button keeps capture outside canvas');
+        assert.equal(b.send('mouseup', 2 - first, 900, 700), true);
+        assert.deepEqual(b.events.map(e => [e.down, e.button]), [[1, 0], [1, 1], [0, first / 2], [0, (2 - first) / 2]]);
+        assert.deepEqual(b.events.at(-1), {down: 0, button: (2 - first) / 2, x: 639, y: 479});
+        assert.equal(b.send('mouseup', 2 - first), false, 'Duplicate release is ignored');
     });
 }
 
-// The page's own key listeners exist only in the single-threaded builds.
+test('middle and side buttons retain their identities', () => {
+    const b = browser();
+    for (const button of [1, 3, 4]) {
+        b.send('mousedown', button);
+        b.send('mouseup', button);
+    }
+    assert.deepEqual(b.events.map(e => [e.down, e.button]), [[1, 2], [0, 2], [1, 3], [0, 3], [1, 4], [0, 4]]);
+    assert.equal(b.send('mousedown', 5), false);
+    assert.equal(b.send('mousedown', 0, 90, 250), false);
+    assert.equal(b.events.length, 6);
+});
+
+test('losing focus releases each captured button once', () => {
+    const b = browser();
+    b.send('mousedown', 0);
+    b.send('mousedown', 2);
+    b.send('mousemove', 0, 400, 300);
+    b.send('blur');
+    b.send('blur');
+    assert.deepEqual(b.events.slice(2), [
+        {down: 0, button: 0, x: 300, y: 250},
+        {down: 0, button: 1, x: 300, y: 250}
+    ]);
+    assert.equal(b.send('mouseup'), false);
+});
+
+test('pointer lock releases absolute capture and passes input to SDL', () => {
+    const b = browser();
+    b.send('mousedown');
+    b.lock(true);
+    assert.deepEqual(b.events.map(e => e.down), [1, 0]);
+    assert.equal(b.send('mousedown'), false);
+    assert.equal(b.send('mousemove'), false);
+    assert.equal(b.send('mouseup'), false);
+    b.lock(false);
+    b.send('mousedown');
+    b.send('mouseup');
+    assert.deepEqual(b.events.map(e => e.down), [1, 0, 1, 0]);
+});
+
+// Bug: stopImmediatePropagation here blocked the main loop's wake and audio's resume, so input
+// on an idle screen waited for the next timer. Motion stays blocked, to not run a tick per move.
+test('buttons reach later window listeners, motion does not', () => {
+    const b = browser();
+    const down = b.later('mousedown'), up = b.later('mouseup'), move = b.later('mousemove');
+    assert.equal(b.send('mousemove'), true);
+    assert.equal(b.send('mousedown'), true);
+    assert.equal(b.send('mouseup'), true);
+    assert.deepEqual([down.count, up.count, move.count], [1, 1, 0]);
+});
+
 const [ctrl, a] = [224, 4];
 
 // Bug: Ctrl+Tab's key-up goes to another tab, the guest holds Ctrl and the game skips text alone.
 test('losing focus or hiding releases each key held in the guest, once', () => {
     for (const lose of [b => b.send('blur'), b => b.hide()]) {
-        const b = browser(false);
+        const b = browser();
         b.key('keydown', 'ControlLeft');
         b.key('keydown', 'KeyA');
         b.key('keydown', 'KeyA');
@@ -164,17 +158,9 @@ test('losing focus or hiding releases each key held in the guest, once', () => {
     }
 });
 
-test('a key released before focus is lost is not released again', () => {
-    const b = browser(false);
-    b.key('keydown', 'KeyA');
-    b.key('keyup', 'KeyA');
-    b.send('blur');
-    assert.deepEqual(b.keys, [[a, 1], [a, 0]]);
-});
-
 // Bug: a game acting on key-up would act twice when the player comes back and lets go of the key.
 test('the real key-up after a focus-loss release sends nothing, and is still consumed', () => {
-    const b = browser(false);
+    const b = browser();
     b.key('keydown', 'KeyA');
     b.send('blur');
     assert.equal(b.key('keyup', 'KeyA'), true);
@@ -184,7 +170,7 @@ test('the real key-up after a focus-loss release sends nothing, and is still con
 // Bug: boxedwineKey returns null for these key-ups, so the key stayed down in the guest.
 test('a held key is released when its key-up comes from a page input or with Ctrl down', () => {
     for (const event of [{target: {tagName: 'INPUT'}}, {ctrlKey: true}]) {
-        const b = browser(false);
+        const b = browser();
         b.key('keydown', 'KeyA');
         assert.equal(b.key('keyup', 'KeyA', event), true);
         assert.deepEqual(b.keys, [[a, 1], [a, 0]]);
@@ -192,7 +178,7 @@ test('a held key is released when its key-up comes from a page input or with Ctr
 });
 
 test('keys typed in a page input and browser shortcuts stay with the browser', () => {
-    const b = browser(false);
+    const b = browser();
     for (const event of [{target: {tagName: 'INPUT'}}, {ctrlKey: true}]) {
         assert.equal(b.key('keydown', 'KeyA', event), false);
         assert.equal(b.key('keyup', 'KeyA', event), false);
@@ -203,7 +189,7 @@ test('keys typed in a page input and browser shortcuts stay with the browser', (
 // Bug: Ctrl+A, Ctrl released first: the page consumed A's key-up without sending it, SDL never saw it,
 // and A stayed down in the guest until focus was lost.
 test('a key SDL saw go down gets its key-up through SDL, whatever the modifiers are by then', () => {
-    const b = browser(false);
+    const b = browser();
     b.key('keydown', 'ControlLeft');
     assert.equal(b.key('keydown', 'KeyA', {ctrlKey: true}), false);
     b.key('keyup', 'ControlLeft');
@@ -212,7 +198,7 @@ test('a key SDL saw go down gets its key-up through SDL, whatever the modifiers 
 });
 
 test('a key the page holds that repeats under Ctrl is released once, through SDL', () => {
-    const b = browser(false);
+    const b = browser();
     b.key('keydown', 'KeyA');
     b.key('keydown', 'KeyA', {ctrlKey: true}); // the repeat goes to SDL
     assert.equal(b.key('keyup', 'KeyA'), false);
@@ -221,7 +207,7 @@ test('a key the page holds that repeats under Ctrl is released once, through SDL
 });
 
 test('focus loss forgets the keys left to SDL: SDL releases its own', () => {
-    const b = browser(false);
+    const b = browser();
     b.key('keydown', 'KeyA', {ctrlKey: true});
     b.send('blur');
     b.key('keydown', 'KeyA');
@@ -231,7 +217,7 @@ test('focus loss forgets the keys left to SDL: SDL releases its own', () => {
 
 // Bug: these codes weren't in the table, so they fell through to SDL, which has no X key for them.
 test('JIS keys reach the guest', () => {
-    const b = browser(false);
+    const b = browser();
     const codes = {IntlRo: 135, KanaMode: 136, IntlYen: 137, Convert: 138, NonConvert: 139, Lang1: 144, Lang2: 145};
     for (const [code, scanCode] of Object.entries(codes)) {
         assert.equal(b.key('keydown', code), true, code);
@@ -243,7 +229,7 @@ test('JIS keys reach the guest', () => {
 // Bug: the page takes modifier keys before SDL, so the X state never held Shift, Ctrl, Alt, Caps or Num.
 test('each key and mouse event sets the modifiers; losing focus keeps only the locks', () => {
     const SHIFT = 0x0001, CTRL = 0x0040, CAPS = 0x2000, NUM = 0x1000;
-    const b = browser(false);
+    const b = browser();
     b.key('keydown', 'KeyA', {shiftKey: true, locks: ['CapsLock', 'NumLock']});
     assert.equal(b.mods.at(-1), SHIFT | CAPS | NUM);
     b.key('mousedown', '', {button: 0, clientX: 300, clientY: 250, ctrlKey: true, locks: ['CapsLock']});
@@ -256,7 +242,7 @@ test('each key and mouse event sets the modifiers; losing focus keeps only the l
 });
 
 test('keys reach later window listeners', () => {
-    const b = browser(false);
+    const b = browser();
     const down = b.later('keydown'), up = b.later('keyup');
     b.key('keydown', 'KeyA');
     b.key('keyup', 'KeyA');

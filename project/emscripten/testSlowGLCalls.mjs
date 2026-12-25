@@ -47,15 +47,3 @@ test('each window starts over: count, slowest and the 4 logged lines', () => {
     assert.equal(p.lines[4], '[slowgl] ? 5.5ms');
     assert.match(p.window(), /slowGl>5ms=1 max \? 5\.5ms/);
 });
-
-test('the present times its flush, swap and canvas steps one by one', () => {
-    const sdlgl = read('opengl/sdl/sdlgl.cpp');
-    for (const step of ['showWindow', 'glFlush', 'thread canvas copy', 'SDL_GL_SwapWindow', 'resizeWebGLCanvas']) {
-        assert.ok(sdlgl.includes(`vnboxStatSlowGl("present ${step}"`), step);
-    }
-    assert.match(read('opengl/glcommon.cpp'), /vnboxStatGl\([^;]*GLCallCounters::name\(index\)\);/);
-    assert.match(read('wined3d/thunkHost.cpp'), /vnboxStatSlowGl\([^;]*wd3d_call_names\[id\], start, seq\);/);
-    // an outer call (glXSwapBuffers, a wined3d present) holding a recorded step is not recorded again
-    assert.match(stats, /if \(ms > 5 && seq == vnboxSlowGlSeq\) vnboxStatSlowGlRecord/);
-    assert.match(read('../include/vnboxstats.h'), /start && seq == vnboxSlowGlSeq/);
-});

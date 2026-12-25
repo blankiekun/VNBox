@@ -165,7 +165,7 @@ so fenced and unfenced caches cannot be reused across modes; a mismatch
 recompiles the block. Older MT cache identities are invalidated, while ST cache
 identities are unchanged.
 
-Run `node testWasmMemoryOrdering.mjs` to check browser option handling. The unit
+`boxedwine-shell.test.cjs` checks the browser option. The unit
 test runner also accepts `-safe-memory`, although it is already on by default.
 
 ## WASM JIT cache compatibility
