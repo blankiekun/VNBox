@@ -6,7 +6,7 @@ const source = fs.readFileSync(new URL('./vnbox-movie.js', import.meta.url), 'ut
 
 // One page: its own decoder load (open it with loadDecoder()), rAF queue and reports.
 function page() {
-    const t = { frames: [], reports: [], created: 0, destroyed: 0, decodedWith: [], flags: 0, played: 0, loadDecoder: null };
+    const t = { frames: [], reports: [], created: 0, destroyed: 0, decodedWith: [], flags: 0, played: 0, loads: 0, loadDecoder: null, D: null, blob: new Blob([new Uint8Array(16)]), noAudio: false };
     const D = {
         HEAPU8: new Uint8Array(1 << 21),
         _malloc: () => 16, _free() {},
@@ -16,25 +16,27 @@ function page() {
         _vm_decode: (m) => { t.decodedWith.push(m); return t.flags; },
         _vm_audio_count: () => 0,
     };
+    t.D = D;
     const canvas = { style: {}, getContext: () => ({}), remove() {} };
     const globals = {
-        VnboxMovieDecoder: () => new Promise((resolve) => { t.loadDecoder = () => resolve(D); }),
+        VnboxMovieDecoder: () => new Promise((resolve, reject) => { t.loads++; t.loadDecoder = () => resolve(D); t.failDecoder = () => reject(new Error('no wasm')); }),
         vnboxParam: () => null,
         vnboxReport: (source, error) => t.reports.push(source + ': ' + error),
-        vnboxMovieBlob: () => new Blob([new Uint8Array(16)]),
+        vnboxMovieBlob: () => t.blob,
         window: { addEventListener() {} },
         document: { createElement: () => canvas, getElementById: () => null, body: { lastChild: { parentNode: { insertBefore() {} } } } },
         requestAnimationFrame: (f) => t.frames.push(f),
         cancelAnimationFrame() { t.frames.length = 0; },
         AudioContext: class {
             state = 'running'; currentTime = 0; destination = {};
+            constructor() { if (t.noAudio) throw new Error('no audio device'); }
             createGain() { t.played++; return { gain: {}, connect() {}, disconnect() {} }; }
         },
     };
     const names = Object.keys(globals);
     const made = new Function(...names, source + '\nreturn { vnboxMovieCommand, vnboxMovies };')(...names.map((n) => globals[n]));
     t.cmd = made.vnboxMovieCommand;
-    t.movie = () => made.vnboxMovies.get(1);
+    t.movie = (id = 1) => made.vnboxMovies.get(id);
     return t;
 }
 const settle = () => new Promise((r) => setTimeout(r, 0));
@@ -102,4 +104,72 @@ for (const ready of [false, true]) for (const cmd of ['stop', 'pause']) {
     assert.equal(t.frames.length, 0);
     assert.equal(t.reports.length, 1);
 }
+// A failure costs one movie: each of these left the game waiting on a movie that never reported its end, and the decoder's
+// also took every later movie with it.
+const rejections = [];
+process.on('unhandledRejection', (e) => rejections.push(e)); // the shell reports these to the player a second time
+for (const [what, breakIt] of [
+    ['no memory for a chunk', (t) => { t.D._malloc = () => 0; }],
+    ['the file cannot be read', (t) => { t.blob = { size: 16, slice: () => ({ arrayBuffer: () => Promise.reject(new Error('gone')) }) }; }],
+    ['the decoder does not take a chunk', (t) => { t.D._vm_write = () => { throw new Error('trap'); }; }],
+]) {
+    const t = page();
+    t.D._vm_remaining = () => 0; // the decoder wants data
+    breakIt(t);
+    t.cmd(1, 'open', 'a.mpg');
+    t.cmd(1, 'run', '');
+    t.loadDecoder();
+    for (let i = 0; i < 100 && !t.cmd(1, 'status', ''); i++) await settle(); // a real Blob takes a few turns
+    assert.equal(t.cmd(1, 'status', ''), 1, what);
+    assert.equal(t.reports.length, 1, what);
+}
+{
+    const t = await opened({ ready: false });
+    t.cmd(1, 'run', '');
+    t.failDecoder();
+    await settle();
+    assert.equal(t.cmd(1, 'status', ''), 1);
+    assert.equal(t.reports.length, 1);
+    t.cmd(2, 'open', 'b.mpg');
+    t.cmd(2, 'run', '');
+    assert.equal(t.loads, 2, 'the next movie loads the decoder again');
+    t.loadDecoder();
+    await settle();
+    assert.equal(t.movie(2).running, true);
+    assert.equal(t.cmd(2, 'status', ''), 0);
+}
+// No sound device: the picture still plays, to its end.
+{
+    const t = await opened({ ready: false });
+    t.noAudio = true;
+    t.D._vm_audio_count = () => 1;
+    t.D._vm_audio_time = () => 0;
+    t.D._vm_audio = () => 0;
+    t.D._vm_samplerate = () => 44100;
+    t.cmd(1, 'run', '');
+    t.loadDecoder();
+    await settle();
+    tick(t);
+    assert.deepEqual(t.decodedWith, [1001]);
+    assert.equal(t.cmd(1, 'status', ''), 0);
+    assert.deepEqual(t.reports, ['movie: no sound: Error: no audio device']);
+    t.flags = 2;
+    tick(t);
+    assert.equal(t.cmd(1, 'status', ''), 1);
+}
+// A chunk still being read when the movie closes, or starts over, is not that movie's failure any more.
+{
+    const t = page();
+    let failRead;
+    t.D._vm_remaining = () => 0;
+    t.blob = { size: 16, slice: () => ({ arrayBuffer: () => new Promise((_, reject) => { failRead = reject; }) }) };
+    t.cmd(1, 'open', 'a.mpg');
+    t.loadDecoder();
+    await settle();
+    t.cmd(1, 'close', '');
+    failRead(new Error('gone'));
+    await settle();
+    assert.deepEqual(t.reports, []);
+}
+assert.deepEqual(rejections, []);
 console.log('vnbox-movie check ok');

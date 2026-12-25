@@ -716,6 +716,15 @@ test('preset params only run allow-listed values', () => {
     }
 });
 
+test('safe-memory=true reaches the emulator, before the program; the program\'s own arguments do not count', () => {
+    const at = (query) => { const { params } = launcher('http://localhost/?app=game&p=GAME.EXE&' + query); return [params.indexOf('-safe-memory'), params.indexOf('/bin/wine')]; };
+    const [option, wine] = at('safe-memory=true');
+    assert.ok(option >= 0 && option < wine);
+    for (const query of ['', 'safe-memory=false', 'safe-memory']) assert.equal(at(query)[0], -1, query);
+    const [argument, before] = at('args=-safe-memory');
+    assert.ok(argument === -1 || argument > before);
+});
+
 test('working directory accepts drive shorthand like p', () => {
     const w = (query) => {
         const { params } = launcher('http://localhost/?app=game&p=GAME.EXE&' + query);
@@ -805,6 +814,7 @@ async function loadDisc(url, served) {
         TextDecoder,
         FS: {
             stat(file) { if (!files.has(file)) { throw new Error('ENOENT'); } return {}; },
+            analyzePath(file) { return { exists: files.has(file) }; },
             mkdirTree() {},
             readFile(file) { return files.get(file); },
             writeFile(file, text) { files.set(file, Buffer.from(text)); },
@@ -1146,6 +1156,67 @@ test('the movie decoder loads at the first frame, only when the game folder has 
     assert.equal(await run({ [lazy]: ['game.exe', 'movie'], [lazy + '/movie']: ['OP.avi'] }, 'lazy=opfs:vn/game'), 0);
     assert.equal(await run({ '/d_drive': ['game.exe', 'movie'], '/d_drive/movie': ['OP.MPG'] }), 1); // a dropped game is on D:
     assert.equal(await run({ [lazy]: ['OP.mpeg'] }, 'lazy=opfs:vn/game&movies=0'), 0);
+});
+
+// The bug: one failed download of the decoder's files turned movies off until a reload.
+test('a movie whose decoder did not load ends, and the next one loads it again', async () => {
+    const shell = bootShell(page);
+    const scripts = [];
+    shell.context.document.head = { appendChild: (script) => scripts.push(script) };
+    shell.context.document.createElement = () => ({});
+    shell.context.vnboxMovieBlob = () => ({ size: 1 });
+    const settle = () => new Promise((resolve) => setImmediate(resolve));
+    assert.equal(shell.context.boxedwineMovie(1, 'open', 'a.mpg'), 1);
+    shell.context.boxedwineMovie(1, 'run', '');
+    assert.equal(shell.context.boxedwineMovie(1, 'status', ''), 0);
+    await settle();
+    scripts[0].onerror();
+    await settle();
+    assert.equal(shell.context.boxedwineMovie(1, 'status', ''), 1);
+    assert.deepEqual(shell.reports.map((report) => report.source), ['movie']);
+
+    shell.context.boxedwineMovie(2, 'open', 'b.mpg');
+    shell.context.boxedwineMovie(2, 'run', '');
+    await settle();
+    const commands = [];
+    shell.context.vnboxMovieDecoder = () => Promise.resolve({});
+    assert.equal(scripts.length, 2, 'asked for again');
+    assert.equal(shell.context.boxedwineMovie(2, 'status', ''), 0, 'on its way, not ended');
+    scripts[1].onload();
+    await settle();
+    shell.context.vnboxMovieCommand = (id, cmd) => { commands.push([id, cmd]); };
+    scripts[2].onload();
+    await settle();
+    assert.deepEqual(commands, [[2, 'open'], [2, 'run']]); // not the first movie, which the game was told has ended
+});
+
+// The bug: the empty file left by a write that ran out of memory was taken for the loaded disc by every retry.
+test('a disc that did not fit in memory is downloaded again on the next try', async () => {
+    const files = new Map();
+    const shell = bootShell(page + 'cdrom=disc.iso');
+    let memory = false, requests = 0;
+    Object.assign(shell.context.FS, { // createDataFile as MEMFS does it: the file is made, then its bytes are copied
+        stat(file) { if (!files.has(file)) throw new Error('ENOENT'); return {}; },
+        analyzePath: (file) => ({ exists: files.has(file) }),
+        unlink: (file) => files.delete(file),
+        createDataFile(dir, name, bytes) {
+            if (files.has(dir + name)) throw new Error('EEXIST');
+            files.set(dir + name, 0);
+            if (!memory) throw new RangeError('Array buffer allocation failed');
+            files.set(dir + name, bytes.length);
+        },
+    });
+    shell.context.fetch = async () => { requests++; return { status: 200, arrayBuffer: async () => new ArrayBuffer(8) }; };
+    shell.context.setConfiguration();
+    await vm.runInContext('loadCDRomDisc(0)', shell.context).catch(() => {});
+    assert.deepEqual([...files], []);
+    memory = true;
+    await vm.runInContext('loadCDRomDisc(0)', shell.context);
+    assert.deepEqual([...files], [['/disc.iso', 8]]);
+    assert.equal(requests, 2);
+    // A name that is already there is not the failed write's to delete.
+    shell.context.createFile('/', 'disc.iso', new Uint8Array(3));
+    assert.deepEqual([...files], [['/disc.iso', 8]]);
 });
 
 // The bug it would catch: a frame's changed rows drawn at the top of the canvas, or stretched to a whole frame.

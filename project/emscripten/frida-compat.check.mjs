@@ -134,6 +134,22 @@ console.log('frida-compat joiner ok');
     assert.deepEqual(lines.slice(before), ['こんにちは', 'こんにちは']);
 }
 console.log('frida-compat joiner redraw ok');
+// A line the receiver throws on (the site's boxedwineText, a script's trans.replace) is lost alone: it stayed queued, and
+// went out again in front of every later line.
+{
+    const real = globalThis.setTimeout, out = [];
+    let due = null, broken = true;
+    globalThis.setTimeout = (f) => { due = f; return 1; };
+    const t = F.test.makeTrans((s) => { if (broken) throw new Error('site bug'); out.push(s); }), say = t.send((s) => s, '200+');
+    say('one');
+    assert.throws(due, /site bug/);
+    broken = false;
+    say('two');
+    due();
+    globalThis.setTimeout = real;
+    assert.deepEqual(out, ['two']);
+}
+console.log('frida-compat failed line ok');
 // Bug caught: scriptFor()'s comment line ends at a line separator (a guest module name, an H-code's), and the rest runs in the site's origin at the next boot.
 let injected = false;
 const evil = F.scriptFor(F.loadHcode('/HS4@2000:a\u2028injected()//'));
@@ -258,3 +274,30 @@ readable = EXE + 0x1000; // an exe with no second page has no boundary to check
 P.attach(7, 1, TEB);
 assert.deepEqual(reports.splice(0), []);
 console.log('frida-compat scan self-check ok');
+// attach() is called from the emulator's wasm frames: a throw there ends the game, for hooks it can play without.
+P.api.scan = () => { throw new Error('out of memory reading 65536 bytes'); };
+P.attach(7, 1, TEB);
+assert.equal(reports.length, 1);
+assert.match(reports.splice(0)[0], /^frida: attach failed: Error: out of memory/);
+P.api.scan = (...a) => fakeScan(...a);
+// The frida= script did not download: hooks added by hand, or the search, never attached for the rest of the session.
+for (const add of [(f) => f.loadHcode('/HS4@2000:'), (f) => f.search.start()]) for (const early of [false, true]) {
+    let answer;
+    globalThis.fetch = () => new Promise((resolve) => { answer = () => resolve({ ok: false, status: 404 }); });
+    const f = loadPage('https://ex.org/vn/vnbox/boxedwine.html?p=game.exe&frida=hooks/a.js');
+    f.api = P.api;
+    if (early) add(f);
+    answer();
+    await new Promise((r) => setTimeout(r, 0));
+    assert.match(reports.splice(0).join(), /hooks\/a\.js: HTTP 404/);
+    if (!early) {
+        clock += 2001;
+        f.poll(7, 1, TEB); clock += 2001;
+        assert.equal(f.poll(7, 1, TEB), 0, 'nothing to attach: no work');
+        add(f);
+    }
+    f.poll(7, 1, TEB);
+    clock += 2001;
+    assert.equal(f.poll(7, 1, TEB), 2, 'attaching');
+}
+console.log('frida-compat failures ok');

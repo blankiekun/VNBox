@@ -134,6 +134,54 @@ const copyUp = await page.evaluate(async g => {
 assert.equal(copyUp, 'ErrnoError 29', 'copy-up of an unreadable file');
 await page.evaluate(() => { window.reports.length = 0; });
 
+// One file or folder that can't be opened costs only itself, and says which: it stopped the whole game. Read ahead alone
+// failing costs nothing: the file is read when the game asks for it.
+const partial = await page.evaluate(async () => {
+    const root = await navigator.storage.getDirectory(), t = await root.getDirectoryHandle('t'), g = await t.getDirectoryHandle('partial', { create: true });
+    const put = async (dir, name) => { const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(name); await w.close(); };
+    for (const name of ['fine.dat', 'locked.dat', 'busy.dat', 'last.dat']) await put(g, name);
+    await put(await g.getDirectoryHandle('torn', { create: true }), 'inner.dat');
+    const { getFile } = FileSystemFileHandle.prototype, { arrayBuffer } = Blob.prototype, { entries } = FileSystemDirectoryHandle.prototype;
+    FileSystemFileHandle.prototype.getFile = function () { return this.name === 'locked.dat' ? Promise.reject(new DOMException('locked', 'NotReadableError')) : getFile.call(this); };
+    Blob.prototype.arrayBuffer = function () { return this.name === 'busy.dat' ? Promise.reject(new DOMException('busy', 'NotReadableError')) : arrayBuffer.call(this); };
+    FileSystemDirectoryHandle.prototype.entries = function () { if (this.name === 'torn') throw new DOMException('torn', 'NotFoundError'); return entries.call(this); };
+    window.reports.length = 0;
+    try { await mountLazyApp('/lazyapp/partial', 'p', lazyOpfsDir('t/partial')); } catch (e) { return 'not mounted: ' + e; } finally {
+        FileSystemFileHandle.prototype.getFile = getFile; Blob.prototype.arrayBuffer = arrayBuffer; FileSystemDirectoryHandle.prototype.entries = entries;
+    }
+    return { files: FS.readdir('/lazyapp/partial/p').filter(n => n[0] !== '.').sort(), fine: ops.text('/lazyapp/partial/p/fine.dat'),
+        busy: await ops.lazyText('/lazyapp/partial/p/busy.dat', 8), reports: window.reports.splice(0) };
+});
+assert.deepEqual({ ...partial, reports: undefined }, { files: ['busy.dat', 'fine.dat', 'last.dat', 'torn'], fine: 'fine.dat', busy: 'busy.dat', reports: undefined });
+assert.equal(partial.reports.length, 1);
+for (const name of ['locked.dat', 'torn/']) assert.ok(partial.reports[0].includes(name), partial.reports[0]);
+
+// Nothing opened at all: the boot stops and says so, rather than run Wine on an empty folder.
+assert.match(await page.evaluate(async () => {
+    const { getFile } = FileSystemFileHandle.prototype;
+    FileSystemFileHandle.prototype.getFile = () => Promise.reject(new DOMException('locked', 'NotReadableError'));
+    const dir = await (await lazyOpfsDir('t')).getDirectoryHandle('none', { create: true });
+    await dir.getFileHandle('game.exe', { create: true });
+    try { await mountLazyApp('/lazyapp/none', 'n', lazyOpfsDir('t/none')); return 'mounted'; } catch (e) { return String(e); } finally { FileSystemFileHandle.prototype.getFile = getFile; }
+}), /game\.exe \(NotReadableError/);
+
+// A disc that could not be mounted, or not all of it, is mounted by the next try: it needed a reload.
+const disc = await page.evaluate(async () => {
+    const out = [], put = async (dir, name) => { const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(name); await w.close(); };
+    const insert = () => mountLazyDisc('t/disc').then(() => FS.readdir('/lazydisc/t/disc').filter(n => n[0] !== '.').sort().join(), e => 'failed');
+    out.push(await insert());
+    const d = await (await lazyOpfsDir('t')).getDirectoryHandle('disc', { create: true });
+    await put(d, 'a.cue'); await put(d, 'a.bin');
+    const { getFile } = FileSystemFileHandle.prototype;
+    FileSystemFileHandle.prototype.getFile = function () { return this.name === 'a.bin' ? Promise.reject(new DOMException('locked', 'NotReadableError')) : getFile.call(this); };
+    out.push(await insert());
+    FileSystemFileHandle.prototype.getFile = getFile;
+    out.push(await insert());
+    window.reports.length = 0;
+    return out;
+});
+assert.deepEqual(disc, ['failed', 'a.cue', 'a.bin,a.cue']);
+
 // Saves are still all there before the zip part starts, and it must leave them alone.
 const saved = () => page.evaluate(async m => {
     const db = await new Promise((ok, no) => { const r = indexedDB.open(m); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
